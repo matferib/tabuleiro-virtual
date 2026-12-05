@@ -448,7 +448,7 @@ void Entidade::DesenhaDecoracoes(ParametrosDesenho* pd) {
       // Iniciativa.
       gl::CarregaNome(CONTROLE_PROXIMA_INICIATIVA);
       gl::DesabilitaEscopo de(GL_LIGHTING);
-      MudaCor(COR_BRANCA);
+      MudaCor(pd->iniciativa_corrente_eh_efeito() ? COR_LARANJA : COR_BRANCA);
       gl::MatrizEscopo salva_matriz;
       MontaMatriz(false  /*queda*/, /*acrobacia=*/false, true  /*z*/, proto_, vd_, pd);
       float escala = 1.0f + sinf(vd_.angulo_disco_iniciativa_rad) * 0.05f;
