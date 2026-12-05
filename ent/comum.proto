@@ -1137,7 +1137,7 @@ message ItemTesouroProto {
 }
 
 // Alguns estados são mantidos nesta variável.
-// Proximo id: 73.
+// Proximo id: 74.
 message ParametrosDesenho {
   // Identificador da proxima luz dinamica usada. A luz zero é usado para iluminação ambiente direcional.
   int32 luz_corrente = 1 [default=1];
@@ -1224,6 +1224,8 @@ message ParametrosDesenho {
   TipoVisao tipo_visao = 39;
   float multiplicador_visao_penumbra = 40 [default=1.2];
   bool iniciativa_corrente = 57;
+  // Indica que a iniciativa corrente se refere a um efeito.
+  bool iniciativa_corrente_eh_efeito = 73;
 
   // Opcoes por entidade.
   // Se verdadeiro, desenha a barra de vida da entidade.
