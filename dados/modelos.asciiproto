@@ -5327,7 +5327,7 @@ modelo {
     info_pericias { id: 'observar' pontos: 2 }
 
     dados_ataque { tipo_ataque: 'Ataque Corpo a Corpo' grupo: 'espada_longa' id_arma_tesouro: 'espada_longa' empunhadura: EA_ARMA_ESCUDO }
-    dados_ataque { tipo_ataque: 'Ataque a Distância' grupo: 'azagaia' id_arma_tesouro: 'azagaia' empunhadura: EA_ARMA_ESCUDO }
+    dados_ataque { tipo_ataque: 'Ataque a Distância' grupo: 'azagaia' id_arma_tesouro: 'azagaia' empunhadura: EA_ARMA_ESCUDO municao: 3 }
     dados_defesa {
       id_armadura_tesouro: 'gibao_peles'
       id_escudo_tesouro: 'leve_madeira'
@@ -5343,10 +5343,10 @@ modelo {
     tesouro {
       # Esse valor é so um chute. Segundo o DMG, smattering of coins.
       moedas { po: 1 pp: 3 }
-      armas { id: 'espada_longa' id_tabela: 'espada_longa' }
-      armas { id: 'azagaia' id_tabela: 'azagaia' }
-      armaduras { id: 'gibao_peles' id_tabela: 'gibao_peles' em_uso: true }
-      escudos { id: 'leve_madeira' id_tabela: 'leve_madeira' em_uso: true }
+      armas { id: 'espada_longa' id_tabela: 'espada_longa' }  # 15 PO
+      armas { id: 'azagaia' id_tabela: 'azagaia' }  # 1 PO cada, 3 PO total.
+      armaduras { id: 'gibao_peles' id_tabela: 'gibao_peles' em_uso: true }  # 15 PO.
+      escudos { id: 'leve_madeira' id_tabela: 'leve_madeira' em_uso: true }  # 3 PO.
       valor_esperado_po: 400  # total é 400 mas tem que tirar o que ja tem.
     }
     movimento {
