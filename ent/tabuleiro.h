@@ -296,6 +296,8 @@ class Tabuleiro : public ntf::Receptor {
   void AtualizaIniciativaNotificando(const ntf::Notificacao& notificacao);
   /** Retorna o id da iniciativa corrente, ou IdInvalido. */
   unsigned int IdIniciativaCorrente() const;
+  /** Retorna se a iniciativa corrente se refere a um efeito. */
+  bool IniciativaCorrenteEhEfeito() const;
 
   /** Trata evento de rotacao por delta (pinca). */
   void TrataRotacaoPorDelta(float delta_rad);
