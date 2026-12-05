@@ -59,6 +59,8 @@
 
 #define INICIATIVA_INVALIDA (-1000)
 
+#define ID_UNICO_INVALIDO -1
+
 // Nao ha um ENTIDADE_ID_INVALIDO pq a constante esta no proto: Entidade::IdInvalido.
 
 namespace ent {
