@@ -1628,7 +1628,16 @@ void Tabuleiro::DesenhaIniciativas() {
     if (entidade->IdCenario() != IdCenario()) {
       rotulo += " (outro cenario)";
     }
-    snprintf(str, 50, "%d-%s", entidade->Iniciativa(), StringSemUtf8(rotulo).c_str());
+    if (di.id_unico_evento != -1) {
+      const EntidadeProto::Evento* evento = AchaEvento(di.id_unico_evento, entidade->Proto());
+      if (evento == nullptr) {
+        absl::StrAppend(&rotulo, " (evento ", di.id_unico_evento, ")");
+      } else {
+        absl::StrAppend(&rotulo, " (", TipoEfeito_Name(evento->id_efeito()), ")");
+      }
+    }
+
+    snprintf(str, 50, "%d-%s", di.iniciativa, StringSemUtf8(rotulo).c_str());
     gl::DesenhaStringAlinhadoEsquerda(str);
     const int MAX_INICIATIVAS_DESENHADAS = 10;
     if (++num_desenhadas > MAX_INICIATIVAS_DESENHADAS) {
