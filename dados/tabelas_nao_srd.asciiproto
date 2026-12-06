@@ -378,6 +378,25 @@ tabela_talentos {
     livro: 'FR'
   }
 }
+tabela_efeitos {
+  efeitos {
+    id: EFEITO_ATAQUE_CORROSIVO
+    nome: 'ataque corrosivo'
+    consequencia {
+      dados_ataque {
+        dano_basico_fixo: "1d6+1"
+        grupo: 'ataque corrosivo'
+        tipo_ataque: 'Feitiço de Toque'
+        elemento: DESC_ACIDO
+        rotulo: "toque"
+        acao_fixa {
+          permite_salvacao: false
+          cor { r: 0.1 g: 1.0 b: 0.1 a: 0.7 }
+        }
+      }
+    }
+  }
+}
 tabela_efeitos_modelos {
   efeitos {
     id: EFEITO_MODELO_VULTO
@@ -635,6 +654,27 @@ tabela_dominios {
   }
 }
 tabela_feiticos {
+  armas {
+    id: 'ataque_corrosivo'
+    nome_ingles: 'corrosive grasp'
+    link: 'https://dnd.arkalseif.info/spells/magic-of-faerun--20/corrosive-grasp--1608/index.html#google_vignette'
+    nome: 'ataque corrosivo'
+    info_classes {
+      id: 'mago'
+      nivel: 1
+    }
+    ataque_toque: true
+    acao {
+      id: 'Feitiço Pessoal'
+      cor { r: 0.1 g: 1.0 b: 0.1 a: 0.7 }
+      duracao_s: 0.5
+      efeitos_adicionais {
+        efeito: EFEITO_ATAQUE_CORROSIVO
+        modificador_complementos: MC_1_POR_NIVEL # limite de vezes.
+      }
+    }
+    escola: 'conjuracao'
+  }
   armas {
     id: 'vigor_menor'
     nome_ingles: 'vigor lesser'

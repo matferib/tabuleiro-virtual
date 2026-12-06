@@ -559,6 +559,20 @@ TEST(TesteArmas, TestePedraEncantada) {
   EXPECT_EQ(proto.dados_ataque(0).municao(), static_cast<unsigned int>(3));
 }
 
+TEST(TesteArmas, TesteAtaqueCorrosivo) {
+  EntidadeProto proto;
+  auto* evento = proto.add_evento();
+  evento->set_id_efeito(EFEITO_ATAQUE_CORROSIVO);
+  evento->set_id_unico(1);
+  evento->add_complementos(4);
+  RecomputaDependencias(TabelasCriando(), TT_NENHUM, &proto);
+  ASSERT_FALSE(proto.dados_ataque().empty());
+  EXPECT_EQ(proto.dados_ataque(0).rotulo(), "toque");
+  EXPECT_EQ(proto.dados_ataque(0).grupo(), "ataque corrosivo");
+  EXPECT_EQ(proto.dados_ataque(0).dano(), "1d6+1");
+  EXPECT_EQ(proto.dados_ataque(0).limite_vezes(), 4) << proto.dados_ataque(0).DebugString();  // 1/nivel de mago.
+}
+
 TEST(TesteArmas, TesteMetamorfoseTorrida) {
   EntidadeProto proto;
   auto* ic = proto.add_info_classes();

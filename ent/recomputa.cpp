@@ -700,6 +700,22 @@ bool AplicaEfeito(const Tabelas& tabelas, EntidadeProto::Evento* evento, const C
         }
       }
     break;
+    case EFEITO_ATAQUE_CORROSIVO:
+      if (!evento->processado()) {
+        auto* ataque_corrosivo = DadosAtaquePorIdUnico(evento->id_unico(), proto);
+        if (ataque_corrosivo == nullptr) {
+          LOG(ERROR) << "Não encontrei o ataque corrosivo.";
+          break;
+        }
+        int limite_vezes = 1;
+        if (evento->complementos().empty()) {
+          LOG(ERROR) << "Não há complementos para ataque corrosivo, setando limite para 1: " << evento->DebugString();
+          ataque_corrosivo->set_limite_vezes(1);
+        } else {
+          ataque_corrosivo->set_limite_vezes(evento->complementos(0));
+        }
+      }
+    break;
     case EFEITO_CONVOCAR_RELAMPAGOS: {
       auto* relampagos = DadosAtaquePorIdUnico(evento->id_unico(), proto);
       if (relampagos == nullptr) {
