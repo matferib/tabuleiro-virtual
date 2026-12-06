@@ -3169,6 +3169,12 @@ unsigned int Tabuleiro::IdIniciativaCorrente() const {
   return iniciativas_[indice_iniciativa_].id;
 }
 
+bool Tabuleiro::IniciativaCorrenteEhEfeito() const {
+  if (!iniciativa_valida_ || indice_iniciativa_ < 0 || indice_iniciativa_ >= (int)iniciativas_.size()) {
+    return false;
+  }
+  return iniciativas_[indice_iniciativa_].id_unico_evento != ID_UNICO_INVALIDO;
+}
 
 void Tabuleiro::IniciaIniciativaParaCombate() {
   if (!EmModoMestreIncluindoSecundario()) {
@@ -3457,14 +3463,19 @@ void Tabuleiro::ProximaIniciativaModoMestre() {
     // Zera os controles da entidade corrente.
     const auto* entidade_iniciativa = BuscaEntidade(nova_iniciativa >= 0 && nova_iniciativa < static_cast<int>(iniciativas_.size()) ? iniciativas_[nova_iniciativa].id : Entidade::IdInvalido);
     if (entidade_iniciativa != nullptr) {
-      ReiniciaAtaqueAoPassarRodada(*entidade_iniciativa, grupo.get(), grupo_desfazer.get());
-      ZeraControlesEntidadeNotificando(*entidade_iniciativa, grupo.get(), grupo_desfazer.get());
+      const bool iniciativa_de_evento = iniciativas_[nova_iniciativa].id_unico_evento != -1;
       std::vector<int> ids_unicos(IdsUnicosEntidade(*entidade_iniciativa));
-      AtualizaEventosAoPassarRodada(*entidade_iniciativa, &ids_unicos, grupo.get(), grupo_desfazer.get(), /*expira_eventos_zerados=*/false);
-      AtualizaEsquivaAoPassarRodada(*entidade_iniciativa, grupo.get(), grupo_desfazer.get());
-      AtualizaMovimentoAoPassarRodada(*entidade_iniciativa, grupo.get(), grupo_desfazer.get());
-      AtualizaCuraAceleradaAoPassarRodada(*entidade_iniciativa, grupo.get(), grupo_desfazer.get());
-      AtualizaRegeneracaoAoPassarRodada(*entidade_iniciativa, grupo.get(), grupo_desfazer.get());
+      if (iniciativa_de_evento) {
+        AtualizaEventosAoPassarIniciativa(*entidade_iniciativa, &ids_unicos, grupo.get(), grupo_desfazer.get(), /*expira_eventos_zerados=*/false, iniciativas_[nova_iniciativa].id_unico_evento, /*passa_todos=*/false);
+      } else {
+        ReiniciaAtaqueAoPassarRodada(*entidade_iniciativa, grupo.get(), grupo_desfazer.get());
+        ZeraControlesEntidadeNotificando(*entidade_iniciativa, grupo.get(), grupo_desfazer.get());
+        AtualizaEventosAoPassarIniciativa(*entidade_iniciativa, &ids_unicos, grupo.get(), grupo_desfazer.get(), /*expira_eventos_zerados=*/false, /*iniciativa_de_evento=*/std::nullopt, /*passa_todos=*/false);
+        AtualizaEsquivaAoPassarRodada(*entidade_iniciativa, grupo.get(), grupo_desfazer.get());
+        AtualizaMovimentoAoPassarRodada(*entidade_iniciativa, grupo.get(), grupo_desfazer.get());
+        AtualizaCuraAceleradaAoPassarRodada(*entidade_iniciativa, grupo.get(), grupo_desfazer.get());
+        AtualizaRegeneracaoAoPassarRodada(*entidade_iniciativa, grupo.get(), grupo_desfazer.get());
+      }
     }
   }
   if (passar_rodada_para_sem_iniciativas) {
@@ -3504,8 +3515,18 @@ void Tabuleiro::DeserializaIniciativas(const TabuleiroProto& tabuleiro) {
   for (const auto& entidade : tabuleiro.entidade()) {
     DadosIniciativa dados;
     dados.id = entidade.id();
-    dados.iniciativa = entidade.iniciativa();
-    dados.modificador = entidade.modificador_iniciativa();
+    if (entidade.has_iniciativa()) {
+      dados.iniciativa = entidade.iniciativa();
+      dados.modificador = entidade.modificador_iniciativa();
+    } else if (!entidade.evento().empty()) {
+      const auto& evento = entidade.evento(0);
+      dados.iniciativa = evento.iniciativa();
+      dados.modificador = evento.modificador_iniciativa();
+      dados.id_unico_evento = evento.id_unico();
+    } else {
+      LOG(ERROR) << "Erro deserializando iniciativa sem entidade nem evento: " << entidade.ShortDebugString() << ", ignorando";
+      continue;
+    }
     iniciativas_.push_back(dados);
   }
   indice_iniciativa_ = tabuleiro.indice_iniciativa();
@@ -3515,7 +3536,11 @@ void Tabuleiro::DeserializaIniciativas(const TabuleiroProto& tabuleiro) {
 
 void Tabuleiro::SerializaIniciativas(TabuleiroProto* tabuleiro) const {
   for (const DadosIniciativa& di : iniciativas_) {
-    SerializaIniciativaParaEntidade(di, tabuleiro->add_entidade());
+    if (di.id_unico_evento == -1) {
+      SerializaIniciativaParaEntidade(di, tabuleiro->add_entidade());
+    } else {
+      SerializaIniciativaParaEventoDeEntidade(di, tabuleiro->add_entidade());
+    }
   }
   tabuleiro->set_indice_iniciativa(indice_iniciativa_);
   tabuleiro->set_iniciativa_valida(iniciativa_valida_);
@@ -3526,6 +3551,15 @@ void Tabuleiro::SerializaIniciativaParaEntidade(const DadosIniciativa& di, Entid
   e->set_iniciativa(di.iniciativa);
   e->set_modificador_iniciativa(di.modificador);
 }
+
+void Tabuleiro::SerializaIniciativaParaEventoDeEntidade(const DadosIniciativa& di, EntidadeProto* e) const {
+  e->set_id(di.id);
+  auto* evento = e->add_evento();
+  evento->set_iniciativa(di.iniciativa);
+  evento->set_modificador_iniciativa(di.modificador);
+  evento->set_id_unico(di.id_unico_evento);
+}
+
 
 void Tabuleiro::AlteraAnguloVisao(float valor) {
   valor = std::max(valor, CAMPO_VISAO_MIN);
@@ -5384,6 +5418,7 @@ void Tabuleiro::DesenhaEntidadesBase(const std::function<void (Entidade*, Parame
     }
     parametros_desenho_.set_entidade_selecionada(EntidadeEstaSelecionada(entidade->Id()));
     parametros_desenho_.set_iniciativa_corrente(IdIniciativaCorrente() == entidade->Id());
+    parametros_desenho_.set_iniciativa_corrente_eh_efeito(IniciativaCorrenteEhEfeito());
     bool detalhar_tudo = !(parametros_desenho_.desenha_mapa_sombras() ||
                            parametros_desenho_.desenha_mapa_neve() ||
                            parametros_desenho_.has_desenha_mapa_oclusao() ||
@@ -5770,19 +5805,51 @@ void Tabuleiro::AtualizaEntidades(int intervalo_ms) {
   EnfileiraTempo(timer_todas, &tempos_atualiza_parcial_);
 }
 
+namespace {
+// Hash de pair<unsigned int, int> para usar no mapa de iniciativas.
+struct PairHash {
+  std::size_t operator()(const std::pair<unsigned int, int>& p) const noexcept {
+    // Cast p.first to uint32_t first to prevent sign-extension issues with negative numbers
+    std::uint64_t high = static_cast<std::uint32_t>(p.first);
+    std::uint64_t low  = static_cast<std::uint32_t>(p.second);
+    return static_cast<std::size_t>((high << 32) | low);
+  }
+};
+
+}  // namespace
+
+// Do maior para menor: iniciativa, modificador, ser evento.
+// static
+bool Tabuleiro::IniciativaNovaTemMenorPrioridade(int iniciativa, int modificador_iniciativa, const std::optional<int>& id_unico_evento, const DadosIniciativa& di) {
+  return (iniciativa < di.iniciativa ||
+         (iniciativa == di.iniciativa && modificador_iniciativa < di.modificador) ||
+         (iniciativa == di.iniciativa && modificador_iniciativa == di.modificador && !id_unico_evento.has_value() && di.id_unico_evento != ID_UNICO_INVALIDO));
+}
+
 void Tabuleiro::AtualizaIniciativas() {
   if (!EmModoMestre()) return;
 
-  // Ha tres casos a se considerar: adicao de nova entidade, atualizacao e remocao.
+  // Casos a se considerar: adicao de nova entidade, adicao de novo evento, atualizacao e remocao.
   bool atualizar_remoto = false;
-  std::unordered_map<unsigned int, DadosIniciativa*> mapa_iniciativas;
+  // chave é id da entidade + id unico do evento.
+  std::unordered_map<std::pair<unsigned int, int>, DadosIniciativa*, PairHash> mapa_iniciativas;
   for (DadosIniciativa& di : iniciativas_) {
-    mapa_iniciativas[di.id] = &di;
+    if (mapa_iniciativas.contains(std::make_pair(di.id, di.id_unico_evento))) {
+      LOG(WARNING) << "mapa ja contem (" << di.id << "," << di.id_unico_evento << ")";
+    }
+    mapa_iniciativas[std::make_pair(di.id, di.id_unico_evento)] = &di;
     di.presente = false;
   }
 
   // Adicao e modificacao.
-  std::vector<const Entidade*> entidades_adicionar;
+  struct IniciativaNova {
+    const Entidade* entidade = nullptr;
+    int iniciativa = 0;
+    int modificador_iniciativa = 0;
+    std::optional<int> id_unico_evento;
+  };
+
+  std::vector<IniciativaNova> iniciativas_adicionar;
   for (auto& id_entidade : entidades_) {
     const auto& id = id_entidade.first;
     auto& entidade = id_entidade.second;
@@ -5790,34 +5857,65 @@ void Tabuleiro::AtualizaIniciativas() {
       VLOG(3) << "Entidade sem iniciativa: " << id;  // esse id aqui é so pro compilador ficar feliz.
       continue;
     }
-    auto it = mapa_iniciativas.find(entidade->Id());
+    auto it = mapa_iniciativas.find(std::make_pair(entidade->Id(), ID_UNICO_INVALIDO));
     if (it == mapa_iniciativas.end()) {
       // Entidade ausente, sera adicionada.
       VLOG(1) << "Adicionando entidade a iniciativa";
       atualizar_remoto = true;  // adicao.
-      entidades_adicionar.push_back(entidade.get());
+      iniciativas_adicionar.push_back({.entidade=entidade.get(), .iniciativa=entidade->Iniciativa(), .modificador_iniciativa=entidade->ModificadorIniciativa()});
     } else {
       // Entidade presente.
       const auto* entidade_no_mapa = it->second;
       if (entidade->Iniciativa() == entidade_no_mapa->iniciativa &&
-          entidade->ModificadorIniciativa() == it->second->modificador) {
+          entidade->ModificadorIniciativa() == entidade_no_mapa->modificador) {
         VLOG(2) << "Entidade " << entidade->Id() << " presente e nao alterada";
         it->second->presente = true;
       } else {
         // Deixa como nao presente, sera removida. E depois, adicionada.
         atualizar_remoto = true;  // atualizacao.
         VLOG(1) << "Atualizando entidade na iniciativa";
-        entidades_adicionar.push_back(entidade.get());
+        iniciativas_adicionar.push_back({.entidade=entidade.get(), .iniciativa=entidade->Iniciativa(), .modificador_iniciativa=entidade->ModificadorIniciativa()});
       }
     }
   }
+  // Adicao de eventos.
+  for (const auto& [id, entidade] : entidades_) {
+    for (const auto& evento : entidade->Proto().evento()) {
+      if (!evento.has_modificador_iniciativa()) {
+        VLOG(3) << "Evento sem iniciativa, entidade: " << id << ", evento: " << evento.id_unico();
+        continue;
+      }
+      auto it = mapa_iniciativas.find(std::make_pair(entidade->Id(), evento.id_unico()));
+      if (it == mapa_iniciativas.end()) {
+        // Evento ausente, sera adicionada.
+        VLOG(1) << "Adicionando evento a iniciativa";
+        atualizar_remoto = true;  // adicao.
+        iniciativas_adicionar.push_back({.entidade=entidade.get(), .iniciativa=evento.iniciativa(), .modificador_iniciativa=evento.modificador_iniciativa(), .id_unico_evento=evento.id_unico()});
+      } else {
+        // Evento ja presente.
+        const auto* evento_no_mapa = it->second;
+        if (evento.iniciativa() == evento_no_mapa->iniciativa &&
+            evento.modificador_iniciativa() == evento_no_mapa->modificador) {
+          VLOG(2) << "Evento " << evento.id_unico() << " presente e nao alterado";
+          it->second->presente = true;
+        } else {
+          // Deixa como nao presente, sera removida. E depois, adicionada.
+          atualizar_remoto = true;  // atualizacao.
+          VLOG(1) << "Atualizando evento na iniciativa";
+          iniciativas_adicionar.push_back({.entidade=entidade.get(), .iniciativa=evento.iniciativa(), .modificador_iniciativa=evento.modificador_iniciativa(), .id_unico_evento=evento.id_unico()});
+        }
+      }
+    }
+  }
+
   // Remove os nao marcados como presente.
   for (int i = 0; i < (int)iniciativas_.size();) {
     DadosIniciativa& di = iniciativas_[i];
     if (!di.presente) {
       // Iniciativa nao esta mais presente.
-      VLOG(1) << "Removendo entidade i=" << i << " da iniciativa, indice antes: " << indice_iniciativa_
+      VLOG(1) << "Removendo iniciativa i=" << i << ", indice antes: " << indice_iniciativa_
               << ", tamanho: " << iniciativas_.size();
+
       atualizar_remoto = true;  // remocao.
       if (indice_iniciativa_ > i) {
         --indice_iniciativa_;
@@ -5832,19 +5930,19 @@ void Tabuleiro::AtualizaIniciativas() {
     }
   }
   // Adiciona novas entidades (ou atualizadas).
-  for (const auto* entidade : entidades_adicionar) {
-    // Acha ponto de insercao.
+  for (const auto& [entidade, iniciativa, modificador_iniciativa, id_unico_evento] : iniciativas_adicionar) {
+    // Acha ponto de insercao, prioridade do maior para menor: iniciativa, modificador, ser evento.
     int posicao = 0;
-    while (posicao < (int)iniciativas_.size() &&
-           (entidade->Iniciativa() < iniciativas_[posicao].iniciativa ||
-           (entidade->Iniciativa() == iniciativas_[posicao].iniciativa && entidade->ModificadorIniciativa() < iniciativas_[posicao].modificador))) {
+    while (posicao < (int)iniciativas_.size() && IniciativaNovaTemMenorPrioridade(iniciativa, modificador_iniciativa, id_unico_evento, iniciativas_[posicao])) {
       ++posicao;
     }
     DadosIniciativa di;
     di.id = entidade->Id();
-    di.iniciativa = entidade->Iniciativa();
-    di.modificador = entidade->ModificadorIniciativa();
+    di.iniciativa = iniciativa;
+    di.modificador = modificador_iniciativa;
+    di.id_unico_evento = id_unico_evento.value_or(-1);
     iniciativas_.insert(iniciativas_.begin() + posicao, di);
+    // Como entrou agora, so ativara na proxima rodada.
     if (indice_iniciativa_ >= posicao) {
       ++indice_iniciativa_;
     }
@@ -8616,6 +8714,7 @@ std::tuple<int, std::string> AtualizaFogoAlquimicoAposZerarDuracao(const Entidad
   return {dano, absl::StrFormat("fogo alquimico: %d", dano)};
 }
 
+// Interessante aqui.
 std::tuple<int, std::string> AtualizaFlechaAcidaAposPassarRodada(const Entidade& entidade, EntidadeProto::Evento* evento_depois, ntf::Notificacao* grupo, ntf::Notificacao* grupo_desfazer) {
   int dano = -RolaValor("2d4");
   std::unique_ptr<ntf::Notificacao> n_efeito;
@@ -8659,14 +8758,22 @@ std::string AtualizaParalisiaAposPassarRodada(const Tabelas& tabelas, const Enti
   }
 }
 
-void Tabuleiro::AtualizaEventosAoPassarRodada(
+// e aqui.
+void Tabuleiro::AtualizaEventosAoPassarIniciativa(
     const Entidade& entidade, std::vector<int>* ids_unicos, ntf::Notificacao* grupo,
-    ntf::Notificacao* grupo_desfazer, bool expira_eventos_zerados) {
+    ntf::Notificacao* grupo_desfazer, bool expira_eventos_zerados, std::optional<int> id_unico_evento, bool passa_todos) {
   std::vector<const EntidadeProto::Evento*> eventos_decrementados;
   for (const auto& evento : entidade.Proto().evento()) {
     if (evento.continuo()) continue;
     if (evento.rodadas() > 0 || (expira_eventos_zerados && evento.rodadas() == 0)) {
-      eventos_decrementados.push_back(&evento);
+      if (passa_todos ||
+          (id_unico_evento.has_value() && evento.id_unico() == id_unico_evento.value()) ||
+          (!id_unico_evento.has_value() && !evento.has_iniciativa())) {
+        // Atualiza o evento se ele for o evento sendo passado.
+        // Se não houver nenhum sendo passado, atualiza todos sem iniciativa (para atualizar eventos sem iniciativa alguma hora, mas nao atualizar duas vezes os que tem).
+        // passa_todos indica que estamos passando a rodada inteira, entao tem que atualizar todos eventos (com e sem iniciativa).
+        eventos_decrementados.push_back(&evento);
+      }
     }
   }
   if (eventos_decrementados.empty()) {
@@ -8783,7 +8890,8 @@ void Tabuleiro::PreenchePassaUmaRodada(bool passar_para_todos, ntf::Notificacao*
     auto& entidade = *id_entidade.second.get();
     if (passar_para_todos || !entidade.TemIniciativa()) {
       std::vector<int> ids_unicos(IdsUnicosEntidade(entidade));
-      AtualizaEventosAoPassarRodada(entidade, &ids_unicos, grupo, grupo_desfazer, expira_eventos_zerados);
+      // Se passar_para_todos for verdadeiro, atualiza todos eventos, independente de iniciativa.
+      AtualizaEventosAoPassarIniciativa(entidade, &ids_unicos, grupo, grupo_desfazer, expira_eventos_zerados, /*id_unico_evento=*/std::nullopt, /*passa_todos=*/passar_para_todos);
       AtualizaEsquivaAoPassarRodada(entidade, grupo, grupo_desfazer);
       AtualizaMovimentoAoPassarRodada(entidade, grupo, grupo_desfazer);
       AtualizaCuraAceleradaAoPassarRodada(entidade, grupo, grupo_desfazer);

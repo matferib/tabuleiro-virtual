@@ -708,6 +708,9 @@ class Tabuleiro : public ntf::Receptor {
     bool presente;  // usado durante atualizacao de iniciativa.
   };
 
+  /** Retorna true se a nova iniciativa sendo testada tem menos prioridade que a passada em di. */
+  static bool IniciativaNovaTemMenorPrioridade(int iniciativa, int modificador_iniciativa, const std::optional<int>& id_unico_evento, const DadosIniciativa& di);
+
   /** Quando entidades sao adicionadas, isso pode ocorrer de formas diferentes:
   * - Varias entidades como notificacoes separadas de TN_ADICIONAR_ENTIDADE (colar, deserializar): neste caso, cada entidade vira com entidade preenchida na notificacao.
   * - Uma ou mais entidades em uma notificacao de TN_ADICIONAR_ENTIDADE (clique duplo): neste caso, a entidade vem vazia. Apesar de que por hora, nao ha relacao entre elas,
@@ -1295,6 +1298,7 @@ class Tabuleiro : public ntf::Receptor {
   void DeserializaIniciativas(const TabuleiroProto& tabuleiro);
   void SerializaIniciativas(TabuleiroProto* tabuleiro) const;
   void SerializaIniciativaParaEntidade(const DadosIniciativa& di, EntidadeProto* e) const;
+  void SerializaIniciativaParaEventoDeEntidade(const DadosIniciativa& di, EntidadeProto* e) const;
 
   unsigned int IdCameraPresa() const { return ids_camera_presa_.empty() ? Entidade::IdInvalido : ids_camera_presa_.front(); }
   bool IdPresoACamera(unsigned int id) const {
@@ -1302,7 +1306,11 @@ class Tabuleiro : public ntf::Receptor {
   }
 
   // Atualiza os eventos da entidade ao passar rodadas. As mensagens serao adicionadas ao grupo.
-  void AtualizaEventosAoPassarRodada(const Entidade& entidade, std::vector<int>* ids_unicos, ntf::Notificacao* grupo, ntf::Notificacao* grupo_desfazer, bool expira_eventos_zerados);
+  // id_unico_evento: se ausente, passa todos eventos que nao tem iniciativa. Se presente, passa apenas o id passado. Usado ao passar iniciativa de evento.
+  // passa_todos: passa todos eventos (com e sem iniciativa): usado ao passar rodada inteira.
+  void AtualizaEventosAoPassarIniciativa(
+      const Entidade& entidade, std::vector<int>* ids_unicos, ntf::Notificacao* grupo, ntf::Notificacao* grupo_desfazer, bool expira_eventos_zerados,
+      std::optional<int> id_unico_evento, bool passa_todos);
   // Atualiza as resistencias da entidade ao passar rodada (zera contadores). As mensagens serao adicionadas ao grupo.
   void AtualizaEsquivaAoPassarRodada(const Entidade& entidade, ntf::Notificacao* grupo, ntf::Notificacao* grupo_desfazer);
   void AtualizaMovimentoAoPassarRodada(const Entidade& entidade, ntf::Notificacao* grupo, ntf::Notificacao* grupo_desfazer);
