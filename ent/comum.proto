@@ -72,7 +72,7 @@ enum TamanhoEntidade {
 
 // Os efeitos sao tabelados. Na tabela, existe uma tabela de efeito que define o
 // que cada um faz. Outros sao hardcoded.
-// Proximo id: 160.
+// Proximo id: 161.
 enum TipoEfeito {
   EFEITO_OUTRO = 0;     // evento sem efeito conhecido.
   EFEITO_INVALIDO = -1;
@@ -254,6 +254,8 @@ enum TipoEfeito {
   EFEITO_DESCONCENTRADO = 157;
   EFEITO_ADOECIDO = 158;
   EFEITO_PRATEADO = 159;
+  // 1 ataque/por nivel de conjurador (vem no complemento). Cada um causa 1d6+1 dano de acido.
+  EFEITO_ATAQUE_CORROSIVO = 160;
 }
 
 enum TipoEfeitoModelo {
