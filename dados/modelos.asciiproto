@@ -5247,7 +5247,7 @@ modelo {
     dados_ataque { tipo_ataque: 'Ataque Corpo a Corpo' grupo: 'bordaoduplo' id_arma_tesouro: 'bordao' empunhadura: EA_MAO_RUIM }
     dados_ataque { tipo_ataque: 'Ataque a Distância' grupo: 'azagaia' id_arma_tesouro: 'azagaia' empunhadura: EA_ARMA_APENAS municao: 3 }
     dados_defesa {
-      id_armadura_tesouro: 'camisao'
+      id_armadura_tesouro: 'couro_batido'
     }
     atributos {
       forca { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 11 } } }
@@ -5258,22 +5258,15 @@ modelo {
       carisma { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 9 } } }
     }
     tesouro {
-      moedas { po: 2 }
+      moedas { po: 14 }
       armas { id: 'bordao' id_tabela: 'bordao' }  # sem custo
       armas { id: 'azagaia' id_tabela: 'azagaia' }  # 1 PO.
-      armaduras { id: 'camisao' id_tabela: 'camisao' em_uso: true } # 100
-      valor_esperado_po: 400  # CR 1/2, original 400 (monstro com classe, 4-23 com nivel a menos por ser classe NPC).
-      pocoes { id: 'escudo_fe_2' } # 50
-      pergaminhos_divinos { id: 'curar_ferimentos_leves' } # 25
-      pergaminhos_divinos { id: 'curar_ferimentos_leves' } # 25
+      armaduras { id: 'couro_batido' id_tabela: 'couro_batido' em_uso: true } # 25
+      valor_esperado_po: 150  # CR 1/2.
       pergaminhos_divinos { id: 'curar_ferimentos_leves' } # 25
       pergaminhos_divinos { id: 'curar_ferimentos_leves' } # 25
       pergaminhos_divinos { id: 'bencao' } # 25
       pergaminhos_divinos { id: 'causar_medo' } # 25
-      pergaminhos_divinos { id: 'protecao_contra_bem' } # 25
-      pergaminhos_divinos { id: 'comando' } # 25
-      pergaminhos_divinos { id: 'nevoa_obscurescente' } # 25
-      itens_mundanos { id: 'acido' }  # 10
       itens_mundanos { id: 'acido' }  # 10
     }
     feiticos_classes {
@@ -5347,7 +5340,7 @@ modelo {
       armas { id: 'azagaia' id_tabela: 'azagaia' }  # 1 PO cada, 3 PO total.
       armaduras { id: 'gibao_peles' id_tabela: 'gibao_peles' em_uso: true }  # 15 PO.
       escudos { id: 'leve_madeira' id_tabela: 'leve_madeira' em_uso: true }  # 3 PO.
-      valor_esperado_po: 400  # total é 400 mas tem que tirar o que ja tem.
+      valor_esperado_po: 150  # CR 1/2.
     }
     movimento {
       terrestre_basico_q: 6
