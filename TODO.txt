@@ -1,5 +1,3 @@
-Itens que queimam mais de uma rodada, esperar a hora certa para queimar.
-
 Enviar camera não muda o modo de camera (perspectiva, isometrica) para poder manter um tabuleiro deitado.
 
 Exportar estilos de luta.
