@@ -5432,6 +5432,7 @@ tabela_classes {
   info_classes {
     id: 'mago' nome: 'Mago' progressao_bba: PBBA_MEIO progressao_conjurador: PCONJ_UM dv: 4
     tipo_magia: TM_ARCANA
+    talentos_automaticos: 'escrever_pergaminho'
     talentos_com_complemento_automaticos { id: 'usar_uma_arma_simples' complemento: 'clava' }
     talentos_com_complemento_automaticos { id: 'usar_uma_arma_simples' complemento: 'adaga' }
     talentos_com_complemento_automaticos { id: 'usar_uma_arma_simples' complemento: 'besta_pesada' }
