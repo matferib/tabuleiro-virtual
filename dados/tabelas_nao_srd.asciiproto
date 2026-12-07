@@ -663,7 +663,6 @@ tabela_feiticos {
       id: 'mago'
       nivel: 1
     }
-    ataque_toque: true
     acao {
       id: 'Feitiço Pessoal'
       cor { r: 0.1 g: 1.0 b: 0.1 a: 0.7 }
