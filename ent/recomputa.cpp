@@ -707,7 +707,6 @@ bool AplicaEfeito(const Tabelas& tabelas, EntidadeProto::Evento* evento, const C
           LOG(ERROR) << "Não encontrei o ataque corrosivo.";
           break;
         }
-        int limite_vezes = 1;
         if (evento->complementos().empty()) {
           LOG(ERROR) << "Não há complementos para ataque corrosivo, setando limite para 1: " << evento->DebugString();
           ataque_corrosivo->set_limite_vezes(1);
@@ -3103,6 +3102,9 @@ void AcaoParaDadosAtaque(const Tabelas& tabelas, const ArmaProto& arma_ou_feitic
   }
   if (acao.has_tipo_salvacao()) {
     da->set_tipo_salvacao(acao.tipo_salvacao());
+  }
+  if (!acao.tipo_salvacao_por_tipo_dnd().empty()) {
+    *da->mutable_tipo_salvacao_por_tipo_dnd() = acao.tipo_salvacao_por_tipo_dnd();
   }
 
   if (da->acao().has_dificuldade_salvacao_base() || da->acao().dificuldade_salvacao_por_nivel() || da->acao().dificuldade_salvacao_por_meio_nivel()) {
