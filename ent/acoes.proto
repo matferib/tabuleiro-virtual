@@ -245,7 +245,7 @@ message AcaoProto {
   // Descritores do ataque: computado dinamicamente.
   repeated DescritorAtaque descritores_ataque_dreprecated = 52;
   IluminacaoPontual luz_origem = 54;
-  // Proximo id: 30.
+  // Proximo id: 32.
   message EfeitoAdicional {
     TipoEfeito efeito = 1;
     TipoEfeito combinar_com_efeito = 16;  // Usado para combinacao.
@@ -259,6 +259,8 @@ message AcaoProto {
     int32 rodadas = 2;
     repeated int32 complementos = 3;
     repeated string complementos_str = 4;
+    ModeloGenerico modelo_limite_vezes = 30;
+    int32 limite_vezes = 31;
     string descricao = 5;
     // Se presente, ao inves de fazer merge com repeated, ira combinar com o
     // efeito ja existente no indice passado. Prefira combinar_com_efeito.

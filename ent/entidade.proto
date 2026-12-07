@@ -186,6 +186,7 @@ message EntidadeProto {
   Posicao direcao_queda = 28;
   // Evento de entidade. A cada rodada, o contador de rodadas diminuira ate zero.
   // Ao termino do contador, o tabuleiro sinalizara a entidade.
+  // Proximo id: 18.
   message Evento {
     // Atencao: a atualizacao parcial de eventos so atualiza rodadas e complementos.
     int32 rodadas = 1;            // se -1, sinaliza remocao.
@@ -212,6 +213,8 @@ message EntidadeProto {
     // Para efeitos que demandam salvacao toda rodada.
     int32 dificuldade_salvacao = 13;
     TipoSalvacao tipo_salvacao = 14;
+    // se presente, indica limite de vezes de ataque gerado pelo evento.
+    int32 limite_vezes = 17;
   }
   repeated Evento evento = 31;
 
