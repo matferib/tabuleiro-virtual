@@ -4122,7 +4122,6 @@ modelo {
   entidade {
     tipo_dnd: TIPO_MORTO_VIVO
     tendencia { simples: TD_NEUTRO_MAU }
-    tipo_dnd: TIPO_MORTO_VIVO
     cor { r: 0.1 g: 0.1 b: 0.1 }
     tipo_visao: VISAO_ESCURO
     alcance_visao_m: 18  # 12 q
