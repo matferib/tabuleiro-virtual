@@ -7912,20 +7912,20 @@ TEST(TesteRacas, TesteElfo) {
   // Testa o ataque feitico, bonus 1 vs CD 16.
   g_dados_teste.push(14);
   EXPECT_EQ(std::get<1>(AtaqueVsSalvacao(0, ea->Proto().dados_ataque(1), *ea, *elfo)), false)
-      << "bonus: " << elfo->SalvacaoFeitico(*ea, ea->Proto().dados_ataque(1))
+      << "bonus: " << elfo->SalvacaoFeitico(*ea, ea->Proto().dados_ataque(1), ea->Proto().dados_ataque(1).tipo_salvacao())
       << ", cd: " << ea->Proto().dados_ataque(1).dificuldade_salvacao();
   g_dados_teste.push(15);
   EXPECT_EQ(std::get<1>(AtaqueVsSalvacao(0, ea->Proto().dados_ataque(1), *ea, *elfo)), true)
-      << "bonus: " << elfo->SalvacaoFeitico(*ea, ea->Proto().dados_ataque(1))
+      << "bonus: " << elfo->SalvacaoFeitico(*ea, ea->Proto().dados_ataque(1), ea->Proto().dados_ataque(1).tipo_salvacao())
       << ", cd: " << ea->Proto().dados_ataque(1).dificuldade_salvacao();
   // Testa o pergaminho feitico, bonus 0+2 vs CD 13.
   g_dados_teste.push(10);
   EXPECT_EQ(std::get<1>(AtaqueVsSalvacao(0, ea->Proto().dados_ataque(2), *ea, *elfo)), false)
-      << "bonus: " << elfo->SalvacaoFeitico(*ea, ea->Proto().dados_ataque(2))
+      << "bonus: " << elfo->SalvacaoFeitico(*ea, ea->Proto().dados_ataque(2), ea->Proto().dados_ataque(2).tipo_salvacao())
       << ", cd: " << ea->Proto().dados_ataque(2).dificuldade_salvacao();
   g_dados_teste.push(11);
   EXPECT_EQ(std::get<1>(AtaqueVsSalvacao(0, ea->Proto().dados_ataque(2), *ea, *elfo)), true)
-      << "bonus: " << elfo->SalvacaoFeitico(*ea, ea->Proto().dados_ataque(2))
+      << "bonus: " << elfo->SalvacaoFeitico(*ea, ea->Proto().dados_ataque(2), ea->Proto().dados_ataque(2).tipo_salvacao())
       << ", cd: " << ea->Proto().dados_ataque(2).dificuldade_salvacao();
 
   EXPECT_FALSE(TalentoComArma(TabelasCriando().Arma("machado_de_guerra_anao"), elfo->Proto()));
@@ -8002,20 +8002,20 @@ TEST(TesteRacas, TesteMeioElfo) {
   // Testa o ataque feitico, bonus 0 vs CD 16.
   g_dados_teste.push(15);
   EXPECT_EQ(std::get<1>(AtaqueVsSalvacao(0, ea->Proto().dados_ataque(1), *ea, *ed)), false)
-      << "bonus: " << ed->SalvacaoFeitico(*ea, ea->Proto().dados_ataque(1))
+      << "bonus: " << ed->SalvacaoFeitico(*ea, ea->Proto().dados_ataque(1), ea->Proto().dados_ataque(1).tipo_salvacao())
       << ", cd: " << ea->Proto().dados_ataque(1).dificuldade_salvacao();
   g_dados_teste.push(16);
   EXPECT_EQ(std::get<1>(AtaqueVsSalvacao(0, ea->Proto().dados_ataque(1), *ea, *ed)), true)
-      << "bonus: " << ed->SalvacaoFeitico(*ea, ea->Proto().dados_ataque(1))
+      << "bonus: " << ed->SalvacaoFeitico(*ea, ea->Proto().dados_ataque(1), ea->Proto().dados_ataque(1).tipo_salvacao())
       << ", cd: " << ea->Proto().dados_ataque(1).dificuldade_salvacao();
   // Testa o pergaminho feitico, bonus 0+2 vs CD 13.
   g_dados_teste.push(10);
   EXPECT_EQ(std::get<1>(AtaqueVsSalvacao(0, ea->Proto().dados_ataque(2), *ea, *ed)), false)
-      << "bonus: " << ed->SalvacaoFeitico(*ea, ea->Proto().dados_ataque(2))
+      << "bonus: " << ed->SalvacaoFeitico(*ea, ea->Proto().dados_ataque(2), ea->Proto().dados_ataque(2).tipo_salvacao())
       << ", cd: " << ea->Proto().dados_ataque(2).dificuldade_salvacao();
   g_dados_teste.push(11);
   EXPECT_EQ(std::get<1>(AtaqueVsSalvacao(0, ea->Proto().dados_ataque(2), *ea, *ed)), true)
-      << "bonus: " << ed->SalvacaoFeitico(*ea, ea->Proto().dados_ataque(2))
+      << "bonus: " << ed->SalvacaoFeitico(*ea, ea->Proto().dados_ataque(2), ea->Proto().dados_ataque(2).tipo_salvacao())
       << ", cd: " << ea->Proto().dados_ataque(2).dificuldade_salvacao();
 
 }
@@ -8072,7 +8072,7 @@ TEST(TesteRacas, TesteAnao) {
   EXPECT_EQ(BonusTotal(BonusAtributo(TA_CARISMA, anao->Proto())), 8);
   EXPECT_EQ(anao->Salvacao(*gigante, TS_FORTITUDE), 5);  // 2 + 3.
   EXPECT_EQ(anao->SalvacaoVeneno(), 7);  // 2 + 3 + 2.
-  EXPECT_EQ(anao->SalvacaoFeitico(*gigante, gigante->Proto().dados_ataque(1)), 2);  // 0 + 0 + 2.
+  EXPECT_EQ(anao->SalvacaoFeitico(*gigante, gigante->Proto().dados_ataque(1), gigante->Proto().dados_ataque(1).tipo_salvacao()), 2);  // 0 + 0 + 2.
 
   // Testa o ataque nao feitico, bonus 5 vs CD 16.
   g_dados_teste.push(10);
@@ -8082,20 +8082,20 @@ TEST(TesteRacas, TesteAnao) {
   // Testa o ataque feitico, bonus 2 vs CD 16.
   g_dados_teste.push(13);
   EXPECT_EQ(std::get<1>(AtaqueVsSalvacao(0, gigante->Proto().dados_ataque(1), *gigante, *anao)), false)
-      << "bonus: " << anao->SalvacaoFeitico(*gigante, gigante->Proto().dados_ataque(1))
+      << "bonus: " << anao->SalvacaoFeitico(*gigante, gigante->Proto().dados_ataque(1), gigante->Proto().dados_ataque(1).tipo_salvacao())
       << ", cd: " << gigante->Proto().dados_ataque(1).dificuldade_salvacao();
   g_dados_teste.push(14);
   EXPECT_EQ(std::get<1>(AtaqueVsSalvacao(0, gigante->Proto().dados_ataque(1), *gigante, *anao)), true)
-      << "bonus: " << anao->SalvacaoFeitico(*gigante, gigante->Proto().dados_ataque(1))
+      << "bonus: " << anao->SalvacaoFeitico(*gigante, gigante->Proto().dados_ataque(1), gigante->Proto().dados_ataque(1).tipo_salvacao())
       << ", cd: " << gigante->Proto().dados_ataque(1).dificuldade_salvacao();
   // Testa o pergaminho feitico, bonus 2 vs CD 13.
   g_dados_teste.push(10);
   EXPECT_EQ(std::get<1>(AtaqueVsSalvacao(0, gigante->Proto().dados_ataque(2), *gigante, *anao)), false)
-      << "bonus: " << anao->SalvacaoFeitico(*gigante, gigante->Proto().dados_ataque(2))
+      << "bonus: " << anao->SalvacaoFeitico(*gigante, gigante->Proto().dados_ataque(2), gigante->Proto().dados_ataque(2).tipo_salvacao())
       << ", cd: " << gigante->Proto().dados_ataque(2).dificuldade_salvacao();
   g_dados_teste.push(11);
   EXPECT_EQ(std::get<1>(AtaqueVsSalvacao(0, gigante->Proto().dados_ataque(2), *gigante, *anao)), true)
-      << "bonus: " << anao->SalvacaoFeitico(*gigante, gigante->Proto().dados_ataque(2))
+      << "bonus: " << anao->SalvacaoFeitico(*gigante, gigante->Proto().dados_ataque(2), gigante->Proto().dados_ataque(2).tipo_salvacao())
       << ", cd: " << gigante->Proto().dados_ataque(2).dificuldade_salvacao();
 
   EXPECT_EQ(anao->CA(*gigante, Entidade::CA_NORMAL), 14);

@@ -2336,8 +2336,8 @@ int Entidade::SalvacaoSemAtacante(TipoSalvacao tipo) const {
   return ent::Salvacao(proto_, Bonus::default_instance(), EntidadeProto::default_instance(), tipo);
 }
 
-int Entidade::SalvacaoFeitico(const Entidade& atacante, const DadosAtaque& da) const {
-  return ent::SalvacaoFeitico(tabelas_.Feitico(da.id_arma()), proto_, atacante.Proto(), da.tipo_salvacao());
+int Entidade::SalvacaoFeitico(const Entidade& atacante, const DadosAtaque& da, TipoSalvacao tipo_salvacao) const {
+  return ent::SalvacaoFeitico(tabelas_.Feitico(da.id_arma()), proto_, atacante.Proto(), tipo_salvacao);
 }
 
 float Entidade::CalculaMultiplicador(TamanhoEntidade tamanho) {
