@@ -1299,6 +1299,43 @@ tabela_armas {
 }
 tabela_efeitos {
   efeitos {
+    id: EFEITO_TOQUE_MACABRO
+    nome: 'toque macabro'
+    consequencia {
+      dados_ataque {
+        dano_basico_fixo: "1d6"
+        dano_por_tipo {
+          dano: '0'
+          tipo: TIPO_MORTO_VIVO
+        }
+        grupo: 'toque macabro'
+        tipo_ataque: 'Feitiço de Toque'
+        rotulo: "toque"
+        acao_fixa {
+          permite_salvacao: true
+          tipo_salvacao: TS_FORTITUDE
+          # 1 é tipo morto vivo.
+          tipo_salvacao_por_tipo_dnd { key: 1 value: TS_VONTADE }
+          # criaturas normais salvam ou tomam 1 ponto de dano de força.
+          # contra mortos vivos, salva vontade ou fica em panico por 1d4 rodadas +1 por nivel
+          cor { r: 0.1 g: 0.1 b: 0.1 a: 0.7 }
+          efeitos_adicionais {
+            efeito: EFEITO_PENALIDADE_FORCA
+            complementos: 1
+            nao_afeta_tipo: TIPO_MORTO_VIVO
+          }
+          efeitos_adicionais {
+            efeito: EFEITO_APAVORADO
+            afeta_apenas: TIPO_MORTO_VIVO
+            rodadas_base_str: '1d4'
+            modificador_rodadas: MR_RODADAS_NIVEL
+          }
+        }
+      }
+    }
+  }
+
+  efeitos {
     id: EFEITO_BROCHE_ESCUDO
     nome: 'broche do escudo'
   }
@@ -1849,18 +1886,20 @@ tabela_efeitos {
     # TODO apenas para armas, nao afeta feiticos.
   }
 
+  # 3 efeitos de medo. A origem usa abalado_amedrontado_apavorado para nao acumular entre eles.
   efeitos {
     id: EFEITO_ABALADO  # shaken
     nome: 'abalado'
     # -2 penalty on attack rolls, saving throws, skill checks, and ability checks.
     consequencia {
-      jogada_ataque { bonus_individual { tipo: TB_SEM_NOME por_origem { valor: -2 origem: 'abalado' } } }
+      jogada_ataque { bonus_individual { tipo: TB_SEM_NOME por_origem { valor: -2 origem: 'abalado_amedrontado_apavorado' } } }
       dados_defesa {
-        salvacao_fortitude { bonus_individual { tipo: TB_SEM_NOME por_origem { valor: -2 } } }
-        salvacao_vontade { bonus_individual { tipo: TB_SEM_NOME por_origem { valor: -2 } } }
-        salvacao_reflexo { bonus_individual { tipo: TB_SEM_NOME por_origem { valor: -2 } } }
+        # Moral eu peguei do apavorado.
+        salvacao_fortitude { bonus_individual { tipo: TB_SEM_NOME por_origem { valor: -2 origem: 'abalado_amedrontado_apavorado' } } }
+        salvacao_vontade { bonus_individual { tipo: TB_SEM_NOME por_origem { valor: -2 origem: 'abalado_amedrontado_apavorado' } } }
+        salvacao_reflexo { bonus_individual { tipo: TB_SEM_NOME por_origem { valor: -2 origem: 'abalado_amedrontado_apavorado' } } }
       }
-      dados_pericia { id: '*' bonus { bonus_individual { tipo: TB_SEM_NOME por_origem { valor: -2 origem: 'abalado' } } } }
+      dados_pericia { id: '*' bonus { bonus_individual { tipo: TB_SEM_NOME por_origem { valor: -2 origem: 'abalado_amedrontado_apavorado' } } } }
     }
     # TODO -2 testes de habilidade.
   }
@@ -1868,16 +1907,32 @@ tabela_efeitos {
     id: EFEITO_AMEDRONTADO  # frightened
     nome: 'amedrontado'
     consequencia {
-      jogada_ataque { bonus_individual { tipo: TB_SEM_NOME por_origem { valor: -2 origem: 'abalado' } } }
+      jogada_ataque { bonus_individual { tipo: TB_SEM_NOME por_origem { valor: -2 origem: 'abalado_amedrontado_apavorado' } } }
       dados_defesa {
-        salvacao_fortitude { bonus_individual { tipo: TB_ESQUIVA por_origem { valor: -2 origem: 'abalado' } } }
-        salvacao_vontade { bonus_individual { tipo: TB_ESQUIVA por_origem { valor: -2 origem: 'abalado' } } }
-        salvacao_reflexo { bonus_individual { tipo: TB_ESQUIVA por_origem { valor: -2 origem: 'abalado' } } }
+        salvacao_fortitude { bonus_individual { tipo: TB_SEM_NOME por_origem { valor: -2 origem: 'abalado_amedrontado_apavorado' } } }
+        salvacao_vontade { bonus_individual { tipo: TB_SEM_NOME por_origem { valor: -2 origem: 'abalado_amedrontado_apavorado' } } }
+        salvacao_reflexo { bonus_individual { tipo: TB_SEM_NOME por_origem { valor: -2 origem: 'abalado_amedrontado_apavorado' } } }
       }
-      dados_pericia { id: '*' bonus { bonus_individual { tipo: TB_SEM_NOME por_origem { valor: -2 origem: 'abalado' } } } }
+      dados_pericia { id: '*' bonus { bonus_individual { tipo: TB_SEM_NOME por_origem { valor: -2 origem: 'abalado_amedrontado_apavorado' } } } }
     }
     # A criatura deve fugir e so atacar se acuada.
     # TODO testes de habilidade.
+  }
+  efeitos {
+    id: EFEITO_APAVORADO  # panicked
+    nome: 'apavorado (em pânico)'
+    consequencia {
+      jogada_ataque { bonus_individual { tipo: TB_SEM_NOME por_origem { valor: -2 origem: 'abalado_amedrontado_apavorado' } } }
+      dados_defesa {
+        # no glossario aparece como MORAL, mas aparentemente é leftover da 3a edição.
+        salvacao_fortitude { bonus_individual { tipo: TB_SEM_NOME por_origem { valor: -2 origem: 'abalado_amedrontado_apavorado' } } }
+        salvacao_vontade { bonus_individual { tipo: TB_SEM_NOME por_origem { valor: -2 origem: 'abalado_amedrontado_apavorado' } } }
+        salvacao_reflexo { bonus_individual { tipo: TB_SEM_NOME por_origem { valor: -2 origem: 'abalado_amedrontado_apavorado' } } }
+      }
+      dados_pericia { id: '*' bonus { bonus_individual { tipo: TB_SEM_NOME por_origem { valor: -2 origem: 'abalado_amedrontado_apavorado' } } } }
+    }
+    # A criatura solta tudo que tiver nas mãos, deve fugir e so consegue entrar em defesa total, sem atacar.
+    # TODO testes de habilidade: -2 moral em todos.
   }
 
   efeitos {
@@ -6414,6 +6469,29 @@ tabela_feiticos {
     escola: 'encantamento'
   }
  
+  armas {
+    id: 'toque_macabro'
+    nome_ingles: 'chill touch'
+    nome: 'toque macabro'
+    componente {
+      material: false
+    }
+    info_classes {
+      id: 'mago'
+      nivel: 1
+    }
+    acao {
+      id: 'Feitiço Pessoal'
+      cor { r: 0.1 g: 0.1 b: 0.1 a: 0.7 }
+      duracao_s: 0.5
+      efeitos_adicionais {
+        efeito: EFEITO_TOQUE_MACABRO
+        modificador_complementos: MC_1_POR_NIVEL # limite de vezes.
+      }
+    }
+    escola: 'necromancia'
+  }
+
   armas {
     id: 'acalmar_emocoes'
     nome: 'acalmar emoções'
