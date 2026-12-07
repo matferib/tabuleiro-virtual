@@ -564,13 +564,27 @@ TEST(TesteArmas, TesteAtaqueCorrosivo) {
   auto* evento = proto.add_evento();
   evento->set_id_efeito(EFEITO_ATAQUE_CORROSIVO);
   evento->set_id_unico(1);
-  evento->add_complementos(4);
+  evento->set_limite_vezes(4);
   RecomputaDependencias(TabelasCriando(), TT_NENHUM, &proto);
   ASSERT_FALSE(proto.dados_ataque().empty());
   EXPECT_EQ(proto.dados_ataque(0).rotulo(), "toque");
   EXPECT_EQ(proto.dados_ataque(0).grupo(), "ataque corrosivo");
   EXPECT_EQ(proto.dados_ataque(0).dano(), "1d6+1");
   EXPECT_EQ(proto.dados_ataque(0).limite_vezes(), 4) << proto.dados_ataque(0).DebugString();  // 1/nivel de mago.
+}
+
+TEST(TesteArmas, TesteToqueMacabro) {
+  EntidadeProto proto;
+  auto* evento = proto.add_evento();
+  evento->set_id_efeito(EFEITO_TOQUE_MACABRO);
+  evento->set_id_unico(1);
+  evento->set_limite_vezes(3);
+  RecomputaDependencias(TabelasCriando(), TT_NENHUM, &proto);
+  ASSERT_FALSE(proto.dados_ataque().empty());
+  EXPECT_EQ(proto.dados_ataque(0).rotulo(), "toque");
+  EXPECT_EQ(proto.dados_ataque(0).grupo(), "toque macabro");
+  EXPECT_EQ(proto.dados_ataque(0).dano(), "1d6");
+  EXPECT_EQ(proto.dados_ataque(0).limite_vezes(), 3) << proto.dados_ataque(0).DebugString();  // 1/nivel de mago.
 }
 
 TEST(TesteArmas, TesteMetamorfoseTorrida) {

@@ -6486,7 +6486,7 @@ tabela_feiticos {
       duracao_s: 0.5
       efeitos_adicionais {
         efeito: EFEITO_TOQUE_MACABRO
-        modificador_complementos: MC_1_POR_NIVEL # limite de vezes.
+        modelo_limite_vezes: MG_UM_POR_NIVEL
       }
     }
     escola: 'necromancia'
