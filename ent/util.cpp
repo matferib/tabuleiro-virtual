@@ -1946,6 +1946,12 @@ std::tuple<int, bool, std::string> AtaqueVsSalvacao(
   int delta_pontos_vida = delta_pontos_vida_entrada;
   std::string descricao_resultado;
   bool salvou = false;
+  TipoSalvacao tipo_salvacao = da.tipo_salvacao();
+  for (const auto& tdnd : ed.Proto().tipo_dnd()) {
+    if (da.tipo_salvacao_por_tipo_dnd().contains(static_cast<int>(tdnd))) {
+      tipo_salvacao = da.tipo_salvacao_por_tipo_dnd().at(static_cast<int>(tdnd));
+    }
+  }
 
   if (ed.TemProximaSalvacao()) {
     if (ed.ProximaSalvacao() == RS_MEIO) {
@@ -1965,7 +1971,7 @@ std::tuple<int, bool, std::string> AtaqueVsSalvacao(
     }
   } else if (da.has_dificuldade_salvacao()) {
     int d20 = RolaDado(20);
-    int bonus = da.eh_feitico() ? ed.SalvacaoFeitico(ea, da) : ed.Salvacao(ea, da.tipo_salvacao());
+    int bonus = da.eh_feitico() ? ed.SalvacaoFeitico(ea, da, tipo_salvacao) : ed.Salvacao(ea, tipo_salvacao);
     int total = d20 + bonus;
     std::string str_evasao;
     if (total >= da.dificuldade_salvacao()) {
@@ -1973,7 +1979,7 @@ std::tuple<int, bool, std::string> AtaqueVsSalvacao(
       salvou = true;
       if (da.resultado_ao_salvar() == RS_MEIO) {
         auto tipo_evasao = TipoEvasaoPersonagem(ed.Proto());
-        if (da.tipo_salvacao() == TS_REFLEXO && (tipo_evasao == TE_EVASAO || tipo_evasao == TE_EVASAO_APRIMORADA)) {
+        if (tipo_salvacao == TS_REFLEXO && (tipo_evasao == TE_EVASAO || tipo_evasao == TE_EVASAO_APRIMORADA)) {
           delta_pontos_vida = 0;
           str_evasao = " (evasão)";
         } else {
@@ -1985,15 +1991,15 @@ std::tuple<int, bool, std::string> AtaqueVsSalvacao(
         delta_pontos_vida = 0;
       }
       descricao_resultado = absl::StrFormat(
-          "salvacao %s sucesso: %d%+d >= %d, dano: %d%s", NomeSalvacao(da.tipo_salvacao()), d20, bonus, da.dificuldade_salvacao(), -delta_pontos_vida, str_evasao.c_str());
+          "salvacao %s sucesso: %d%+d >= %d, dano: %d%s", NomeSalvacao(tipo_salvacao), d20, bonus, da.dificuldade_salvacao(), -delta_pontos_vida, str_evasao.c_str());
     } else {
       // Nao salvou.
-      if (da.resultado_ao_salvar() == RS_MEIO && da.tipo_salvacao() == TS_REFLEXO && TipoEvasaoPersonagem(ed.Proto()) == TE_EVASAO_APRIMORADA) {
+      if (da.resultado_ao_salvar() == RS_MEIO && tipo_salvacao == TS_REFLEXO && TipoEvasaoPersonagem(ed.Proto()) == TE_EVASAO_APRIMORADA) {
         delta_pontos_vida = delta_pontos_vida == -1 ? -1 : delta_pontos_vida / 2;
         str_evasao = " (evasão aprimorada)";
       }
       descricao_resultado = absl::StrFormat(
-          "salvacao %s falhou: %d%+d < %d, dano: %d%s", NomeSalvacao(da.tipo_salvacao()), d20, bonus, da.dificuldade_salvacao(), -delta_pontos_vida, str_evasao.c_str());
+          "salvacao %s falhou: %d%+d < %d, dano: %d%s", NomeSalvacao(tipo_salvacao), d20, bonus, da.dificuldade_salvacao(), -delta_pontos_vida, str_evasao.c_str());
     }
   } else {
     salvou = true;
@@ -4057,7 +4063,9 @@ int Rodadas(
     VLOG(1) << "Calculo de rodadas, valor de rodadas: " << efeito_adicional.rodadas();
     return efeito_adicional.rodadas();
   }
-  int rodadas_base = efeito_adicional.rodadas_base();
+  int rodadas_base = efeito_adicional.has_rodadas_base_str()
+      ? RolaValor(efeito_adicional.rodadas_base_str())
+      : efeito_adicional.rodadas_base();
   if (efeito_adicional.rodadas_base_igual_efeito_anterior()) {
     // Encontra o efeito para saber qual o anterior.
     const EfeitoAdicional* efeito_anterior = EfeitoAnterior(efeito_adicional, acao);
@@ -4862,7 +4870,6 @@ bool ExecutaFeitico(
     return true;
   }
   return false;
-
 }
 
 std::optional<std::pair<bool, std::string>> TestaConcentracao(const Tabelas& tabelas, int cd, const EntidadeProto& proto) {
