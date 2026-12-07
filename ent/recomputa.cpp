@@ -395,16 +395,19 @@ void AplicaAlinhamento(DescritorAtaque desc, DadosAtaque* da) {
   }
 }
 
-void AplicaInicioAtaqueIdUnico(int id_unico, const RepeatedPtrField<DadosAtaque>& dados_ataque, EntidadeProto* proto) {
+void AplicaInicioAtaqueIdUnico(const EntidadeProto::Evento& evento, const RepeatedPtrField<DadosAtaque>& dados_ataque, EntidadeProto* proto) {
   for (auto it = dados_ataque.rbegin(); it != dados_ataque.rend(); ++it) {
     DadosAtaque da = *it;
-    da.set_id_unico_efeito(id_unico);
+    da.set_id_unico_efeito(evento.id_unico());
     if (!da.has_empunhadura()) {
       if (proto->dados_defesa().id_escudo().empty()) {
         da.set_empunhadura(EA_ARMA_APENAS);
       } else {
         da.set_empunhadura(EA_ARMA_ESCUDO);
       }
+    }
+    if (evento.has_limite_vezes()) {
+      da.set_limite_vezes(evento.limite_vezes());
     }
     std::string grupo = da.grupo();
     InsereInicio(&da, proto->mutable_dados_ataque());
@@ -433,7 +436,7 @@ void AplicaLuz(const IluminacaoPontual& luz, EntidadeProto::Evento* evento, Enti
 
 void AplicaEfeitoComumNaoProcessado(EntidadeProto::Evento* evento, const ConsequenciaEvento& consequencia, EntidadeProto* proto) {
   if (!consequencia.dados_ataque().empty()) {
-    AplicaInicioAtaqueIdUnico(evento->id_unico(), consequencia.dados_ataque(), proto);
+    AplicaInicioAtaqueIdUnico(*evento, consequencia.dados_ataque(), proto);
   }
   if (consequencia.has_luz()) {
     AplicaLuz(consequencia.luz(), evento, proto);
@@ -449,7 +452,7 @@ bool AplicaEfeito(const Tabelas& tabelas, EntidadeProto::Evento* evento, const C
   if (!evento->processado()) {
     AplicaEfeitoComumNaoProcessado(evento, consequencia, proto);
   }
-  // Aqui eh importante diferenciar entre return e break. Eventos que retornam nao seram considerados processados.
+  // Aqui eh importante diferenciar entre return e break. Eventos que retornam nao serao considerados processados.
   switch (evento->id_efeito()) {
     case EFEITO_ARMA_ENVENENADA: {
       while (evento->complementos_str().size() < 2) {
@@ -697,21 +700,6 @@ bool AplicaEfeito(const Tabelas& tabelas, EntidadeProto::Evento* evento, const C
           VLOG(1) << "nao encontrei a funda para pedra encantada.";
           pedra_encantada->set_tipo_ataque("Ataque a Distância");
           pedra_encantada->set_ataque_arremesso(true);
-        }
-      }
-    break;
-    case EFEITO_ATAQUE_CORROSIVO:
-      if (!evento->processado()) {
-        auto* ataque_corrosivo = DadosAtaquePorIdUnico(evento->id_unico(), proto);
-        if (ataque_corrosivo == nullptr) {
-          LOG(ERROR) << "Não encontrei o ataque corrosivo.";
-          break;
-        }
-        if (evento->complementos().empty()) {
-          LOG(ERROR) << "Não há complementos para ataque corrosivo, setando limite para 1: " << evento->DebugString();
-          ataque_corrosivo->set_limite_vezes(1);
-        } else {
-          ataque_corrosivo->set_limite_vezes(evento->complementos(0));
         }
       }
     break;
