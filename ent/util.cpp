@@ -4169,6 +4169,17 @@ int Rodadas(
   return kEfeitoContinuo;
 }
 
+void PreencheLimiteVezes(unsigned int id_origem, int nivel_conjurador, const EfeitoAdicional& efeito_adicional, const Entidade* alvo, EntidadeProto::Evento* evento) {
+  *evento->mutable_complementos_str() = efeito_adicional.complementos_str();
+  if (efeito_adicional.has_limite_vezes()) {
+    evento->set_limite_vezes(efeito_adicional.limite_vezes());
+    return;
+  }
+  if (efeito_adicional.has_modelo_limite_vezes()) {
+    evento->set_limite_vezes(ComputaLimiteVezes(efeito_adicional.modelo_limite_vezes(), nivel_conjurador));
+  }
+}
+
 void PreencheComplementos(unsigned int id_origem, int nivel_conjurador, const EfeitoAdicional& efeito_adicional, const Entidade* alvo, EntidadeProto::Evento* evento) {
   *evento->mutable_complementos_str() = efeito_adicional.complementos_str();
   if (efeito_adicional.has_dado_complementos_str()) {
@@ -4246,6 +4257,7 @@ EntidadeProto::Evento* AdicionaEventoEfeitoAdicional(
     e->set_requer_modelo_ativo(efeito_adicional.requer_modelo_ativo());
   }
   PreencheComplementos(id_origem, nivel_conjurador, efeito_adicional, &alvo, e);
+  PreencheLimiteVezes(id_origem, nivel_conjurador, efeito_adicional, &alvo, e);
   if (efeito_adicional.has_descricao()) e->set_descricao(efeito_adicional.descricao());
   return e;
 }
