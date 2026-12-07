@@ -109,7 +109,7 @@ enum ModificadorQuantidade {
   MQ_POR_NIVEL = 1;
 }
 
-// Proximo id: 106.
+// Proximo id: 107.
 message AcaoProto {
   // Identificador da acao, para coisas tabeladas.
   string id = 1;
@@ -170,6 +170,8 @@ message AcaoProto {
   bool dificuldade_salvacao_por_meio_nivel = 85;
   int32 dificuldade_salvacao_deprecated = 33 [deprecated=true];
   TipoSalvacao tipo_salvacao = 34;
+  // Chave é o TipoDnD.
+  map<int32, TipoSalvacao> tipo_salvacao_por_tipo_dnd = 106;
   // Se verdadeiro, o ataque permite que ataque vs defesa seja feito automaticamente. Caso contrario,
   // ira considerar sempre um acerto e pular esta etapa.
   bool permite_ataque_vs_defesa = 27;
@@ -243,7 +245,7 @@ message AcaoProto {
   // Descritores do ataque: computado dinamicamente.
   repeated DescritorAtaque descritores_ataque_dreprecated = 52;
   IluminacaoPontual luz_origem = 54;
-  // Proximo id: 29.
+  // Proximo id: 30.
   message EfeitoAdicional {
     TipoEfeito efeito = 1;
     TipoEfeito combinar_com_efeito = 16;  // Usado para combinacao.
@@ -263,6 +265,8 @@ message AcaoProto {
     int32 combinar_com = 6;
     // Para mudar o valor de rodadas.
     int32 rodadas_base = 7;
+    // Igual rodadas base, mas formato string para permitir dados.
+    string rodadas_base_str = 29;
     ModificadorRodadas modificador_rodadas = 8;
     // Se verdadeiro, rodadas base vira do efeito anterior.
     bool rodadas_base_igual_efeito_anterior = 21;
@@ -406,7 +410,7 @@ message DanoAdicionalPorTendencia {
 
 // Dados para um ataque especifico.
 // Ataques geram acao. A acao final é computada dinamicamente através de varios campos do dado de ataque.
-// Proximo id: 116.
+// Proximo id: 117.
 message DadosAtaque {
   // O rotulo de um ataque, para identificacao. Identifica uma arma.
   string rotulo = 9;
@@ -547,6 +551,8 @@ message DadosAtaque {
   int32 dificuldade_salvacao = 59;
   string icone = 60;
   TipoSalvacao tipo_salvacao = 61;
+  // Chave é o TipoDnD.
+  map<int32, TipoSalvacao> tipo_salvacao_por_tipo_dnd = 116;
   // O que acontece quando salva.
   ResultadoSalvacao resultado_ao_salvar = 62;
   bool dano_ignora_salvacao = 63;
