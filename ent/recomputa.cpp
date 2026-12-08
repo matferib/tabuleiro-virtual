@@ -82,7 +82,7 @@ std::string CalculaDanoParaAtaque(const DadosAtaque& da, const EntidadeProto& pr
 // modificador_forca_dano é o modificador com as modificações da arma (exemplo, arcos que permitem um máximo).
 // Nota: na minha opinião, caso o modificador seja negativo, EA_2_MAOS deveria dividir a penalidade no meio.
 int ModificadorForcaPorEmpunhadura(EmpunhaduraArma ea, int modificador_forca, int modificador_forca_dano) {
-   if (modificador_forca_dano < 0) {
+  if (modificador_forca_dano < 0) {
     return modificador_forca;
   } else if (ea == EA_2_MAOS) {
     return static_cast<int>(floorf(modificador_forca_dano * 1.5f));
