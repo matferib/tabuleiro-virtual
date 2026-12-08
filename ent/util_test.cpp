@@ -187,6 +187,22 @@ TEST(TesteAtaqueVsDefesa, TesteGnomaRangerDuasArmas3) {
   // Verificar: CA vs gigante +4.
 }
 
+TEST(TesteAtaqueVsDefesa, TesteGnomaRangerArmaDuplaComDuasMaos) {
+  auto proto = TabelasCriando().ModeloEntidade("Gnoma Ranger (Duas Armas) 3").entidade();
+  auto* da = proto.add_dados_ataque();
+  const auto& dagancho = DadosAtaquePorGrupo("martelo gnomo com gancho", proto, 0);
+  *da = dagancho;
+  da->set_empunhadura(EA_2_MAOS);
+  da->set_grupo("teste");
+  AtribuiBonus(3, TB_SEM_NOME, "para dar 14", proto.mutable_atributos()->mutable_forca());
+  auto gnoma = NovaEntidadeParaTestes(proto, TabelasCriando());
+  ASSERT_EQ(14, BonusTotal(BonusAtributo(TA_FORCA, gnoma->Proto())));
+  // Martelo gnomo com gancho.
+  // 3 base, 1 tamanho, 1 obraprima, +2 força.
+  EXPECT_EQ(DadosAtaquePorGrupo("teste", gnoma->Proto(), 0).bonus_ataque_final(), 7);
+  EXPECT_EQ(DadosAtaquePorGrupo("teste", gnoma->Proto(), 0).dano(), "1d6+3");
+}
+
 TEST(TesteItemMagico, TesteItemMagicoParalisia) {
   EntidadeProto proto;
   AtribuiBaseAtributo(12, TA_FORCA, &proto);
