@@ -3284,6 +3284,27 @@ std::string JsonCompanheiroAnimal(const EntidadeProto& proto) {
   return "";
 }
 
+std::string BonusNiveis(const Atributos& atributos) {
+  std::string bonus_str;
+  int bonus_forca = BonusIndividualTotal(TB_NIVEL, atributos.forca());
+  for (int i = 0; i < bonus_forca; ++i) { absl::StrAppend(&bonus_str, "'forca', "); }
+  int bonus_destreza = BonusIndividualTotal(TB_NIVEL, atributos.destreza());
+  for (int i = 0; i < bonus_destreza; ++i) { absl::StrAppend(&bonus_str, "'destreza', "); }
+  int bonus_constituicao = BonusIndividualTotal(TB_NIVEL, atributos.constituicao());
+  for (int i = 0; i < bonus_constituicao; ++i) { absl::StrAppend(&bonus_str, "'constituicao', "); }
+  int bonus_inteligencia = BonusIndividualTotal(TB_NIVEL, atributos.inteligencia());
+  for (int i = 0; i < bonus_inteligencia; ++i) { absl::StrAppend(&bonus_str, "'inteligencia', "); }
+  int bonus_sabedoria = BonusIndividualTotal(TB_NIVEL, atributos.sabedoria());
+  for (int i = 0; i < bonus_sabedoria; ++i) { absl::StrAppend(&bonus_str, "'sabedoria', "); }
+  int bonus_carisma = BonusIndividualTotal(TB_NIVEL, atributos.carisma());
+  for (int i = 0; i < bonus_carisma; ++i) { absl::StrAppend(&bonus_str, "'carisma', "); }
+  return bonus_str;
+}
+
+int BonusTotalPlanilha(bool raca_tabelada, const Bonus& bonus) {
+  return raca_tabelada ? BonusTotalExcluindo(bonus, {TB_RACIAL, TB_NIVEL}) : BonusTotalExcluindo(bonus, {TB_NIVEL});
+}
+
 }  // namespace
 
 std::string Entidade::ExportaJson() const {
@@ -3374,11 +3395,7 @@ std::string Entidade::ExportaJson() const {
     }
 
     bool raca_tabelada = RacaTabeladaPlanilha(proto_.raca());
-    auto BonusTotalPlanilha = [raca_tabelada](const Bonus& bonus) {
-      return raca_tabelada ? BonusTotalExcluindo(bonus, {TB_RACIAL}) : BonusTotal(bonus);
-    };
     // Planilha computa modificador de constituicao.
-    int pontos_vida = MaximoPontosVida() - ModificadorAtributo(TA_CONSTITUICAO) * NivelPersonagem();
     arq::LeArquivo(arq::TIPO_HTML, "json_personagem.js", &json_personagem);
     json_personagem = absl::StrReplaceAll(json_personagem, {
         {"${NOME}", JsonEscape(proto_.rotulo())},
@@ -3386,14 +3403,15 @@ std::string Entidade::ExportaJson() const {
         {"${TAMANHO}", JsonEscape("medio")},
         {"${ALINHAMENTO}", JsonEscape(JsonAlinhamento(proto_))},
         {"${CLASSES}", JsonEscape(json_classes)},
-        {"${PONTOS_VIDA}", JsonEscape(absl::StrCat(pontos_vida))},
+        {"${PONTOS_VIDA}", JsonEscape(absl::StrCat(MaximoPontosVida() - ModificadorAtributo(TA_CONSTITUICAO) * NivelPersonagem()))},
         {"${FERIMENTOS}", JsonEscape(absl::StrCat(MaximoPontosVida() - PontosVida()))},
-        {"${FORCA}", JsonEscape(absl::StrCat(BonusTotalPlanilha(proto_.atributos().forca())))},
-        {"${DESTREZA}", JsonEscape(absl::StrCat(BonusTotalPlanilha(proto_.atributos().destreza())))},
-        {"${CONSTITUICAO}", JsonEscape(absl::StrCat(BonusTotalPlanilha(proto_.atributos().constituicao())))},
-        {"${INTELIGENCIA}", JsonEscape(absl::StrCat(BonusTotalPlanilha(proto_.atributos().inteligencia())))},
-        {"${SABEDORIA}", JsonEscape(absl::StrCat(BonusTotalPlanilha(proto_.atributos().sabedoria())))},
-        {"${CARISMA}", JsonEscape(absl::StrCat(BonusTotalPlanilha(proto_.atributos().carisma())))},
+        {"${BONUS_NIVEIS}", JsonEscape(absl::StrCat(BonusNiveis(proto_.atributos())))},
+        {"${FORCA}", JsonEscape(absl::StrCat(BonusTotalPlanilha(raca_tabelada, proto_.atributos().forca())))},
+        {"${DESTREZA}", JsonEscape(absl::StrCat(BonusTotalPlanilha(raca_tabelada, proto_.atributos().destreza())))},
+        {"${CONSTITUICAO}", JsonEscape(absl::StrCat(BonusTotalPlanilha(raca_tabelada, proto_.atributos().constituicao())))},
+        {"${INTELIGENCIA}", JsonEscape(absl::StrCat(BonusTotalPlanilha(raca_tabelada, proto_.atributos().inteligencia())))},
+        {"${SABEDORIA}", JsonEscape(absl::StrCat(BonusTotalPlanilha(raca_tabelada, proto_.atributos().sabedoria())))},
+        {"${CARISMA}", JsonEscape(absl::StrCat(BonusTotalPlanilha(raca_tabelada, proto_.atributos().carisma())))},
         {"${PERICIAS}", JsonEscapeNoNewLine(JsonPericias(proto_))},
         {"${TALENTOS_GERAIS}", JsonEscapeNoNewLine(JsonTalentosGerais(proto_))},
         {"${TALENTOS_MAGO}", JsonEscapeNoNewLine(JsonTalentosClasse(proto_, "mago"))},

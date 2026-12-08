@@ -25,8 +25,8 @@
   ferimentos_nao_letais: 0,  // Valor deve ser >= 0.
   // experiencia.
   experiencia: ${XP},
-  // atributos.
-  bonus_atributos: [],
+  // bonus: array de chaves dos atributos que receberam bonus de nivel. Exemplo: 'forca', 'forca', 'destreza'.
+  bonus_atributos: [ ${BONUS_NIVEIS} ],
   forca: ${FORCA},
   destreza: ${DESTREZA},
   constituicao: ${CONSTITUICAO},
