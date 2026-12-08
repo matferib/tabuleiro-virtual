@@ -7522,4 +7522,15 @@ int ComputaDeltaPontosVida(const Entidade& ea, const Entidade& ed) {
   return 0;
 }
 
+const DadosAtaque& DadosAtaquePorGrupo(const std::string& grupo, const EntidadeProto& proto, int n) {
+  for (const auto& da : proto.dados_ataque()) {
+    if (da.grupo() == grupo) {
+      if (n <= 0) return da;
+      --n;
+      continue;
+    }
+  }
+  return DadosAtaque::default_instance();
+}
+
 }  // namespace ent

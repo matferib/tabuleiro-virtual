@@ -411,6 +411,8 @@ TipoAtaque DaParaTipoAtaque(const DadosAtaque& da);
 int ModificadorAtaque(const DadosAtaque& da, const EntidadeProto& ea, const EntidadeProto& ed);
 // Retorna alguns modificadores de dano genericos para a entidade de acordo com seus status e o defensor.
 int ModificadorDano(const DadosAtaque& da, const EntidadeProto& ea, const EntidadeProto& ed);
+// Retorna o ataque do grupo, ou default proto.
+const DadosAtaque& DadosAtaquePorGrupo(const std::string& grupo, const EntidadeProto& proto, int n = 0);
 
 enum resultado_ataque_e {
   RA_SEM_ACAO = 0,            // acao nao realizada por algum problema com ataque.

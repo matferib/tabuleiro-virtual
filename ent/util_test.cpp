@@ -75,17 +75,6 @@ class TabuleiroTeste : public Tabuleiro {
   }
 };
 
-const DadosAtaque& DadosAtaquePorGrupo(const std::string& grupo, const EntidadeProto& proto, int n = 0) {
-  for (const auto& da : proto.dados_ataque()) {
-    if (da.grupo() == grupo) {
-      if (n <= 0) return da;
-      --n;
-      continue;
-    }
-  }
-  return DadosAtaque::default_instance();
-}
-
 DadosAtaque* DadosAtaquePorGrupoOuCria(const std::string& grupo, EntidadeProto* proto) {
   for (auto& da : *proto->mutable_dados_ataque()) {
     if (da.grupo() == grupo) return &da;
