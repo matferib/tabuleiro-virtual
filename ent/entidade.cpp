@@ -3301,8 +3301,86 @@ std::string BonusNiveis(const Atributos& atributos) {
   return bonus_str;
 }
 
-int BonusTotalPlanilha(bool raca_tabelada, const Bonus& bonus) {
+int JsonBonusTotalPlanilha(bool raca_tabelada, const Bonus& bonus) {
   return raca_tabelada ? BonusTotalExcluindo(bonus, {TB_RACIAL, TB_NIVEL}) : BonusTotalExcluindo(bonus, {TB_NIVEL});
+}
+
+// Os doms da planilha tem nome fixo:
+// uma-arma
+// arma-escudo
+// duas-armas
+// arma-dupla
+// rajada
+// tiro-rapido
+std::string NomeEstiloParaIdDom(const DadosAtaque& da) {
+  switch (da.empunhadura()) {
+    case EA_ARMA_APENAS: return "uma-arma";
+    case EA_ARMA_ESCUDO: return "arma-escudo";
+    case EA_2_MAOS: return "uma-arma";  // para a planilha é uma-arma.
+    case EA_RAJADA: return "rajada";
+    case EA_MAO_BOA: return "duas-armas";
+    default: return "uma-arma";
+  }
+}
+
+std::string NomeGeradoArma(const EntidadeProto::ArmaArmaduraOuEscudoPersonagem& arma, const Tabelas& tabelas) {
+  std::string nome_tabela = tabelas.Arma(arma.id_tabela()).nome();
+  if (arma.bonus_magico() > 0) {
+    return absl::StrCat(nome_tabela, " +", arma.bonus_magico());
+  } else if (arma.obra_prima()) {
+    return absl::StrCat(nome_tabela, " OP");
+  } else {
+    return nome_tabela;
+  }
+}
+
+std::string MaterialArma(const EntidadeProto::ArmaArmaduraOuEscudoPersonagem& arma) {
+  return "nenhum";
+}
+
+// Cada entrada: { nome, arma_primaria, arma_secundaria}.
+// Cada arma: {nome: id_arma, bonus_por_categoria: {}}.
+std::string JsonEstilosLuta(const EntidadeProto& proto, const Tabelas& tabelas) {
+  std::string estilos_str;
+  std::unordered_map<std::string, int> grupos;
+  std::vector<std::string> grupos_na_ordem;
+  for (const auto& da : proto.dados_ataque()) {
+    if (++grupos[da.grupo()] == 1) {
+      grupos_na_ordem.push_back(da.grupo());
+    }
+  }
+  for (const std::string& grupo : grupos_na_ordem) {
+    const int contagem = grupos[grupo];
+    const auto& da = DadosAtaquePorGrupo(grupo, proto, 0);
+    if (contagem == 1 && da.has_id_arma_tesouro()) {
+      absl::StrAppend(&estilos_str, absl::Substitute("{nome: '$0', arma_primaria: '$1', arma_secundaria: 'desarmado'},\n",
+          NomeEstiloParaIdDom(da), NomeGeradoArma(ArmaPersonagem(da.id_arma_tesouro(), proto), tabelas)));
+    }
+  }
+  return estilos_str;
+}
+
+std::string JsonPocoes(const EntidadeProto::DadosTesouro& tesouro) {
+  std::string json_pocoes;
+  for (const auto& pocao : tesouro.pocoes()) {
+    absl::StrAppend(&json_pocoes, "{chave: '", pocao.id(), "'},\n");
+  }
+  return json_pocoes;
+}
+
+std::string IdArmaTabela(const EntidadeProto::ArmaArmaduraOuEscudoPersonagem& arma) {
+  return arma.id_tabela();
+}
+
+std::string JsonArmas(const EntidadeProto::DadosTesouro& tesouro, const Tabelas& tabelas) {
+  std::string json_armas;
+  for (const auto& arma : tesouro.armas()) {
+    absl::StrAppend(&json_armas,
+                    absl::Substitute("{chave: '$0', nome_gerado: '$1', material: '$2', obra_prima: $3, bonus: $4, bonus_secundario: $5},\n",
+                                     IdArmaTabela(arma), NomeGeradoArma(arma, tabelas), MaterialArma(arma),
+                                     arma.obra_prima() ? "true" : "false", arma.bonus_magico(), arma.bonus_magico_secundario()));
+  }
+  return json_armas;
 }
 
 }  // namespace
@@ -3389,11 +3467,6 @@ std::string Entidade::ExportaJson() const {
       }
     }
 
-    std::string json_pocoes;
-    for (const auto& pocao : proto_.tesouro().pocoes()) {
-      absl::StrAppend(&json_pocoes, "{chave: '", pocao.id(), "'}, ");
-    }
-
     bool raca_tabelada = RacaTabeladaPlanilha(proto_.raca());
     // Planilha computa modificador de constituicao.
     arq::LeArquivo(arq::TIPO_HTML, "json_personagem.js", &json_personagem);
@@ -3406,12 +3479,13 @@ std::string Entidade::ExportaJson() const {
         {"${PONTOS_VIDA}", JsonEscape(absl::StrCat(MaximoPontosVida() - ModificadorAtributo(TA_CONSTITUICAO) * NivelPersonagem()))},
         {"${FERIMENTOS}", JsonEscape(absl::StrCat(MaximoPontosVida() - PontosVida()))},
         {"${BONUS_NIVEIS}", JsonEscape(absl::StrCat(BonusNiveis(proto_.atributos())))},
-        {"${FORCA}", JsonEscape(absl::StrCat(BonusTotalPlanilha(raca_tabelada, proto_.atributos().forca())))},
-        {"${DESTREZA}", JsonEscape(absl::StrCat(BonusTotalPlanilha(raca_tabelada, proto_.atributos().destreza())))},
-        {"${CONSTITUICAO}", JsonEscape(absl::StrCat(BonusTotalPlanilha(raca_tabelada, proto_.atributos().constituicao())))},
-        {"${INTELIGENCIA}", JsonEscape(absl::StrCat(BonusTotalPlanilha(raca_tabelada, proto_.atributos().inteligencia())))},
-        {"${SABEDORIA}", JsonEscape(absl::StrCat(BonusTotalPlanilha(raca_tabelada, proto_.atributos().sabedoria())))},
-        {"${CARISMA}", JsonEscape(absl::StrCat(BonusTotalPlanilha(raca_tabelada, proto_.atributos().carisma())))},
+        {"${FORCA}", JsonEscape(absl::StrCat(JsonBonusTotalPlanilha(raca_tabelada, proto_.atributos().forca())))},
+        {"${DESTREZA}", JsonEscape(absl::StrCat(JsonBonusTotalPlanilha(raca_tabelada, proto_.atributos().destreza())))},
+        {"${CONSTITUICAO}", JsonEscape(absl::StrCat(JsonBonusTotalPlanilha(raca_tabelada, proto_.atributos().constituicao())))},
+        {"${INTELIGENCIA}", JsonEscape(absl::StrCat(JsonBonusTotalPlanilha(raca_tabelada, proto_.atributos().inteligencia())))},
+        {"${SABEDORIA}", JsonEscape(absl::StrCat(JsonBonusTotalPlanilha(raca_tabelada, proto_.atributos().sabedoria())))},
+        {"${ESTILOS_LUTA}", JsonEscapeNoNewLine(JsonEstilosLuta(proto_, tabelas_))},
+        {"${CARISMA}", JsonEscape(absl::StrCat(JsonBonusTotalPlanilha(raca_tabelada, proto_.atributos().carisma())))},
         {"${PERICIAS}", JsonEscapeNoNewLine(JsonPericias(proto_))},
         {"${TALENTOS_GERAIS}", JsonEscapeNoNewLine(JsonTalentosGerais(proto_))},
         {"${TALENTOS_MAGO}", JsonEscapeNoNewLine(JsonTalentosClasse(proto_, "mago"))},
@@ -3425,7 +3499,8 @@ std::string Entidade::ExportaJson() const {
         {"${PECAS_PRATA}", JsonEscape(absl::StrCat(proto_.tesouro().moedas().pp()))},
         {"${PECAS_COBRE}", JsonEscape(absl::StrCat(proto_.tesouro().moedas().pc()))},
         {"${PECAS_PLATINA}", JsonEscape(absl::StrCat(proto_.tesouro().moedas().pl()))},
-        {"${POCOES}", JsonEscape(json_pocoes)},
+        {"${ARMAS}", JsonEscapeNoNewLine(JsonArmas(proto_.tesouro(), tabelas_))},
+        {"${POCOES}", JsonEscapeNoNewLine(JsonPocoes(proto_.tesouro()))},
         {"${DOMINIOS}", JsonEscape(json_dominios)},
         {"${FEITICOS_CONHECIDOS}", JsonEscape(json_feiticos_conhecidos)},
         {"${FEITICOS_LANCAR}", JsonEscape(json_feiticos_lancar)},

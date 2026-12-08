@@ -8649,6 +8649,10 @@ TEST(TesteJson, TesteJson) {
   EXPECT_NE(json.find(absl::StrCat("pontos_vida: ", entidade->MaximoPontosVida() - 3)), std::string::npos);
   EXPECT_EQ(Trim(Grep(json, "slots_feiticos")), "slots_feiticos: {  },");
   EXPECT_EQ(Trim(Grep(json, "feiticos_conhecidos")), "feiticos_conhecidos: {  },");
+  EXPECT_EQ(Trim(Grep(json, "estilos_luta")), "estilos_luta: [ {nome: '-falcione', arma_primaria: 'falcione'},");
+  EXPECT_EQ(Trim(Grep(json, "ataque-a-distância")), "{nome: 'ataque-a-distância-besta-pesada', arma_primaria: 'besta_pesada'},");
+  EXPECT_EQ(Trim(Grep(json, "fogo-alquimico")), "{nome: 'fogo-alquimico', arma_primaria: 'fogo_alquimico'},");
+  EXPECT_EQ(Trim(Grep(json, "acido")), "{nome: 'acido', arma_primaria: 'acido'},");
 }
 
 TEST(TesteJson, TesteJsonDominios) {
@@ -8689,7 +8693,8 @@ TEST(TesteJson, TesteJsonMagoEspecialista) {
   std::string json = entidade->ExportaJson();
   EXPECT_NE(json.find("classes: [ {classe: 'mago_ilusionista', nivel: 3}, ]"), std::string::npos);
   EXPECT_NE(json.find("escolas_proibidas: { mago_ilusionista: ['transmutacao', 'encantamento', ] }"), std::string::npos) << json;
-  EXPECT_NE(json.find("pocoes: [ {chave: 'curar_ferimentos_leves'}, {chave: 'curar_ferimentos_moderados'},  ]"), std::string::npos) << json;
+  EXPECT_EQ(Trim(Grep(json, "pocoes:")), "pocoes: [ {chave: 'curar_ferimentos_leves'},");
+  EXPECT_EQ(Trim(Grep(json, "curar_ferimentos_moderados")), "{chave: 'curar_ferimentos_moderados'},");
   EXPECT_EQ(Trim(Grep(json, "alinhamento")), "alinhamento: 'n',");  // Não tem alinhamento definido.
   EXPECT_EQ(Trim(Grep(json, "concentracao")), "{ chave: 'concentracao', pontos: 6,  },");
   EXPECT_EQ(Trim(Grep(json, "oficios_alquimia")), "{ chave: 'oficios_alquimia', pontos: 3,  },");
@@ -8704,9 +8709,12 @@ TEST(TesteJson, TesteJsonRanger) {
   auto entidade = NovaEntidadeParaTestes(proto, TabelasCriando());
   std::string json = entidade->ExportaJson();
   EXPECT_NE(json.find("classes: [ {classe: 'ranger', nivel: 3}, ]"), std::string::npos);
-  EXPECT_EQ(Trim(Grep(json, "pocoes")),
-            "pocoes: [ {chave: 'ajuda'}, {chave: 'curar_ferimentos_leves'}, {chave: 'curar_ferimentos_leves'}, {chave: 'escudo_fe_2'}, "
-                      "{chave: 'escudo_fe_2'}, {chave: 'nublar'}, {chave: 'agilidade_gato'}, {chave: 'forca_touro'},  ],");
+  EXPECT_EQ(Trim(Grep(json, "pocoes")), "pocoes: [ {chave: 'ajuda'},");
+  EXPECT_EQ(Trim(Grep(json, "curar_ferimentos_leves")), "{chave: 'curar_ferimentos_leves'},\n{chave: 'curar_ferimentos_leves'},");
+  EXPECT_EQ(Trim(Grep(json, "escudo_fe_2")), "{chave: 'escudo_fe_2'},\n{chave: 'escudo_fe_2'},");
+  EXPECT_EQ(Trim(Grep(json, "nublar")), "{chave: 'nublar'},");
+  EXPECT_EQ(Trim(Grep(json, "agilidade_gato")), "{chave: 'agilidade_gato'},");
+  EXPECT_EQ(Trim(Grep(json, "forca_touro")), "{chave: 'forca_touro'},");
   EXPECT_EQ(Trim(Grep(json, "alinhamento")), "alinhamento: 'n',");  // Não tem alinhamento definido.
   // Pericias.
   EXPECT_EQ(Trim(Grep(json, "sobrevivencia")), "{ chave: 'sobrevivencia', pontos: 6,  },");
@@ -8725,8 +8733,7 @@ TEST(TesteJson, TesteJsonGuerreiro) {
   auto entidade = NovaEntidadeParaTestes(proto, TabelasCriando());
   std::string json = entidade->ExportaJson();
   EXPECT_NE(json.find("classes: [ {classe: 'guerreiro', nivel: 1}, ]"), std::string::npos);
-  EXPECT_EQ(Trim(Grep(json, "pocoes")),
-            "pocoes: [ {chave: 'curar_ferimentos_leves'},  ],");
+  EXPECT_EQ(Trim(Grep(json, "pocoes")), "pocoes: [ {chave: 'curar_ferimentos_leves'},");
   EXPECT_EQ(Trim(Grep(json, "alinhamento")), "alinhamento: 'n',");  // Não tem alinhamento definido.
   // Pericias.
   EXPECT_EQ(Trim(Grep(json, "escalar")), "pericias: [ { chave: 'escalar', pontos: 4,  },");
@@ -8743,8 +8750,9 @@ TEST(TesteJson, TesteJsonMonge) {
   std::string json = entidade->ExportaJson();
   EXPECT_EQ(Trim(Grep(json, "raca: ", /*menos_v=*/"canimal")), "raca: 'humano',");
   EXPECT_EQ(Trim(Grep(json, "classes", /*menos_v=*/"paladino")), "classes: [ {classe: 'monge', nivel: 1}, ],");
-  EXPECT_EQ(Trim(Grep(json, "pocoes")),
-            "pocoes: [ {chave: 'curar_ferimentos_leves'}, {chave: 'curar_ferimentos_leves'}, {chave: 'escudo_fe_2'}, {chave: 'escudo_fe_2'}, {chave: 'armadura_arcana'},  ],");
+  EXPECT_EQ(Trim(Grep(json, "pocoes")), "pocoes: [ {chave: 'curar_ferimentos_leves'},");
+  EXPECT_EQ(Trim(Grep(json, "escudo_fe_2")), "{chave: 'escudo_fe_2'},\n{chave: 'escudo_fe_2'},");
+  EXPECT_EQ(Trim(Grep(json, "armadura_arcana")), "{chave: 'armadura_arcana'},");
   EXPECT_EQ(Trim(Grep(json, "alinhamento")), "alinhamento: 'n',");  // Não tem alinhamento definido.
   // Pericias.
   EXPECT_EQ(Trim(Grep(json, "equilibrio")), "pericias: [ { chave: 'equilibrio', pontos: 2,  },");

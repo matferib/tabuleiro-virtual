@@ -34,7 +34,7 @@
   sabedoria: ${SABEDORIA},
   carisma: ${CARISMA},
   // Cada entrada: { nome, arma_primaria, arma_secundaria}.
-  estilos_luta: [],
+  estilos_luta: [ ${ESTILOS_LUTA} ],
   // Cada entrada: chave: [ true/false, ... ]
   habilidades_especiais: {},
   // moedas
@@ -44,7 +44,7 @@
   cobre: ${PECAS_COBRE},
   // equipamentos.
   // armas: [ { chave: 'desarmado', nome_gerado: 'desarmado', material: 'nenhum', obra_prima: false, bonus: 0} ],
-  armas: [],
+  armas: [ ${ARMAS} ],
   // Cada entrada eh do tipo: { em_uso, chave, material, obra_prima, bonus }
   armaduras: [],
   // Cada entrada { em_uso, chave, material, obra_prima, bonus },
