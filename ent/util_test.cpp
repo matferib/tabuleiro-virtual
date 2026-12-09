@@ -8634,7 +8634,7 @@ TEST(TesteJson, TesteJson) {
   std::string json = entidade->ExportaJson();
   EXPECT_NE(json.find("nome: 'orc sargento'"), std::string::npos);
   EXPECT_NE(json.find("raca: 'orc'"), std::string::npos);
-  EXPECT_NE(json.find("tamanho: 'medio'"), std::string::npos);
+  EXPECT_EQ(Trim(Grep(json, "tamanho:")), "tamanho: 'medio',");
   EXPECT_NE(json.find("classes: [ {classe: 'combatente', nivel: 3}, ]"), std::string::npos);
   EXPECT_NE(json.find("ferimentos: 0"), std::string::npos);
   // Os valores excluirao os bonus raciais, pois orc é tabelado.
@@ -8691,6 +8691,7 @@ TEST(TesteJson, TesteJsonMagoEspecialista) {
   auto proto = TabelasCriando().ModeloEntidade("Gnomo Ilusionista 3").entidade();
   auto entidade = NovaEntidadeParaTestes(proto, TabelasCriando());
   std::string json = entidade->ExportaJson();
+  EXPECT_EQ(Trim(Grep(json, "tamanho:")), "tamanho: 'pequeno',");
   EXPECT_NE(json.find("classes: [ {classe: 'mago_ilusionista', nivel: 3}, ]"), std::string::npos);
   EXPECT_NE(json.find("escolas_proibidas: { mago_ilusionista: ['transmutacao', 'encantamento', ] }"), std::string::npos) << json;
   EXPECT_EQ(Trim(Grep(json, "pocoes:")), "pocoes: [ {chave: 'curar_ferimentos_leves'},");
@@ -8709,6 +8710,7 @@ TEST(TesteJson, TesteJsonRanger) {
   auto entidade = NovaEntidadeParaTestes(proto, TabelasCriando());
   std::string json = entidade->ExportaJson();
   EXPECT_NE(json.find("classes: [ {classe: 'ranger', nivel: 3}, ]"), std::string::npos);
+  EXPECT_EQ(Trim(Grep(json, "tamanho:")), "tamanho: 'pequeno',");
   EXPECT_EQ(Trim(Grep(json, "pocoes")), "pocoes: [ {chave: 'ajuda'},");
   EXPECT_EQ(Trim(Grep(json, "curar_ferimentos_leves")), "{chave: 'curar_ferimentos_leves'},\n{chave: 'curar_ferimentos_leves'},");
   EXPECT_EQ(Trim(Grep(json, "escudo_fe_2")), "{chave: 'escudo_fe_2'},\n{chave: 'escudo_fe_2'},");
@@ -8732,6 +8734,7 @@ TEST(TesteJson, TesteJsonGuerreiro) {
   auto proto = TabelasCriando().ModeloEntidade("Humano Guerreiro").entidade();
   auto entidade = NovaEntidadeParaTestes(proto, TabelasCriando());
   std::string json = entidade->ExportaJson();
+  EXPECT_EQ(Trim(Grep(json, "tamanho:")), "tamanho: 'medio',");
   EXPECT_NE(json.find("classes: [ {classe: 'guerreiro', nivel: 1}, ]"), std::string::npos);
   EXPECT_EQ(Trim(Grep(json, "pocoes")), "pocoes: [ {chave: 'curar_ferimentos_leves'},");
   EXPECT_EQ(Trim(Grep(json, "alinhamento")), "alinhamento: 'n',");  // Não tem alinhamento definido.
@@ -8750,6 +8753,7 @@ TEST(TesteJson, TesteJsonMonge) {
   std::string json = entidade->ExportaJson();
   EXPECT_EQ(Trim(Grep(json, "raca: ", /*menos_v=*/"canimal")), "raca: 'humano',");
   EXPECT_EQ(Trim(Grep(json, "classes", /*menos_v=*/"paladino")), "classes: [ {classe: 'monge', nivel: 1}, ],");
+  EXPECT_EQ(Trim(Grep(json, "tamanho:")), "tamanho: 'medio',");
   EXPECT_EQ(Trim(Grep(json, "pocoes")), "pocoes: [ {chave: 'curar_ferimentos_leves'},");
   EXPECT_EQ(Trim(Grep(json, "escudo_fe_2")), "{chave: 'escudo_fe_2'},\n{chave: 'escudo_fe_2'},");
   EXPECT_EQ(Trim(Grep(json, "armadura_arcana")), "{chave: 'armadura_arcana'},");

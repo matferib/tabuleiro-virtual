@@ -4,7 +4,8 @@
   nome: '${NOME}',
   raca: '${RACA}',
   template: '',
-  tamanho: '${TAMANHO}',  // É possivel ter tamanhos fora do padrao através de magias.
+  // É possivel ter tamanhos fora do padrao através de magias.
+  tamanho: '${TAMANHO}',
   alinhamento: '${ALINHAMENTO}',
   divindade: '',
   // Cada entrada possui classe e nivel. Ex:
