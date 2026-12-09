@@ -129,6 +129,7 @@ cc_library(
         "//gltab:gltab_headers",
         "//ifg:ifg_headers",
         "//matrix",
+        "//net:util",
         "//ntf:ntf_headers",
     ],
 )
