@@ -230,6 +230,11 @@ void Servidor::IniciaServidorHTTP() {
     }
     res.set_content(dados, "text/html");
   });
+  svr.Get("/reload", [](const httplib::Request& req, httplib::Response& res) {
+    std::string nome = req.get_param_value("nome");
+    std::string dados("{\"reload\": true}");
+    res.set_content(dados, "application/json");
+  });
   svr.Get("/tudo.js", [this](const httplib::Request& req, httplib::Response& res) {
     std::string nome = req.get_param_value("nome");
     {
