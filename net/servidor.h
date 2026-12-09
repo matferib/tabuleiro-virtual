@@ -105,6 +105,7 @@ class Servidor : public ntf::Receptor, public ntf::EmissorRemoto {
   std::mutex json_mutex_;
   // A chave é o rotulo da entidade, o valor é um par de json e contador de referencia.
   std::unordered_map<std::string, std::pair<std::string, int>> jsons_;
+  std::unordered_map<std::string, std::string> estado_por_personagem_;
 };
 
 }  // namespace net

@@ -1734,7 +1734,7 @@ function CarregamentoInicial() {
   }
   AtualizaGeralSemLerEntradas();
   url.pathname = '/reload';
-  CheckReload(url);
+  CheckReload(url, /*first=*/true);
 }
 
 // Remove os caracteres invalidos de traducao.
@@ -3060,23 +3060,29 @@ var gEntradas = {
   ${JSON_PERSONAGEM}
 };
 
-async function CheckReload(url) {
+async function CheckReload(url, first) {
+  if (first) {
+    setTimeout(() => CheckReload(url, false), 10000);
+    return;
+  }
   try {
     const response = await fetch(url);
     if (!response.ok) {
       throw new Error(`HTTP error! Status: ${response.status}`);
     }
     const data = await response.json();
-    console.log('Data received:', data);
     if (data.reload) {
       Dom("botao-recarregar").style.display = 'inline-block';
+    } else {
+      // Schedule the next fetch 1 second (1000ms) after this one finishes
+      setTimeout(() => CheckReload(url), 10000, false);
     }
     // Update your UI or state here
   } catch (error) {
     console.error('Fetch failed:', error);
-  } finally {
     // Schedule the next fetch 1 second (1000ms) after this one finishes
-    setTimeout(() => CheckReload(url), 10000);
+    setTimeout(() => CheckReload(url), 10000, false);
+  } finally {
   }
 }
 

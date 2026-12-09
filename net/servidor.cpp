@@ -230,13 +230,8 @@ void Servidor::IniciaServidorHTTP() {
     }
     res.set_content(dados, "text/html");
   });
-  svr.Get("/reload", [](const httplib::Request& req, httplib::Response& res) {
-    std::string nome = req.get_param_value("nome");
-    std::string dados("{\"reload\": true}");
-    res.set_content(dados, "application/json");
-  });
-  svr.Get("/tudo.js", [this](const httplib::Request& req, httplib::Response& res) {
-    std::string nome = req.get_param_value("nome");
+  // Retorna se mudou e o json.
+  auto CarregaJson = [this](const std::string& nome, const httplib::Request& req, httplib::Response& res, bool atualiza_estado) -> std::pair<bool, std::string> {
     {
       std::lock_guard<std::mutex> lock(queue_mutex_);
       req_pcs_.push(nome);
@@ -256,14 +251,29 @@ void Servidor::IniciaServidorHTTP() {
     }
     auto& [json, contref] = jsons_[nome];
     json_personagem = json;
+    if (atualiza_estado) {
+      estado_por_personagem_[nome] = json;
+    }
     if (--contref == 0) {
       jsons_.erase(nome);
     }
+    bool mudou = json_personagem != estado_por_personagem_[nome];
     json_mutex_.unlock();
+    return std::make_pair(mudou, json_personagem);
+  };
+  svr.Get("/reload", [this, CarregaJson](const httplib::Request& req, httplib::Response& res) {
+    std::string nome = req.get_param_value("nome");
+    const auto& [mudou, json] = CarregaJson(nome, req, res, false);
+    std::string dados(mudou ? "{\"reload\": true}" : "{\"reload\": false}");
+    res.set_content(dados, "application/json");
+  });
+  svr.Get("/tudo.js", [this, CarregaJson](const httplib::Request& req, httplib::Response& res) {
+    std::string nome = req.get_param_value("nome");
+    const auto& [mudou, json] = CarregaJson(nome, req, res, true);
     std::string dados;
     try {
       arq::LeArquivo(arq::TIPO_HTML, "tudo.js", &dados);
-      dados = absl::StrReplaceAll(dados, {{"${JSON_PERSONAGEM}", json_personagem}});
+      dados = absl::StrReplaceAll(dados, {{"${JSON_PERSONAGEM}", json}});
     } catch (...) {
       throw std::logic_error(absl::StrCat("falha lendo tudo.js para ", nome));
     }
