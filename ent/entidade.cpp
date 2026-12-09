@@ -3320,21 +3320,22 @@ int JsonBonusTotalPlanilha(bool raca_tabelada, const Bonus& bonus) {
   return raca_tabelada ? BonusTotalExcluindo(bonus, {TB_RACIAL, TB_NIVEL}) : BonusTotalExcluindo(bonus, {TB_NIVEL});
 }
 
-// Os doms da planilha tem nome fixo:
-// uma-arma
-// arma-escudo
-// duas-armas
-// arma-dupla
+// Os nomes de estilo da planilha são:
+// uma_arma
+// arma_escudo
+// duas_armas
+// arma_dupla
 // rajada
-// tiro-rapido
-std::string NomeEstiloParaIdDom(const DadosAtaque& da, const EntidadeProto& proto, const Tabelas& tabelas) {
+// tiro_rapido
+// Note que os doms são nomeados atraves do id do estilo, trocando _ por -.
+std::string NomeEstiloParaPlanilha(const DadosAtaque& da, const EntidadeProto& proto, const Tabelas& tabelas) {
   switch (da.empunhadura()) {
-    case EA_ARMA_APENAS: return "uma-arma";
-    case EA_ARMA_ESCUDO: return "arma-escudo";
-    case EA_2_MAOS: return "uma-arma";  // para a planilha é uma-arma.
+    case EA_ARMA_APENAS: return "uma_arma";
+    case EA_ARMA_ESCUDO: return "arma_escudo";
+    case EA_2_MAOS: return "uma_arma";  // para a planilha é uma-arma.
     case EA_RAJADA: return "rajada";
-    case EA_MAO_BOA: return PossuiCategoria(CAT_ARMA_DUPLA, tabelas.Arma(ArmaPersonagem(da.id_arma_tesouro(), proto).id_tabela())) ? "arma-dupla" : "duas-armas";
-    default: return "uma-arma";
+    case EA_MAO_BOA: return PossuiCategoria(CAT_ARMA_DUPLA, tabelas.Arma(ArmaPersonagem(da.id_arma_tesouro(), proto).id_tabela())) ? "arma_dupla" : "duas_armas";
+    default: return "uma_arma";
   }
 }
 
@@ -3374,7 +3375,7 @@ std::string JsonEstilosLuta(const EntidadeProto& proto, const Tabelas& tabelas) 
     if (da.empunhadura() != EA_MAO_BOA) {
       // Trata os casos de uma arma apenas.
       absl::StrAppend(&estilos_str, absl::Substitute("{nome: '$0', arma_primaria: '$1'},\n",
-          NomeEstiloParaIdDom(da, proto, tabelas), NomeGeradoArma(ArmaPersonagem(da.id_arma_tesouro(), proto), tabelas)));
+          NomeEstiloParaPlanilha(da, proto, tabelas), NomeGeradoArma(ArmaPersonagem(da.id_arma_tesouro(), proto), tabelas)));
     } else if (contagem >= 2) {
       // Duas ou mais armas.
       const auto& das = DadosAtaquePorGrupo(grupo, proto, 1);
@@ -3383,7 +3384,7 @@ std::string JsonEstilosLuta(const EntidadeProto& proto, const Tabelas& tabelas) 
         continue;
       }
       absl::StrAppend(&estilos_str, absl::Substitute("{nome: '$0', arma_primaria: '$1', arma_secundaria: '$2'},\n",
-          NomeEstiloParaIdDom(da, proto, tabelas),
+          NomeEstiloParaPlanilha(da, proto, tabelas),
           NomeGeradoArma(ArmaPersonagem(da.id_arma_tesouro(), proto), tabelas),
           NomeGeradoArma(ArmaPersonagem(das.id_arma_tesouro(), proto), tabelas)));
     } else {

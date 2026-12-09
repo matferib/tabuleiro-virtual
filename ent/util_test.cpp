@@ -8649,8 +8649,8 @@ TEST(TesteJson, TesteJson) {
   EXPECT_NE(json.find(absl::StrCat("pontos_vida: ", entidade->MaximoPontosVida() - 3)), std::string::npos);
   EXPECT_EQ(Trim(Grep(json, "slots_feiticos")), "slots_feiticos: {  },");
   EXPECT_EQ(Trim(Grep(json, "feiticos_conhecidos")), "feiticos_conhecidos: {  },");
-  EXPECT_EQ(Trim(Grep(json, "estilos_luta")), "estilos_luta: [ {nome: 'uma-arma', arma_primaria: 'falcione OP'},");
-  EXPECT_EQ(Trim(Grep(json, "nome: 'uma-arma', arma_primaria: 'besta pesada'")), "{nome: 'uma-arma', arma_primaria: 'besta pesada'},");
+  EXPECT_EQ(Trim(Grep(json, "estilos_luta")), "estilos_luta: [ {nome: 'uma_arma', arma_primaria: 'falcione OP'},");
+  EXPECT_EQ(Trim(Grep(json, "nome: 'uma_arma', arma_primaria: 'besta pesada'")), "{nome: 'uma_arma', arma_primaria: 'besta pesada'},");
   //EXPECT_EQ(Trim(Grep(json, "fogo-alquimico")), "{nome: 'fogo-alquimico', arma_primaria: 'fogo_alquimico'},");
   //EXPECT_EQ(Trim(Grep(json, "acido")), "{nome: 'acido', arma_primaria: 'acido'},");
 }
