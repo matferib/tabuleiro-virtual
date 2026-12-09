@@ -8644,15 +8644,15 @@ TEST(TesteJson, TesteJson) {
   EXPECT_NE(json.find("inteligencia: 10"), std::string::npos);
   EXPECT_NE(json.find("sabedoria: 9"), std::string::npos);
   EXPECT_NE(json.find("carisma: 8"), std::string::npos);
-  EXPECT_NE(json.find("ouro: 40"), std::string::npos);
+  EXPECT_NE(json.find("ouro: 15"), std::string::npos);
   // Tira o bonus de constituicao x nivel.
   EXPECT_NE(json.find(absl::StrCat("pontos_vida: ", entidade->MaximoPontosVida() - 3)), std::string::npos);
   EXPECT_EQ(Trim(Grep(json, "slots_feiticos")), "slots_feiticos: {  },");
   EXPECT_EQ(Trim(Grep(json, "feiticos_conhecidos")), "feiticos_conhecidos: {  },");
-  EXPECT_EQ(Trim(Grep(json, "estilos_luta")), "estilos_luta: [ {nome: '-falcione', arma_primaria: 'falcione'},");
-  EXPECT_EQ(Trim(Grep(json, "ataque-a-distância")), "{nome: 'ataque-a-distância-besta-pesada', arma_primaria: 'besta_pesada'},");
-  EXPECT_EQ(Trim(Grep(json, "fogo-alquimico")), "{nome: 'fogo-alquimico', arma_primaria: 'fogo_alquimico'},");
-  EXPECT_EQ(Trim(Grep(json, "acido")), "{nome: 'acido', arma_primaria: 'acido'},");
+  EXPECT_EQ(Trim(Grep(json, "estilos_luta")), "estilos_luta: [ {nome: 'uma-arma', arma_primaria: 'falcione OP'},");
+  EXPECT_EQ(Trim(Grep(json, "nome: 'uma-arma', arma_primaria: 'besta pesada'")), "{nome: 'uma-arma', arma_primaria: 'besta pesada'},");
+  //EXPECT_EQ(Trim(Grep(json, "fogo-alquimico")), "{nome: 'fogo-alquimico', arma_primaria: 'fogo_alquimico'},");
+  //EXPECT_EQ(Trim(Grep(json, "acido")), "{nome: 'acido', arma_primaria: 'acido'},");
 }
 
 TEST(TesteJson, TesteJsonDominios) {

@@ -12211,19 +12211,21 @@ modelo {
     tipo_dnd: TIPO_HUMANOIDE
     dados_vida: '3d8+3' info_textura { id: 'orc_lead.png' largura: 0.5 translacao_x: 0.25 } cor { g: 0.7 }
     tipo_visao: VISAO_ESCURO alcance_visao_m: 18
-    dados_ataque { rotulo: 'falcione' id_arma: 'falcione' obra_prima: true empunhadura: EA_2_MAOS }
-    dados_ataque { tipo_ataque: 'Ataque a Distância' id_arma: 'besta_pesada' obra_prima: true }
+    dados_ataque { rotulo: 'falcione op' id_arma_tesouro: 'falcione_op' empunhadura: EA_2_MAOS }
+    dados_ataque { tipo_ataque: 'Ataque a Distância' id_arma_tesouro: 'besta_pesada' }
     dados_ataque { tipo_ataque: 'Projetil de Área' id_arma: 'acido' municao: 1 }
-    dados_ataque { tipo_ataque: 'Projetil de Área' id_arma: 'fogo_alquimico' municao: 1 }
-    dados_defesa { id_armadura: 'peitoral_de_aco' }
+    dados_defesa { id_armadura_tesouro: 'brunea' }
     info_classes { id: 'combatente' nivel: 3 }
     info_talentos { gerais { id: 'prontidao' }  gerais { id: 'foco_em_arma' complemento: 'falcione' } }
     tesouro {
-      tesouro: 'falcione OP, besta pesada OP, peitoral de aço'
-      pocoes { id: 'forca_touro' }
-      pocoes { id: 'nublar' }
-      pocoes { id: 'escudo_fe_3' }
-      moedas { po: 40 }
+      pocoes { id: 'curar_ferimentos_leves' }
+      pocoes { id: 'escudo_fe_2' }
+      moedas { po: 15 }
+      armas { id: 'falcione_op' id_tabela: 'falcione' obra_prima: true }
+      armas { id: 'besta_pesada' id_tabela: 'besta_pesada' }
+      armaduras { id: 'brunea' id_tabela: 'brunea' em_uso: true}
+      valor_esperado_po: 600  # CR 2 nao NPC pois não é elite.
+      itens_mundanos { id: 'acido' }  # 10
     }
     atributos {
       # Usa o array nao elite +4 for, -2 int, -2 sab, -2 car.

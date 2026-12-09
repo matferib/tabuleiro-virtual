@@ -3352,9 +3352,27 @@ std::string JsonEstilosLuta(const EntidadeProto& proto, const Tabelas& tabelas) 
   for (const std::string& grupo : grupos_na_ordem) {
     const int contagem = grupos[grupo];
     const auto& da = DadosAtaquePorGrupo(grupo, proto, 0);
-    if (contagem == 1 && da.has_id_arma_tesouro()) {
-      absl::StrAppend(&estilos_str, absl::Substitute("{nome: '$0', arma_primaria: '$1', arma_secundaria: 'desarmado'},\n",
+    if (!da.has_id_arma_tesouro()) {
+      VLOG(1) << "ignorando ataque: " << da.ShortDebugString() << ", sem id tesouro";
+      continue;
+    }
+    if (da.empunhadura() != EA_MAO_BOA) {
+      // Trata os casos de uma arma apenas.
+      absl::StrAppend(&estilos_str, absl::Substitute("{nome: '$0', arma_primaria: '$1'},\n",
           NomeEstiloParaIdDom(da), NomeGeradoArma(ArmaPersonagem(da.id_arma_tesouro(), proto), tabelas)));
+    } else if (contagem >= 2) {
+      // Duas ou mais armas.
+      const auto& das = DadosAtaquePorGrupo(grupo, proto, 1);
+      if (!das.has_id_arma_tesouro()) {
+        VLOG(1) << "ignorando ataque pois segundo ataque: " << das.ShortDebugString() << ", nao tem id tesouro";
+        continue;
+      }
+      absl::StrAppend(&estilos_str, absl::Substitute("{nome: '$0', arma_primaria: '$1', arma_secundaria: '$2'},\n",
+          NomeEstiloParaIdDom(da),
+          NomeGeradoArma(ArmaPersonagem(da.id_arma_tesouro(), proto), tabelas),
+          NomeGeradoArma(ArmaPersonagem(das.id_arma_tesouro(), proto), tabelas)));
+    } else {
+      VLOG(1) << "ignorando ataque: " << da.ShortDebugString() << ", contagem: " << contagem;
     }
   }
   return estilos_str;
