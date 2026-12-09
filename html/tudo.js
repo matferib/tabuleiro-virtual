@@ -1733,6 +1733,8 @@ function CarregamentoInicial() {
     CorrigePericias();
   }
   AtualizaGeralSemLerEntradas();
+  url.pathname = '/reload';
+  CheckReload(url);
 }
 
 // Remove os caracteres invalidos de traducao.
@@ -3057,6 +3059,26 @@ function JanelaConfirmacao(mensagem, callback_sim, callback_nao) {
 var gEntradas = {
   ${JSON_PERSONAGEM}
 };
+
+async function CheckReload(url) {
+  try {
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`HTTP error! Status: ${response.status}`);
+    }
+    const data = await response.json();
+    console.log('Data received:', data);
+    if (data.reload) {
+      Dom("botao-recarregar").style.display = 'inline-block';
+    }
+    // Update your UI or state here
+  } catch (error) {
+    console.error('Fetch failed:', error);
+  } finally {
+    // Schedule the next fetch 1 second (1000ms) after this one finishes
+    setTimeout(() => CheckReload(url), 10000);
+  }
+}
 
 function EntradasRenovaSlotsFeiticos() {
   for (var chave in gEntradas.slots_feiticos) {
