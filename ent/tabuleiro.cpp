@@ -2377,13 +2377,11 @@ void Tabuleiro::TrataNotificacaoAdicionarEntidades(ntf::Notificacao& grupo_notif
 
 namespace {
 std::unique_ptr<ntf::Notificacao> GeraNotificacaoRespostaPlanilhaPersonagem(
-    const std::string& rotulo, std::optional<uint32_t> id, const Entidade& entidade) {
+    const std::string& rotulo, const Entidade& entidade) {
   auto n = ntf::NovaNotificacao(ntf::TN_RESPOSTA_PLANILHA_PERSONAGEM);
   n->set_str_generica(entidade.ExportaJson());
   n->mutable_entidade()->set_rotulo(rotulo);
-  if (id.has_value()) {
-    n->mutable_entidade()->set_id(*id);
-  }
+  n->mutable_entidade()->set_id(entidade.Id());
   return n;
 }
 }  // namespace
@@ -2398,9 +2396,12 @@ bool Tabuleiro::TrataNotificacao(const ntf::Notificacao& notificacao) {
         if (it != entidades_.end()) {
           const auto& [id, entidade] = *it;
           if (entidade->SelecionavelParaJogador() && entidade->Proto().rotulo() == ne.rotulo()) {
-            central_->AdicionaNotificacao(GeraNotificacaoRespostaPlanilhaPersonagem(
-                ne.rotulo(), ne.has_id() ? std::make_optional<uint32_t>(ne.id()) : std::nullopt, *entidade));
+            central_->AdicionaNotificacao(GeraNotificacaoRespostaPlanilhaPersonagem(ne.rotulo(), *entidade));
             VLOG(1) << "Encontrei a entidade id " << ne.id() << " para responder a planilha";
+          } else {
+            LOG(INFO) << "Não achei entidade id " << ne.id() << " para responder a planilha pq não é selecionavel ou rotulo nao bateu."
+                      << "Selecionavel: " << entidade->SelecionavelParaJogador()
+                      << ", rotulo entidade: " << entidade->Proto().rotulo() << ", pedido: " << ne.rotulo();
           }
         } else {
           LOG(INFO) << "Não achei entidade id " << ne.id() << " para responder a planilha.";
@@ -2410,12 +2411,14 @@ bool Tabuleiro::TrataNotificacao(const ntf::Notificacao& notificacao) {
       VLOG(1) << "Usando a busca manual pelo rotulo " << ne.rotulo() << " para responder a planilha";
       bool encontrou = false;
       for (const auto& [id, entidade] : entidades_) {
-        if (!entidade->SelecionavelParaJogador()) continue;
         if (entidade->Proto().rotulo() != ne.rotulo()) continue;
-        central_->AdicionaNotificacao(GeraNotificacaoRespostaPlanilhaPersonagem(
-            ne.rotulo(), ne.has_id() ? std::make_optional<uint32_t>(ne.id()) : std::nullopt, *entidade));
-        VLOG(1) << "Encontrei a entidade rotulo " << ne.rotulo() << " para responder a planilha";
         encontrou = true;
+        if (!entidade->SelecionavelParaJogador()) {
+          LOG(INFO) << "Entidade rotulo " << ne.rotulo() << " não é selecionavel.";
+          break;
+        }
+        central_->AdicionaNotificacao(GeraNotificacaoRespostaPlanilhaPersonagem(ne.rotulo(), *entidade));
+        VLOG(1) << "Encontrei a entidade rotulo " << ne.rotulo() << " para responder a planilha";
       }
       if (!encontrou) {
         LOG(INFO) << "Não achei entidade rotulo " << ne.rotulo() << " para responder a planilha.";
