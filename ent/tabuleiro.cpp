@@ -2375,16 +2375,50 @@ void Tabuleiro::TrataNotificacaoAdicionarEntidades(ntf::Notificacao& grupo_notif
   AdicionaEntidadesAdicionadasListaEventosParaDesfazer(grupo_notificacoes);
 }
 
+namespace {
+std::unique_ptr<ntf::Notificacao> GeraNotificacaoRespostaPlanilhaPersonagem(
+    const std::string& rotulo, std::optional<uint32_t> id, const Entidade& entidade) {
+  auto n = ntf::NovaNotificacao(ntf::TN_RESPOSTA_PLANILHA_PERSONAGEM);
+  n->set_str_generica(entidade.ExportaJson());
+  n->mutable_entidade()->set_rotulo(rotulo);
+  if (id.has_value()) {
+    n->mutable_entidade()->set_id(*id);
+  }
+  return n;
+}
+}  // namespace
+
 bool Tabuleiro::TrataNotificacao(const ntf::Notificacao& notificacao) {
   switch (notificacao.tipo()) {
     case ntf::TN_REQUISITAR_PLANILHA_PERSONAGEM: {
+      const auto& ne = notificacao.entidade();
+      if (ne.has_id()) {
+        VLOG(1) << "Usando a busca por id " << ne.id() << " para responder a planilha";
+        auto it = entidades_.find(ne.id());
+        if (it != entidades_.end()) {
+          const auto& [id, entidade] = *it;
+          if (entidade->SelecionavelParaJogador() && entidade->Proto().rotulo() == ne.rotulo()) {
+            central_->AdicionaNotificacao(GeraNotificacaoRespostaPlanilhaPersonagem(
+                ne.rotulo(), ne.has_id() ? std::make_optional<uint32_t>(ne.id()) : std::nullopt, *entidade));
+            VLOG(1) << "Encontrei a entidade id " << ne.id() << " para responder a planilha";
+          }
+        } else {
+          LOG(INFO) << "Não achei entidade id " << ne.id() << " para responder a planilha.";
+        }
+        break;
+      }
+      VLOG(1) << "Usando a busca manual pelo rotulo " << ne.rotulo() << " para responder a planilha";
+      bool encontrou = false;
       for (const auto& [id, entidade] : entidades_) {
         if (!entidade->SelecionavelParaJogador()) continue;
-        if (entidade->Proto().rotulo() != notificacao.entidade().rotulo()) continue;
-        auto n = ntf::NovaNotificacao(ntf::TN_RESPOSTA_PLANILHA_PERSONAGEM);
-        n->set_str_generica(entidade->ExportaJson());
-        n->mutable_entidade()->set_rotulo(notificacao.entidade().rotulo());
-        central_->AdicionaNotificacao(std::move(n));
+        if (entidade->Proto().rotulo() != ne.rotulo()) continue;
+        central_->AdicionaNotificacao(GeraNotificacaoRespostaPlanilhaPersonagem(
+            ne.rotulo(), ne.has_id() ? std::make_optional<uint32_t>(ne.id()) : std::nullopt, *entidade));
+        VLOG(1) << "Encontrei a entidade rotulo " << ne.rotulo() << " para responder a planilha";
+        encontrou = true;
+      }
+      if (!encontrou) {
+        LOG(INFO) << "Não achei entidade rotulo " << ne.rotulo() << " para responder a planilha.";
       }
       break;
     }
