@@ -110,6 +110,7 @@ bool Servidor::TrataNotificacao(const ntf::Notificacao& notificacao) {
     if (notificacao.entidade().has_id()) {
       estado.id_entidade = notificacao.entidade().id();
     }
+    --estado.reqs_pendentes;
     return true;
   }
   return false;
@@ -251,7 +252,9 @@ void Servidor::IniciaServidorHTTP() {
       const httplib::Request& req, httplib::Response& res) -> std::pair<bool, std::string> {
     {
       std::lock_guard<std::mutex> lock(estado_mutex_);
-      ++estado_por_personagem_[nome].reqs_pendentes;
+      auto& estado = estado_por_personagem_[nome];
+      estado.cronometro.Dispara();
+      ++estado.reqs_pendentes;
     }
     // Requisita o JSON do personagem.
     int max_ms = 1000;
@@ -272,14 +275,13 @@ void Servidor::IniciaServidorHTTP() {
     auto& estado = estado_por_personagem_[nome];
     // Se chegou aqui, o ultimo_json tem valor.
     json_personagem = *estado.ultimo_json;
-    if (--estado.reqs_pendentes <= 0) {
+    if (estado.reqs_pendentes <= 0) {
       estado.reqs_pendentes = 0;
       estado.ultimo_json.reset();
     }
     if (atualiza_json_cacheado) {
       estado.json_cacheado = json_personagem;
     }
-    estado.cronometro.Dispara();
     bool mudou = json_personagem != estado.json_cacheado;
     estado_mutex_.unlock();
     return std::make_pair(mudou, json_personagem);
