@@ -3339,18 +3339,52 @@ std::string NomeEstiloParaPlanilha(const DadosAtaque& da, const EntidadeProto& p
   }
 }
 
-std::string NomeGeradoArma(const EntidadeProto::ArmaArmaduraOuEscudoPersonagem& arma, const Tabelas& tabelas) {
-  std::string nome_tabela = tabelas.Arma(arma.id_tabela()).nome();
-  if (arma.bonus_magico() > 0) {
-    return absl::StrCat(nome_tabela, " +", arma.bonus_magico());
-  } else if (arma.obra_prima()) {
+std::string NomeGeradoArmaArmaduraEscudo(
+    const std::string& nome_tabela, const EntidadeProto::ArmaArmaduraOuEscudoPersonagem& aae, const Tabelas& tabelas) {
+  if (aae.bonus_magico() > 0) {
+    return absl::StrCat(nome_tabela, " +", aae.bonus_magico());
+  } else if (aae.obra_prima()) {
     return absl::StrCat(nome_tabela, " OP");
   } else {
     return nome_tabela;
   }
 }
 
-std::string MaterialArma(const EntidadeProto::ArmaArmaduraOuEscudoPersonagem& arma) {
+std::string NomeGeradoArma(const EntidadeProto::ArmaArmaduraOuEscudoPersonagem& arma, const Tabelas& tabelas) {
+  return NomeGeradoArmaArmaduraEscudo(tabelas.Arma(arma.id_tabela()).nome(), arma, tabelas);
+}
+
+std::string NomeGeradoArmadura(const EntidadeProto::ArmaArmaduraOuEscudoPersonagem& armadura, const Tabelas& tabelas) {
+  return NomeGeradoArmaArmaduraEscudo(tabelas.Armadura(armadura.id_tabela()).nome(), armadura, tabelas);
+}
+
+std::string NomeGeradoEscudo(const EntidadeProto::ArmaArmaduraOuEscudoPersonagem& escudo, const Tabelas& tabelas) {
+  return NomeGeradoArmaArmaduraEscudo(tabelas.Armadura(escudo.id_tabela()).nome(), escudo, tabelas);
+}
+
+bool PossuiDescritor(DescritorAtaque descritor, const EntidadeProto::ArmaArmaduraOuEscudoPersonagem& aae) {
+  return c_any(aae.descritores_basicos(), descritor);
+}
+
+std::string MaterialArmaArmaduraEscudo(const EntidadeProto::ArmaArmaduraOuEscudoPersonagem& aae) {
+  if (PossuiDescritor(DESC_MADEIRA_NEGRA, aae)) {
+    return "madeira_negra";
+  }
+  if (PossuiDescritor(DESC_ADAMANTE, aae)) {
+    return "adamante";
+  }
+  if (PossuiDescritor(DESC_FERRO_FRIO, aae)) {
+    return "ferro_frio";
+  }
+  if (PossuiDescritor(DESC_MITRAL, aae)) {
+    return "mitral";
+  }
+  if (PossuiDescritor(DESC_PRATA_ALQUIMICA, aae)) {
+    return "prata_alquimica";
+  }
+  if (PossuiDescritor(DESC_COURO_DRAGAO, aae)) {
+    return "couro_dragao";
+  }
   return "nenhum";
 }
 
@@ -3375,7 +3409,8 @@ std::string JsonEstilosLuta(const EntidadeProto& proto, const Tabelas& tabelas) 
     if (da.empunhadura() != EA_MAO_BOA) {
       // Trata os casos de uma arma apenas.
       absl::StrAppend(&estilos_str, absl::Substitute("{nome: '$0', arma_primaria: '$1'},\n",
-          NomeEstiloParaPlanilha(da, proto, tabelas), NomeGeradoArma(ArmaPersonagem(da.id_arma_tesouro(), proto), tabelas)));
+          NomeEstiloParaPlanilha(da, proto, tabelas),
+          NomeGeradoArma(ArmaPersonagem(da.id_arma_tesouro(), proto), tabelas)));
     } else if (contagem >= 2) {
       // Duas ou mais armas.
       const auto& das = DadosAtaquePorGrupo(grupo, proto, 1);
@@ -3402,20 +3437,39 @@ std::string JsonPocoes(const EntidadeProto::DadosTesouro& tesouro) {
   return json_pocoes;
 }
 
-std::string IdArmaTabela(const EntidadeProto::ArmaArmaduraOuEscudoPersonagem& arma) {
-  return arma.id_tabela();
-}
-
 std::string JsonArmas(const EntidadeProto::DadosTesouro& tesouro, const Tabelas& tabelas) {
   std::string json_armas;
   for (const auto& arma : tesouro.armas()) {
     absl::StrAppend(&json_armas,
                     absl::Substitute("{chave: '$0', nome_gerado: '$1', material: '$2', obra_prima: $3, bonus: $4, bonus_secundario: $5},\n",
-                                     IdArmaTabela(arma), NomeGeradoArma(arma, tabelas), MaterialArma(arma),
+                                     arma.id_tabela(), NomeGeradoArma(arma, tabelas), MaterialArmaArmaduraEscudo(arma),
                                      arma.obra_prima() ? "true" : "false", arma.bonus_magico(), arma.bonus_magico_secundario()));
   }
   return json_armas;
 }
+
+std::string JsonArmaduras(const EntidadeProto::DadosTesouro& tesouro, const Tabelas& tabelas) {
+  std::string json_armaduras;
+  for (const auto& armadura : tesouro.armaduras()) {
+    absl::StrAppend(&json_armaduras,
+                    absl::Substitute("{chave: '$0', nome_gerado: '$1', material: '$2', obra_prima: $3, bonus: $4},\n",
+                                     armadura.id_tabela(), NomeGeradoArmadura(armadura, tabelas), MaterialArmaArmaduraEscudo(armadura),
+                                     armadura.obra_prima() ? "true" : "false", armadura.bonus_magico()));
+  }
+  return json_armaduras;
+}
+
+std::string JsonEscudos(const EntidadeProto::DadosTesouro& tesouro, const Tabelas& tabelas) {
+  std::string json_escudos;
+  for (const auto& escudo : tesouro.escudos()) {
+    absl::StrAppend(&json_escudos,
+                    absl::Substitute("{chave: '$0', nome_gerado: '$1', material: '$2', obra_prima: $3, bonus: $4},\n",
+                                     escudo.id_tabela(), NomeGeradoEscudo(escudo, tabelas), MaterialArmaArmaduraEscudo(escudo),
+                                     escudo.obra_prima() ? "true" : "false", escudo.bonus_magico()));
+  }
+  return json_escudos;
+}
+
 
 }  // namespace
 
@@ -3534,6 +3588,8 @@ std::string Entidade::ExportaJson() const {
         {"${PECAS_COBRE}", JsonEscape(absl::StrCat(proto_.tesouro().moedas().pc()))},
         {"${PECAS_PLATINA}", JsonEscape(absl::StrCat(proto_.tesouro().moedas().pl()))},
         {"${ARMAS}", JsonEscapeNoNewLine(JsonArmas(proto_.tesouro(), tabelas_))},
+        {"${ARMADURAS}", JsonEscapeNoNewLine(JsonArmaduras(proto_.tesouro(), tabelas_))},
+        {"${ESCUDOS}", JsonEscapeNoNewLine(JsonEscudos(proto_.tesouro(), tabelas_))},
         {"${POCOES}", JsonEscapeNoNewLine(JsonPocoes(proto_.tesouro()))},
         {"${DOMINIOS}", JsonEscape(json_dominios)},
         {"${FEITICOS_CONHECIDOS}", JsonEscape(json_feiticos_conhecidos)},

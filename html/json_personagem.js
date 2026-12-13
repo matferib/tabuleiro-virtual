@@ -47,9 +47,9 @@
   // armas: [ { chave: 'desarmado', nome_gerado: 'desarmado', material: 'nenhum', obra_prima: false, bonus: 0} ],
   armas: [ ${ARMAS} ],
   // Cada entrada eh do tipo: { em_uso, chave, material, obra_prima, bonus }
-  armaduras: [],
+  armaduras: [ ${ARMADURAS} ],
   // Cada entrada { em_uso, chave, material, obra_prima, bonus },
-  escudos: [],
+  escudos: [ ${ESCUDOS} ],
   elmo: '',
   // cada entrada: { chave, em_uso }
   aneis: [],
