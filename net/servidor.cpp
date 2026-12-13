@@ -70,24 +70,21 @@ bool Servidor::TrataNotificacao(const ntf::Notificacao& notificacao) {
       } else {
         VLOG(3) << "Nada rodado";
       }
-      // Envia requisicoes do HTTP.
+      // Atualiza estados: requisicoes pendentes e caduca chaves velhas.
       {
-        std::lock_guard<std::mutex> lock(queue_mutex_);
-        if (!req_pcs_.empty()) {
-          std::string nome = req_pcs_.front();
-          req_pcs_.pop();
-          auto n = ntf::NovaNotificacao(ntf::TN_REQUISITAR_PLANILHA_PERSONAGEM);
-          n->mutable_entidade()->set_rotulo(nome);
-          central_->AdicionaNotificacao(std::move(n));
-        }
-      }
-      // Caduca estados de personagem.
-      {
-        std::lock_guard<std::mutex> lock(json_mutex_);
+        std::lock_guard<std::mutex> lock(estado_mutex_);
         std::vector<std::string> chaves;
-        for (const auto& [chave, estado] : estado_por_personagem_) {
-          if (estado.cronometro.IntervaloMs() > 1 * MINUTOS_PARA_MS) {
-            chaves.push_back(chave);
+        for (const auto& [rotulo, estado] : estado_por_personagem_) {
+          if (estado.reqs_pendentes > 0) {
+            std::optional<uint32_t> id_personagem = estado.id_entidade;
+            auto n = ntf::NovaNotificacao(ntf::TN_REQUISITAR_PLANILHA_PERSONAGEM);
+            n->mutable_entidade()->set_rotulo(rotulo);
+            if (id_personagem.has_value()) {
+              n->mutable_entidade()->set_id(*id_personagem);
+            }
+            central_->AdicionaNotificacao(std::move(n));
+          } else if (estado.cronometro.IntervaloMs() > 1 * MINUTOS_PARA_MS) {
+            chaves.push_back(rotulo);
           }
         }
         for (const std::string& chave : chaves) {
@@ -107,10 +104,12 @@ bool Servidor::TrataNotificacao(const ntf::Notificacao& notificacao) {
     Desliga();
     return true;
   } else if (notificacao.tipo() == ntf::TN_RESPOSTA_PLANILHA_PERSONAGEM) {
-    std::lock_guard<std::mutex> lock(json_mutex_);
-    auto& [json, contref] = jsons_[notificacao.entidade().rotulo()];
-    ++contref;
-    json = notificacao.str_generica();
+    std::lock_guard<std::mutex> lock(estado_mutex_);
+    auto& estado = estado_por_personagem_[notificacao.entidade().rotulo()];
+    estado.ultimo_json = notificacao.str_generica();
+    if (notificacao.entidade().has_id()) {
+      estado.id_entidade = notificacao.entidade().id();
+    }
     return true;
   }
   return false;
@@ -234,6 +233,7 @@ void Servidor::AguardaClientesProxy() {
 void Servidor::IniciaServidorHTTP() {
   httplib::Server svr;
   // Endpoint para exportar os dados do tabuleiro
+  // Planilha apenas retorna o esqueleto da planilha, com o javascript apontando para o nome o personagem.
   svr.Get("/planilha", [](const httplib::Request& req, httplib::Response& res) {
     std::string nome = req.get_param_value("nome");
     std::string dados("<HTML>ERROR</HTML>");
@@ -246,46 +246,47 @@ void Servidor::IniciaServidorHTTP() {
   });
   // Retorna se mudou e o json.
   // O json do estado so é atualizado para chamadas de carregamento. As que verificam reload so atualizam o timestamp.
-  auto CarregaJson = [this](const std::string& nome, const httplib::Request& req, httplib::Response& res, bool atualiza_json_estado) -> std::pair<bool, std::string> {
+  auto RequisitaJsonEsperando = [this](
+      const std::string& nome, bool atualiza_json_cacheado,
+      const httplib::Request& req, httplib::Response& res) -> std::pair<bool, std::string> {
     {
-      std::lock_guard<std::mutex> lock(queue_mutex_);
-      req_pcs_.push(nome);
+      std::lock_guard<std::mutex> lock(estado_mutex_);
+      ++estado_por_personagem_[nome].reqs_pendentes;
     }
     // Requisita o JSON do personagem.
-    int max = 1000;
+    int max_ms = 1000;
     std::string json_personagem;
-    json_mutex_.lock();
-    while (!jsons_.contains(nome)) {
-      json_mutex_.unlock();
-      if (--max <= 0) {
+    // Espera ocupada pela resposta.
+    estado_mutex_.lock();
+    for (auto it = estado_por_personagem_.find(nome);
+         it == estado_por_personagem_.end() || !it->second.ultimo_json.has_value();
+         it = estado_por_personagem_.find(nome)) {
+      estado_mutex_.unlock();
+      if (--max_ms <= 0) {
         throw std::logic_error(absl::StrCat("espera maxima atinginda para ", nome));
       }
       using namespace std::chrono_literals;
       std::this_thread::sleep_for(1ms);
-      json_mutex_.lock();
+      estado_mutex_.lock();
     }
-    auto& [json, contref] = jsons_[nome];
-    json_personagem = json;
-    if (atualiza_json_estado) {
-      estado_por_personagem_[nome].json = json;
+    auto& estado = estado_por_personagem_[nome];
+    // Se chegou aqui, o ultimo_json tem valor.
+    json_personagem = *estado.ultimo_json;
+    if (--estado.reqs_pendentes <= 0) {
+      estado.reqs_pendentes = 0;
+      estado.ultimo_json.reset();
     }
-    estado_por_personagem_[nome].cronometro.Dispara();
-    if (--contref == 0) {
-      jsons_.erase(nome);
+    if (atualiza_json_cacheado) {
+      estado.json_cacheado = json_personagem;
     }
-    bool mudou = json_personagem != estado_por_personagem_[nome].json;
-    json_mutex_.unlock();
+    estado.cronometro.Dispara();
+    bool mudou = json_personagem != estado.json_cacheado;
+    estado_mutex_.unlock();
     return std::make_pair(mudou, json_personagem);
   };
-  svr.Get("/reload", [this, CarregaJson](const httplib::Request& req, httplib::Response& res) {
+  svr.Get("/tudo.js", [this, RequisitaJsonEsperando](const httplib::Request& req, httplib::Response& res) {
     std::string nome = req.get_param_value("nome");
-    const auto& [mudou, json] = CarregaJson(nome, req, res, /*atualiza_json_estado=*/false);
-    std::string dados(mudou ? "{\"reload\": true}" : "{\"reload\": false}");
-    res.set_content(dados, "application/json");
-  });
-  svr.Get("/tudo.js", [this, CarregaJson](const httplib::Request& req, httplib::Response& res) {
-    std::string nome = req.get_param_value("nome");
-    const auto& [mudou, json] = CarregaJson(nome, req, res, /*atualiza_json_estado=*/true);
+    const auto& [mudou, json] = RequisitaJsonEsperando(nome, /*atualiza_json_cacheado=*/true, req, res);
     std::string dados;
     try {
       arq::LeArquivo(arq::TIPO_HTML, "tudo.js", &dados);
@@ -294,6 +295,12 @@ void Servidor::IniciaServidorHTTP() {
       throw std::logic_error(absl::StrCat("falha lendo tudo.js para ", nome));
     }
     res.set_content(dados, "text/javascript");
+  });
+  svr.Get("/reload", [this, RequisitaJsonEsperando](const httplib::Request& req, httplib::Response& res) {
+    std::string nome = req.get_param_value("nome");
+    const auto& [mudou, json] = RequisitaJsonEsperando(nome, /*atualiza_json_cacheado=*/false, req, res);
+    std::string dados(mudou ? "{\"reload\": true}" : "{\"reload\": false}");
+    res.set_content(dados, "application/json");
   });
   svr.Get("/planilha.css", [](const httplib::Request& req, httplib::Response& res) {
     std::string dados;

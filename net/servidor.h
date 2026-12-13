@@ -3,6 +3,7 @@
 
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <queue>
 #include <set>
 #include <thread>
@@ -101,15 +102,18 @@ class Servidor : public ntf::Receptor, public ntf::EmissorRemoto {
 
   // A thread do servidor HTTP.
   std::unique_ptr<std::thread> http_thread_;
-  std::mutex queue_mutex_;
-  std::queue<std::string> req_pcs_;
-  std::mutex json_mutex_;
-  // A chave é o rotulo da entidade, o valor é um par de json e contador de referencia.
-  std::unordered_map<std::string, std::pair<std::string, int>> jsons_;
+  std::mutex estado_mutex_;
   struct EstadoPersonagem {
-    std::string json;
+    std::optional<uint32_t> id_entidade;
+    // Versão cacheada.
+    std::string json_cacheado;
     Cronometro cronometro;
+    // Versão que acabou de ser gerada da ultima requisição.
+    std::optional<std::string> ultimo_json;
+    // Requisicoes pendente por este rotulo.
+    int reqs_pendentes = 0;
   };
+  // Este cache é chaveado pelo rotulo do personagem.
   std::unordered_map<std::string, EstadoPersonagem> estado_por_personagem_;
 };
 
