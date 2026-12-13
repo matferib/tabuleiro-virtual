@@ -1847,6 +1847,7 @@ function _CarregaHandlers() {
     "botao-excluir": { callback:  ClickExcluir, evento: 'click', },
     "botao-exportar": { callback:  ClickExportar, evento: 'click', },
     "botao-importar": { callback:  ClickImportar, evento: 'click', },
+    "botao-recarregar": { callback:  ClickRecarregar, evento: 'click', },
     "botao-adicionar-classe": { callback:  ClickAdicionarClasse, evento: 'click', },
     "botao-remover-classe": { callback:  ClickRemoverClasse, evento: 'click', },
     "botao-gerar-personagem": { callback:  function() { ClickGerarPersonagem('comum'); }, evento: 'click', },
@@ -3757,6 +3758,11 @@ function ClickImportar() {
   CorrigePericias();
   AtualizaGeralSemLerEntradas();
   Mensagem(Traduz('Personagem') + ' "' + gPersonagem.nome + '" ' + Traduz('importado com sucesso') + '.');
+}
+
+// Recarrega o personagem com o servidor.
+function ClickRecarregar() {
+  location.reload();
 }
 
 // Codifica o objeto personagem como JSON e gera o link.
