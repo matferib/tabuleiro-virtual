@@ -314,7 +314,7 @@ void Servidor::IniciaServidorHTTP() {
   });
 
   // Porta onde o servidor vai escutar
-  svr.listen("0.0.0.0", 8080);
+  svr.listen("0.0.0.0", PortaPlanilha());
 }
 
 void Servidor::Liga() {
