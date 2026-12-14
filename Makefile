@@ -2,6 +2,9 @@
 tabuleiro:
 	bazel build --cxxopt=-DNDEBUG --cxxopt=-O2 --copt=-O2 --config=linux :tabvirt --verbose_failures
 
+tabuleiro_profile:
+	bazel build --cxxopt=-DNDEBUG --cxxopt=-O2 --copt=-O2 --config=linux_perf :tabvirt --verbose_failures
+
 debug:
 	bazel build -c dbg --config=linux :tabvirt --verbose_failures
 
