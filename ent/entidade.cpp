@@ -3366,7 +3366,7 @@ std::string NomeGeradoArmadura(const EntidadeProto::ArmaArmaduraOuEscudoPersonag
 }
 
 std::string NomeGeradoEscudo(const EntidadeProto::ArmaArmaduraOuEscudoPersonagem& escudo, const Tabelas& tabelas) {
-  return NomeGeradoArmaArmaduraEscudo(tabelas.Armadura(escudo.id_tabela()).nome(), escudo);
+  return NomeGeradoArmaArmaduraEscudo(tabelas.Escudo(escudo.id_tabela()).nome(), escudo);
 }
 
 bool PossuiDescritor(DescritorAtaque descritor, std::span<const int32_t> descritores) {
@@ -3505,11 +3505,12 @@ std::string JsonEscudos(const EntidadeProto& proto, const Tabelas& tabelas) {
 
   for (const auto& escudo : proto.tesouro().escudos()) {
     absl::StrAppend(&json_escudos,
-                    absl::Substitute("{chave: '$0', nome_gerado: '$1', material: '$2', obra_prima: $3, bonus: $4},\n",
+                    absl::Substitute("{chave: '$0', nome_gerado: '$1', material: '$2', obra_prima: $3, bonus: $4, em_uso: $5},\n",
                                      ConverteIdEscudoParaPlanilha(escudo.id_tabela()),
                                      NomeGeradoEscudo(escudo, tabelas),
                                      MaterialArmaArmaduraEscudo(escudo.descritores_basicos()),
-                                     escudo.obra_prima() ? "true" : "false", escudo.bonus_magico()));
+                                     escudo.obra_prima() ? "true" : "false", escudo.bonus_magico(),
+                                     *id_em_uso == escudo.id() ? "true" : "false"));
   }
   // Cria uma entrada não baseada no tesouro.
   if (!id_em_uso.has_value() && proto.dados_defesa().has_id_escudo()) {
