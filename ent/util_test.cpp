@@ -8747,8 +8747,9 @@ TEST(TesteJson, TesteJsonGuerreiro) {
   EXPECT_EQ(Trim(Grep(json, "reflexos_em_combate")), "gerais: [ { chave: 'reflexos_em_combate',  },");
   EXPECT_EQ(Trim(Grep(json, "vitalidade")), "outros: [ { chave: 'vitalidade',  },");  // humano.
   EXPECT_EQ(Trim(Grep(json, "foco_em_arma")), "guerreiro: [ { chave: 'foco_em_arma', complemento: 'espada_longa' },");
-  // Armaduras.
+  // Armaduras e escudos.
   EXPECT_EQ(Trim(Grep(json, "armaduras")), "armaduras: [ {chave: 'cota_de_talas', nome_gerado: 'Cota de Talas', material: 'nenhum', obra_prima: false, bonus: 0, em_uso: true},");
+  EXPECT_EQ(Trim(Grep(json, "escudos")), "escudos: [ {chave: 'pesado_aco', nome_gerado: 'Escudo Pesado de Aço', material: 'nenhum', obra_prima: false, bonus: 0, em_uso: true},");
 }
 
 TEST(TesteJson, TesteJsonMonge) {

@@ -3462,6 +3462,10 @@ std::string ConverteIdArmaduraParaPlanilha(const std::string& id) {
   return id;
 }
 
+std::string ConverteIdEscudoParaPlanilha(const std::string& id) {
+  return id;
+}
+
 std::string JsonArmaduras(const EntidadeProto& proto, const Tabelas& tabelas) {
   std::string json_armaduras;
   std::optional<std::string> id_em_uso;
@@ -3492,14 +3496,34 @@ std::string JsonArmaduras(const EntidadeProto& proto, const Tabelas& tabelas) {
   return json_armaduras;
 }
 
-std::string JsonEscudos(const EntidadeProto::DadosTesouro& tesouro, const Tabelas& tabelas) {
+std::string JsonEscudos(const EntidadeProto& proto, const Tabelas& tabelas) {
   std::string json_escudos;
-  for (const auto& escudo : tesouro.escudos()) {
+  std::optional<std::string> id_em_uso;
+  if (proto.dados_defesa().has_id_escudo_tesouro()) {
+    id_em_uso = proto.dados_defesa().id_escudo_tesouro();
+  }
+
+  for (const auto& escudo : proto.tesouro().escudos()) {
     absl::StrAppend(&json_escudos,
                     absl::Substitute("{chave: '$0', nome_gerado: '$1', material: '$2', obra_prima: $3, bonus: $4},\n",
-                                     escudo.id_tabela(), NomeGeradoEscudo(escudo, tabelas), MaterialArmaArmaduraEscudo(escudo.descritores_basicos()),
+                                     ConverteIdEscudoParaPlanilha(escudo.id_tabela()),
+                                     NomeGeradoEscudo(escudo, tabelas),
+                                     MaterialArmaArmaduraEscudo(escudo.descritores_basicos()),
                                      escudo.obra_prima() ? "true" : "false", escudo.bonus_magico()));
   }
+  // Cria uma entrada não baseada no tesouro.
+  if (!id_em_uso.has_value() && proto.dados_defesa().has_id_escudo()) {
+    absl::StrAppend(&json_escudos,
+                    absl::Substitute("{chave: '$0', nome_gerado: '$1', material: '$2', obra_prima: $3, bonus: $4, em_uso: $5},\n",
+                                     ConverteIdEscudoParaPlanilha(proto.dados_defesa().id_escudo()),
+                                     NomeGeradoParaNomeOpBonus(tabelas.Escudo(proto.dados_defesa().id_escudo()).nome(),
+                                                               proto.dados_defesa().escudo_obra_prima(),
+                                                               proto.dados_defesa().bonus_magico_escudo()),
+                                     MaterialArmaArmaduraEscudo(std::vector<int32_t>{proto.dados_defesa().material_escudo()}),
+                                     proto.dados_defesa().escudo_obra_prima() ? "true" : "false", proto.dados_defesa().bonus_magico_escudo(),
+                                     /*em_uso=*/"true"));
+  }
+
   return json_escudos;
 }
 
@@ -3622,7 +3646,7 @@ std::string Entidade::ExportaJson() const {
         {"${PECAS_PLATINA}", JsonEscape(absl::StrCat(proto_.tesouro().moedas().pl()))},
         {"${ARMAS}", JsonEscapeNoNewLine(JsonArmas(proto_.tesouro(), tabelas_))},
         {"${ARMADURAS}", JsonEscapeNoNewLine(JsonArmaduras(proto_, tabelas_))},
-        {"${ESCUDOS}", JsonEscapeNoNewLine(JsonEscudos(proto_.tesouro(), tabelas_))},
+        {"${ESCUDOS}", JsonEscapeNoNewLine(JsonEscudos(proto_, tabelas_))},
         {"${POCOES}", JsonEscapeNoNewLine(JsonPocoes(proto_.tesouro()))},
         {"${DOMINIOS}", JsonEscape(json_dominios)},
         {"${FEITICOS_CONHECIDOS}", JsonEscape(json_feiticos_conhecidos)},
