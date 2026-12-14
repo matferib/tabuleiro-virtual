@@ -11,16 +11,18 @@ cc_library(
     "util.h",
   ],
   copts = [],
+  defines= ['USAR_GFLAGS'],
   deps = [
-      "@abseil-cpp//absl/strings",
-      "@abseil-cpp//absl/strings:str_format",
-      "@boost//:algorithm",
-      "@boost//:asio",
-      "@boost//:timer",
-      "//arq",
-      "//log:log",
-      "//ntf:ntf",
-      "//ntf:ntf_cc_proto",
+    "@abseil-cpp//absl/flags:flag",
+    "@abseil-cpp//absl/strings",
+    "@abseil-cpp//absl/strings:str_format",
+    "@boost//:algorithm",
+    "@boost//:asio",
+    "@boost//:timer",
+    "//arq",
+    "//log:log",
+    "//ntf:ntf",
+    "//ntf:ntf_cc_proto",
   ]
 )
 cc_library(

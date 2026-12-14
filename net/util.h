@@ -4,9 +4,6 @@
 #include <chrono>
 #include <string>
 #include <vector>
-#if USAR_GFLAGS
-#include <gflags/gflags.h>
-#endif
 
 namespace net {
 
@@ -23,6 +20,9 @@ int PortaPadrao();
 // Porta de anuncio (broadcast) do endereco do servidor.
 //inline int PortaAnuncio() { return 22114; }
 inline int PortaAnuncio() { return 11224; }
+
+// Porta para conexoes http para receber planilha.
+int PortaPlanilha();
 
 
 // Conversao de numero para string independente de plataforma.

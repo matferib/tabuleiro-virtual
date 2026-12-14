@@ -1,21 +1,30 @@
 #include <cstdio>
 #if USAR_GFLAGS
-#include <gflags/gflags.h>
+#include "absl/flags/flag.h"
 #endif
 
 #include "net/util.h"
 
 #if USAR_GFLAGS
-DEFINE_int32(porta_padrao, 11223, "Porta padrao do servidor.");
+ABSL_FLAG(int32_t, porta_padrao, 11223, "Porta padrao do servidor.");
+ABSL_FLAG(int32_t, porta_planilha, 11225, "Porta padrao para planilha do servidor.");
 #endif
 
 namespace net {
 
 int PortaPadrao() {
 #if USAR_GFLAGS
-  return FLAGS_porta_padrao;
+  return absl::GetFlag(FLAGS_porta_padrao);
 #else
   return 11223;
+#endif
+}
+
+int PortaPlanilha() {
+#if USAR_GFLAGS
+  return absl::GetFlag(FLAGS_porta_planilha);
+#else
+  return 11225;
 #endif
 }
 
