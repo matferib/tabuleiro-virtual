@@ -74,7 +74,7 @@ bool Servidor::TrataNotificacao(const ntf::Notificacao& notificacao) {
       {
         std::lock_guard<std::mutex> lock(estado_mutex_);
         std::vector<std::string> chaves;
-        for (const auto& [rotulo, estado] : estado_por_personagem_) {
+        for (auto& [rotulo, estado] : estado_por_personagem_) {
           if (estado.reqs_pendentes > 0) {
             std::optional<uint32_t> id_personagem = estado.id_entidade;
             auto n = ntf::NovaNotificacao(ntf::TN_REQUISITAR_PLANILHA_PERSONAGEM);
@@ -83,6 +83,7 @@ bool Servidor::TrataNotificacao(const ntf::Notificacao& notificacao) {
               n->mutable_entidade()->set_id(*id_personagem);
             }
             central_->AdicionaNotificacao(std::move(n));
+            --estado.reqs_pendentes;
           } else if (estado.cronometro.IntervaloMs() > 1 * MINUTOS_PARA_MS) {
             chaves.push_back(rotulo);
           }
@@ -110,7 +111,6 @@ bool Servidor::TrataNotificacao(const ntf::Notificacao& notificacao) {
     if (notificacao.entidade().has_id()) {
       estado.id_entidade = notificacao.entidade().id();
     }
-    --estado.reqs_pendentes;
     return true;
   }
   return false;
