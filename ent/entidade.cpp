@@ -3448,12 +3448,18 @@ std::string JsonArmas(const EntidadeProto::DadosTesouro& tesouro, const Tabelas&
   return json_armas;
 }
 
+// Algumas chaves nao batem.
+std::string ConverteIdArmaduraParaPlanilha(const std::string& id) {
+  if (id == "armadura_batalha") return "armadura_de_batalha";
+  return id;
+}
+
 std::string JsonArmaduras(const EntidadeProto::DadosTesouro& tesouro, const Tabelas& tabelas) {
   std::string json_armaduras;
   for (const auto& armadura : tesouro.armaduras()) {
     absl::StrAppend(&json_armaduras,
                     absl::Substitute("{chave: '$0', nome_gerado: '$1', material: '$2', obra_prima: $3, bonus: $4},\n",
-                                     armadura.id_tabela(), NomeGeradoArmadura(armadura, tabelas), MaterialArmaArmaduraEscudo(armadura),
+                                     ConverteIdArmaduraParaPlanilha(armadura.id_tabela()), NomeGeradoArmadura(armadura, tabelas), MaterialArmaArmaduraEscudo(armadura),
                                      armadura.obra_prima() ? "true" : "false", armadura.bonus_magico()));
   }
   return json_armaduras;
