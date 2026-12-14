@@ -337,7 +337,7 @@ sub_menu {
   sub_menu {
     id: 'Guerreiros'
     item_menu { id: 'Humana Guerreira' texto: 'Humana 1' }
-    item_menu { id: 'Humano Guerreiro' texto: 'Humano 1' }
+    item_menu { id: 'Humano Guerreiro 1 Elite' texto: 'Humano 1 Elite' }
     item_menu { id: 'Humano Guerreiro 1 Montado' texto: 'Humano 1 Montado' }
     item_menu { id: 'Humano Guerreiro 3 Montado' texto: 'Humano 3 Montado' }
     item_menu { id: 'Humano Guerreiro 5' texto: 'Humano 5' }

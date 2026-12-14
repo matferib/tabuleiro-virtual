@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <span>
 #include <sstream>
 #include <stdexcept>
 #include "absl/strings/str_format.h"
@@ -27,6 +28,7 @@ bool ImprimeSeErro();
 namespace ent {
 namespace {
 using google::protobuf::RepeatedPtrField;
+using google::protobuf::RepeatedField;
 }  // namespace
 
 const Entidade& EntidadeFalsa() {
@@ -3339,50 +3341,55 @@ std::string NomeEstiloParaPlanilha(const DadosAtaque& da, const EntidadeProto& p
   }
 }
 
-std::string NomeGeradoArmaArmaduraEscudo(
-    const std::string& nome_tabela, const EntidadeProto::ArmaArmaduraOuEscudoPersonagem& aae, const Tabelas& tabelas) {
-  if (aae.bonus_magico() > 0) {
-    return absl::StrCat(nome_tabela, " +", aae.bonus_magico());
-  } else if (aae.obra_prima()) {
+std::string NomeGeradoParaNomeOpBonus(
+    const std::string& nome_tabela, bool obra_prima, int bonus_magico) {
+  if (bonus_magico > 0) {
+    return absl::StrCat(nome_tabela, " +", bonus_magico);
+  } else if (obra_prima) {
     return absl::StrCat(nome_tabela, " OP");
   } else {
     return nome_tabela;
   }
 }
 
+std::string NomeGeradoArmaArmaduraEscudo(
+    const std::string& nome_tabela, const EntidadeProto::ArmaArmaduraOuEscudoPersonagem& aae) {
+  return NomeGeradoParaNomeOpBonus(nome_tabela, aae.obra_prima(), aae.bonus_magico());
+}
+
 std::string NomeGeradoArma(const EntidadeProto::ArmaArmaduraOuEscudoPersonagem& arma, const Tabelas& tabelas) {
-  return NomeGeradoArmaArmaduraEscudo(tabelas.Arma(arma.id_tabela()).nome(), arma, tabelas);
+  return NomeGeradoArmaArmaduraEscudo(tabelas.Arma(arma.id_tabela()).nome(), arma);
 }
 
 std::string NomeGeradoArmadura(const EntidadeProto::ArmaArmaduraOuEscudoPersonagem& armadura, const Tabelas& tabelas) {
-  return NomeGeradoArmaArmaduraEscudo(tabelas.Armadura(armadura.id_tabela()).nome(), armadura, tabelas);
+  return NomeGeradoArmaArmaduraEscudo(tabelas.Armadura(armadura.id_tabela()).nome(), armadura);
 }
 
 std::string NomeGeradoEscudo(const EntidadeProto::ArmaArmaduraOuEscudoPersonagem& escudo, const Tabelas& tabelas) {
-  return NomeGeradoArmaArmaduraEscudo(tabelas.Armadura(escudo.id_tabela()).nome(), escudo, tabelas);
+  return NomeGeradoArmaArmaduraEscudo(tabelas.Armadura(escudo.id_tabela()).nome(), escudo);
 }
 
-bool PossuiDescritor(DescritorAtaque descritor, const EntidadeProto::ArmaArmaduraOuEscudoPersonagem& aae) {
-  return c_any(aae.descritores_basicos(), descritor);
+bool PossuiDescritor(DescritorAtaque descritor, std::span<const int32_t> descritores) {
+  return c_any(descritores, descritor);
 }
 
-std::string MaterialArmaArmaduraEscudo(const EntidadeProto::ArmaArmaduraOuEscudoPersonagem& aae) {
-  if (PossuiDescritor(DESC_MADEIRA_NEGRA, aae)) {
+std::string MaterialArmaArmaduraEscudo(std::span<const int32_t> descritores) {
+  if (PossuiDescritor(DESC_MADEIRA_NEGRA, descritores)) {
     return "madeira_negra";
   }
-  if (PossuiDescritor(DESC_ADAMANTE, aae)) {
+  if (PossuiDescritor(DESC_ADAMANTE, descritores)) {
     return "adamante";
   }
-  if (PossuiDescritor(DESC_FERRO_FRIO, aae)) {
+  if (PossuiDescritor(DESC_FERRO_FRIO, descritores)) {
     return "ferro_frio";
   }
-  if (PossuiDescritor(DESC_MITRAL, aae)) {
+  if (PossuiDescritor(DESC_MITRAL, descritores)) {
     return "mitral";
   }
-  if (PossuiDescritor(DESC_PRATA_ALQUIMICA, aae)) {
+  if (PossuiDescritor(DESC_PRATA_ALQUIMICA, descritores)) {
     return "prata_alquimica";
   }
-  if (PossuiDescritor(DESC_COURO_DRAGAO, aae)) {
+  if (PossuiDescritor(DESC_COURO_DRAGAO, descritores)) {
     return "couro_dragao";
   }
   return "nenhum";
@@ -3442,7 +3449,7 @@ std::string JsonArmas(const EntidadeProto::DadosTesouro& tesouro, const Tabelas&
   for (const auto& arma : tesouro.armas()) {
     absl::StrAppend(&json_armas,
                     absl::Substitute("{chave: '$0', nome_gerado: '$1', material: '$2', obra_prima: $3, bonus: $4, bonus_secundario: $5},\n",
-                                     arma.id_tabela(), NomeGeradoArma(arma, tabelas), MaterialArmaArmaduraEscudo(arma),
+                                     arma.id_tabela(), NomeGeradoArma(arma, tabelas), MaterialArmaArmaduraEscudo(arma.descritores_basicos()),
                                      arma.obra_prima() ? "true" : "false", arma.bonus_magico(), arma.bonus_magico_secundario()));
   }
   return json_armas;
@@ -3451,16 +3458,36 @@ std::string JsonArmas(const EntidadeProto::DadosTesouro& tesouro, const Tabelas&
 // Algumas chaves nao batem.
 std::string ConverteIdArmaduraParaPlanilha(const std::string& id) {
   if (id == "armadura_batalha") return "armadura_de_batalha";
+  if (id == "cota_talas") return "cota_de_talas";
   return id;
 }
 
-std::string JsonArmaduras(const EntidadeProto::DadosTesouro& tesouro, const Tabelas& tabelas) {
+std::string JsonArmaduras(const EntidadeProto& proto, const Tabelas& tabelas) {
   std::string json_armaduras;
-  for (const auto& armadura : tesouro.armaduras()) {
+  std::optional<std::string> id_em_uso;
+  if (proto.dados_defesa().has_id_armadura_tesouro()) {
+    id_em_uso = proto.dados_defesa().id_armadura_tesouro();
+  }
+  for (const auto& armadura : proto.tesouro().armaduras()) {
+    bool em_uso = id_em_uso.has_value() && armadura.id() == *id_em_uso;
     absl::StrAppend(&json_armaduras,
-                    absl::Substitute("{chave: '$0', nome_gerado: '$1', material: '$2', obra_prima: $3, bonus: $4},\n",
-                                     ConverteIdArmaduraParaPlanilha(armadura.id_tabela()), NomeGeradoArmadura(armadura, tabelas), MaterialArmaArmaduraEscudo(armadura),
-                                     armadura.obra_prima() ? "true" : "false", armadura.bonus_magico()));
+                    absl::Substitute("{chave: '$0', nome_gerado: '$1', material: '$2', obra_prima: $3, bonus: $4, em_uso: $5},\n",
+                                     ConverteIdArmaduraParaPlanilha(armadura.id_tabela()), NomeGeradoArmadura(armadura, tabelas),
+                                     MaterialArmaArmaduraEscudo(armadura.descritores_basicos()),
+                                     armadura.obra_prima() ? "true" : "false", armadura.bonus_magico(),
+                                     em_uso ? "true" : "false"));
+  }
+  // Cria uma entrada não baseada no tesouro.
+  if (!id_em_uso.has_value() && proto.dados_defesa().has_id_armadura()) {
+    absl::StrAppend(&json_armaduras,
+                    absl::Substitute("{chave: '$0', nome_gerado: '$1', material: '$2', obra_prima: $3, bonus: $4, em_uso: $5},\n",
+                                     ConverteIdArmaduraParaPlanilha(proto.dados_defesa().id_armadura()),
+                                     NomeGeradoParaNomeOpBonus(tabelas.Armadura(proto.dados_defesa().id_armadura()).nome(),
+                                                               proto.dados_defesa().armadura_obra_prima(),
+                                                               proto.dados_defesa().bonus_magico_armadura()),
+                                     MaterialArmaArmaduraEscudo(std::vector<int32_t>{proto.dados_defesa().material_armadura()}),
+                                     proto.dados_defesa().armadura_obra_prima() ? "true" : "false", proto.dados_defesa().bonus_magico_armadura(),
+                                     /*em_uso=*/"true"));
   }
   return json_armaduras;
 }
@@ -3470,7 +3497,7 @@ std::string JsonEscudos(const EntidadeProto::DadosTesouro& tesouro, const Tabela
   for (const auto& escudo : tesouro.escudos()) {
     absl::StrAppend(&json_escudos,
                     absl::Substitute("{chave: '$0', nome_gerado: '$1', material: '$2', obra_prima: $3, bonus: $4},\n",
-                                     escudo.id_tabela(), NomeGeradoEscudo(escudo, tabelas), MaterialArmaArmaduraEscudo(escudo),
+                                     escudo.id_tabela(), NomeGeradoEscudo(escudo, tabelas), MaterialArmaArmaduraEscudo(escudo.descritores_basicos()),
                                      escudo.obra_prima() ? "true" : "false", escudo.bonus_magico()));
   }
   return json_escudos;
@@ -3594,7 +3621,7 @@ std::string Entidade::ExportaJson() const {
         {"${PECAS_COBRE}", JsonEscape(absl::StrCat(proto_.tesouro().moedas().pc()))},
         {"${PECAS_PLATINA}", JsonEscape(absl::StrCat(proto_.tesouro().moedas().pl()))},
         {"${ARMAS}", JsonEscapeNoNewLine(JsonArmas(proto_.tesouro(), tabelas_))},
-        {"${ARMADURAS}", JsonEscapeNoNewLine(JsonArmaduras(proto_.tesouro(), tabelas_))},
+        {"${ARMADURAS}", JsonEscapeNoNewLine(JsonArmaduras(proto_, tabelas_))},
         {"${ESCUDOS}", JsonEscapeNoNewLine(JsonEscudos(proto_.tesouro(), tabelas_))},
         {"${POCOES}", JsonEscapeNoNewLine(JsonPocoes(proto_.tesouro()))},
         {"${DOMINIOS}", JsonEscape(json_dominios)},

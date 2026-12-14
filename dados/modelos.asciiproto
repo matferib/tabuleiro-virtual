@@ -9949,7 +9949,7 @@ modelo {
 
 
 modelo {
-  id: 'Humano Guerreiro'
+  id: 'Humano Guerreiro 1 Elite'
   entidade {
     # Elite.
     rotulo: 'guerreiro 1'
@@ -10568,7 +10568,7 @@ modelo {
     dados_vida: '3d8+3' raca: 'gnomo'
     info_classes { id: 'ranger' nivel: 3 }
     dados_defesa {
-      id_armadura: 'couro_batido' armadura_obra_prima: true
+      id_armadura_tesouro: 'couro_batido'
     }
     lista_acoes: "Ataque Corpo a Corpo"
     dados_ataque {
@@ -10628,7 +10628,7 @@ modelo {
       armas { id: 'martelo gnomo' id_tabela: 'martelo_gnomo_com_gancho' obra_prima: true }
       armas { id: 'arco curto pequeno' id_tabela: 'arco_curto' obra_prima: true }
       municoes { id: 'flecha' nome: 'flecha' quantidade: 20 }
-      armaduras { id: 'couro batido' id_tabela: 'couro_batido' obra_prima: true }
+      armaduras { id: 'couro_batido' id_tabela: 'couro_batido' obra_prima: true }
       pocoes { id: 'ajuda' }
       pocoes { id: 'curar_ferimentos_leves' }
       pocoes { id: 'curar_ferimentos_leves' }
