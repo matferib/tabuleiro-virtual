@@ -3561,6 +3561,22 @@ std::string JsonCapas(const EntidadeProto& proto, const Tabelas& tabelas) {
   return json_capas;
 }
 
+std::string ConverteIdAmuletoParaPlanilha(const std::string& id) {
+  return id;
+}
+
+std::string JsonAmuletos(const EntidadeProto& proto, const Tabelas& tabelas) {
+  std::string json_amuletos;
+  for (const auto& amuleto : proto.tesouro().amuletos()) {
+    absl::StrAppend(&json_amuletos,
+                    absl::Substitute("{chave: '$0', em_uso: $1},\n",
+                                     ConverteIdAmuletoParaPlanilha(amuleto.id()),
+                                     amuleto.em_uso() ? "true" : "false"));
+
+  }
+  return json_amuletos;
+}
+
 }  // namespace
 
 std::string Entidade::ExportaJson() const {
@@ -3682,6 +3698,7 @@ std::string Entidade::ExportaJson() const {
         {"${ESCUDOS}", JsonEscapeNoNewLine(JsonEscudos(proto_, tabelas_))},
         {"${ANEIS}", JsonEscapeNoNewLine(JsonAneis(proto_, tabelas_))},
         {"${CAPAS}", JsonEscapeNoNewLine(JsonCapas(proto_, tabelas_))},
+        {"${AMULETOS}", JsonEscapeNoNewLine(JsonAmuletos(proto_, tabelas_))},
         {"${POCOES}", JsonEscapeNoNewLine(JsonPocoes(proto_.tesouro()))},
         {"${DOMINIOS}", JsonEscape(json_dominios)},
         {"${FEITICOS_CONHECIDOS}", JsonEscape(json_feiticos_conhecidos)},

@@ -53,7 +53,7 @@
   elmo: '',
   // cada entrada: { chave, em_uso }
   aneis: [ ${ANEIS} ],
-  amuletos: [],
+  amuletos: [ ${AMULETOS} ],
   braceletes: [],
   pocoes: [ ${POCOES} ],
   capas: [ ${CAPAS} ],
