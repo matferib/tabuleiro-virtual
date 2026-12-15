@@ -3544,6 +3544,23 @@ std::string JsonAneis(const EntidadeProto& proto, const Tabelas& tabelas) {
   return json_aneis;
 }
 
+std::string ConverteIdCapaParaPlanilha(const std::string& id) {
+  return id;
+}
+
+// Mantos.
+std::string JsonCapas(const EntidadeProto& proto, const Tabelas& tabelas) {
+  std::string json_capas;
+  for (const auto& capa : proto.tesouro().mantos()) {
+    absl::StrAppend(&json_capas,
+                    absl::Substitute("{chave: '$0', em_uso: $1},\n",
+                                     ConverteIdCapaParaPlanilha(capa.id()),
+                                     capa.em_uso() ? "true" : "false"));
+
+  }
+  return json_capas;
+}
+
 }  // namespace
 
 std::string Entidade::ExportaJson() const {
@@ -3664,6 +3681,7 @@ std::string Entidade::ExportaJson() const {
         {"${ARMADURAS}", JsonEscapeNoNewLine(JsonArmaduras(proto_, tabelas_))},
         {"${ESCUDOS}", JsonEscapeNoNewLine(JsonEscudos(proto_, tabelas_))},
         {"${ANEIS}", JsonEscapeNoNewLine(JsonAneis(proto_, tabelas_))},
+        {"${CAPAS}", JsonEscapeNoNewLine(JsonCapas(proto_, tabelas_))},
         {"${POCOES}", JsonEscapeNoNewLine(JsonPocoes(proto_.tesouro()))},
         {"${DOMINIOS}", JsonEscape(json_dominios)},
         {"${FEITICOS_CONHECIDOS}", JsonEscape(json_feiticos_conhecidos)},

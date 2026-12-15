@@ -56,7 +56,7 @@
   amuletos: [],
   braceletes: [],
   pocoes: [ ${POCOES} ],
-  capas: [],
+  capas: [ ${CAPAS} ],
   chapeus: [],
   outros_equipamentos: '',
   // talentos. Cada chave possui { chave, complemento }, se houver.
