@@ -3594,6 +3594,24 @@ std::string JsonBraceletes(const EntidadeProto& proto, const Tabelas& tabelas) {
   return json_braceletes;
 }
 
+std::string ConverteIdChapeuParaPlanilha(const std::string& id) {
+  if (absl::StartsWith(id, "tiara_")) return id.substr(6);
+  return id;
+}
+
+std::string JsonChapeus(const EntidadeProto& proto, const Tabelas& tabelas) {
+  std::string json_chapeus;
+  for (const auto& chapeu : proto.tesouro().chapeus()) {
+    absl::StrAppend(&json_chapeus,
+                    absl::Substitute("{chave: '$0', em_uso: $1},\n",
+                                     ConverteIdChapeuParaPlanilha(chapeu.id()),
+                                     chapeu.em_uso() ? "true" : "false"));
+
+  }
+  return json_chapeus;
+}
+
+
 }  // namespace
 
 std::string Entidade::ExportaJson() const {
@@ -3717,6 +3735,7 @@ std::string Entidade::ExportaJson() const {
         {"${CAPAS}", JsonEscapeNoNewLine(JsonCapas(proto_, tabelas_))},
         {"${AMULETOS}", JsonEscapeNoNewLine(JsonAmuletos(proto_, tabelas_))},
         {"${BRACELETES}", JsonEscapeNoNewLine(JsonBraceletes(proto_, tabelas_))},
+        {"${CHAPEUS}", JsonEscapeNoNewLine(JsonChapeus(proto_, tabelas_))},
         {"${POCOES}", JsonEscapeNoNewLine(JsonPocoes(proto_.tesouro()))},
         {"${DOMINIOS}", JsonEscape(json_dominios)},
         {"${FEITICOS_CONHECIDOS}", JsonEscape(json_feiticos_conhecidos)},

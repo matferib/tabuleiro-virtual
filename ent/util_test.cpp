@@ -8797,6 +8797,13 @@ TEST(TesteJson, TesteJsonBraceletes) {
   EXPECT_EQ(Trim(Grep(json, "braceletes")), "braceletes: [ {chave: 'armadura_1', em_uso: true},");
 }
 
+TEST(TesteJson, TesteJsonChapeus) {
+  auto proto = TabelasCriando().ModeloEntidade("Humano Mago 18").entidade();
+  auto entidade = NovaEntidadeParaTestes(proto, TabelasCriando());
+  std::string json = entidade->ExportaJson();
+  EXPECT_EQ(Trim(Grep(json, "chapeus")), "chapeus: [ {chave: 'intelecto_6', em_uso: true},");
+}
+
 TEST(TesteTesouro, TesteMoedas) {
   auto proto = TabelasCriando().ModeloEntidade("Hobgoblin").entidade();
   EXPECT_TRUE(PossuiMoedas(proto));
