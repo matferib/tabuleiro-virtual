@@ -58,6 +58,7 @@
   pocoes: [ ${POCOES} ],
   capas: [ ${CAPAS} ],
   chapeus: [ ${CHAPEUS} ],
+  botas: [ ${BOTAS} ],
   outros_equipamentos: '',
   // talentos. Cada chave possui { chave, complemento }, se houver.
   talentos: {

@@ -3611,6 +3611,23 @@ std::string JsonChapeus(const EntidadeProto& proto, const Tabelas& tabelas) {
   return json_chapeus;
 }
 
+std::string ConverteIdBotaParaPlanilha(const std::string& id) {
+  return id;
+}
+
+std::string JsonBotas(const EntidadeProto& proto, const Tabelas& tabelas) {
+  std::string json_botas;
+  for (const auto& bota : proto.tesouro().botas()) {
+    absl::StrAppend(&json_botas,
+                    absl::Substitute("{chave: '$0', em_uso: $1},\n",
+                                     ConverteIdBotaParaPlanilha(bota.id()),
+                                     bota.em_uso() ? "true" : "false"));
+
+  }
+  return json_botas;
+}
+
+
 
 }  // namespace
 
@@ -3736,6 +3753,7 @@ std::string Entidade::ExportaJson() const {
         {"${AMULETOS}", JsonEscapeNoNewLine(JsonAmuletos(proto_, tabelas_))},
         {"${BRACELETES}", JsonEscapeNoNewLine(JsonBraceletes(proto_, tabelas_))},
         {"${CHAPEUS}", JsonEscapeNoNewLine(JsonChapeus(proto_, tabelas_))},
+        {"${BOTAS}", JsonEscapeNoNewLine(JsonBotas(proto_, tabelas_))},
         {"${POCOES}", JsonEscapeNoNewLine(JsonPocoes(proto_.tesouro()))},
         {"${DOMINIOS}", JsonEscape(json_dominios)},
         {"${FEITICOS_CONHECIDOS}", JsonEscape(json_feiticos_conhecidos)},
