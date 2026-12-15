@@ -8775,6 +8775,12 @@ TEST(TesteJson, TesteJsonMonge) {
   EXPECT_EQ(Trim(Grep(json, "vitalidade")), "outros: [ { chave: 'vitalidade',  },");  // humano.
 }
 
+TEST(TesteJson, TesteJsonAneis) {
+  auto proto = TabelasCriando().ModeloEntidade("Humano Clérigo 12 (Neutro)").entidade();
+  auto entidade = NovaEntidadeParaTestes(proto, TabelasCriando());
+  std::string json = entidade->ExportaJson();
+  EXPECT_EQ(Trim(Grep(json, "aneis")), "aneis: [ {chave: 'protecao_1', em_uso: true},");
+}
 
 TEST(TesteTesouro, TesteMoedas) {
   auto proto = TabelasCriando().ModeloEntidade("Hobgoblin").entidade();

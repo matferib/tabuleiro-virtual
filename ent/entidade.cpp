@@ -3462,10 +3462,6 @@ std::string ConverteIdArmaduraParaPlanilha(const std::string& id) {
   return id;
 }
 
-std::string ConverteIdEscudoParaPlanilha(const std::string& id) {
-  return id;
-}
-
 std::string JsonArmaduras(const EntidadeProto& proto, const Tabelas& tabelas) {
   std::string json_armaduras;
   std::optional<std::string> id_em_uso;
@@ -3494,6 +3490,10 @@ std::string JsonArmaduras(const EntidadeProto& proto, const Tabelas& tabelas) {
                                      /*em_uso=*/"true"));
   }
   return json_armaduras;
+}
+
+std::string ConverteIdEscudoParaPlanilha(const std::string& id) {
+  return id;
 }
 
 std::string JsonEscudos(const EntidadeProto& proto, const Tabelas& tabelas) {
@@ -3528,6 +3528,21 @@ std::string JsonEscudos(const EntidadeProto& proto, const Tabelas& tabelas) {
   return json_escudos;
 }
 
+std::string ConverteIdAnelParaPlanilha(const std::string& id) {
+  return id;
+}
+
+std::string JsonAneis(const EntidadeProto& proto, const Tabelas& tabelas) {
+  std::string json_aneis;
+  for (const auto& anel : proto.tesouro().aneis()) {
+    absl::StrAppend(&json_aneis,
+                    absl::Substitute("{chave: '$0', em_uso: $1},\n",
+                                     ConverteIdAnelParaPlanilha(anel.id()),
+                                     anel.em_uso() ? "true" : "false"));
+
+  }
+  return json_aneis;
+}
 
 }  // namespace
 
@@ -3648,6 +3663,7 @@ std::string Entidade::ExportaJson() const {
         {"${ARMAS}", JsonEscapeNoNewLine(JsonArmas(proto_.tesouro(), tabelas_))},
         {"${ARMADURAS}", JsonEscapeNoNewLine(JsonArmaduras(proto_, tabelas_))},
         {"${ESCUDOS}", JsonEscapeNoNewLine(JsonEscudos(proto_, tabelas_))},
+        {"${ANEIS}", JsonEscapeNoNewLine(JsonAneis(proto_, tabelas_))},
         {"${POCOES}", JsonEscapeNoNewLine(JsonPocoes(proto_.tesouro()))},
         {"${DOMINIOS}", JsonEscape(json_dominios)},
         {"${FEITICOS_CONHECIDOS}", JsonEscape(json_feiticos_conhecidos)},
