@@ -8728,7 +8728,7 @@ modelo {
       luvas { id: 'luvas_destreza_2' em_uso: true }
       mantos { id: 'manto_carisma_2' em_uso: true }
       bracadeiras { id: 'bracadeira_arqueiro_menor' em_uso: true }
-      botas { id: 'botas_velocidade' }
+      botas { id: 'botas_velocidade' em_uso: true}
 
       pocoes { id: 'voo' }
       pocoes { id: 'escudo_fe_4' }
