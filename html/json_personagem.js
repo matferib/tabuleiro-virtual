@@ -58,6 +58,8 @@
   pocoes: [ ${POCOES} ],
   capas: [ ${CAPAS} ],
   chapeus: [ ${CHAPEUS} ],
+  pergaminhos_divinos: [ ${PERGAMINHOS_DIVINOS} ],
+  pergaminhos_arcanos: [ ${PERGAMINHOS_ARCANOS} ],
   botas: [ ${BOTAS} ],
   outros_equipamentos: '',
   // talentos. Cada chave possui { chave, complemento }, se houver.

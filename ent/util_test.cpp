@@ -8790,11 +8790,12 @@ TEST(TesteJson, TesteJsonCapas) {
   EXPECT_EQ(Trim(Grep(json, "capas")), "capas: [ {chave: 'manto_resistencia_1', em_uso: true},");
 }
 
-TEST(TesteJson, TesteJsonBotas) {
+TEST(TesteJson, TesteJsonBotasPergaminhoDivino) {
   auto proto = TabelasCriando().ModeloEntidade("Humano Clérigo 16").entidade();
   auto entidade = NovaEntidadeParaTestes(proto, TabelasCriando());
   std::string json = entidade->ExportaJson();
   EXPECT_EQ(Trim(Grep(json, "botas")), "botas: [ {chave: 'botas_velocidade', em_uso: true},");
+  EXPECT_EQ(Trim(Grep(json, "pergaminhos_divinos")), "pergaminhos_divinos: [ {chave: 'escudo_entropico'},");
 }
 
 TEST(TesteJson, TesteJsonBraceletes) {
@@ -8802,6 +8803,7 @@ TEST(TesteJson, TesteJsonBraceletes) {
   auto entidade = NovaEntidadeParaTestes(proto, TabelasCriando());
   std::string json = entidade->ExportaJson();
   EXPECT_EQ(Trim(Grep(json, "braceletes")), "braceletes: [ {chave: 'armadura_1', em_uso: true},");
+  EXPECT_EQ(Trim(Grep(json, "pergaminhos_arcanos")), "pergaminhos_arcanos: [ {chave: 'detectar_magia'},");
 }
 
 TEST(TesteJson, TesteJsonChapeus) {

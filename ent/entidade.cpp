@@ -3444,6 +3444,22 @@ std::string JsonPocoes(const EntidadeProto::DadosTesouro& tesouro) {
   return json_pocoes;
 }
 
+std::string JsonPergaminhosDivinos(const EntidadeProto::DadosTesouro& tesouro) {
+  std::string json_pergaminhos_divinos;
+  for (const auto& pergaminho : tesouro.pergaminhos_divinos()) {
+    absl::StrAppend(&json_pergaminhos_divinos, "{chave: '", pergaminho.id(), "'},\n");
+  }
+  return json_pergaminhos_divinos;
+}
+
+std::string JsonPergaminhosArcanos(const EntidadeProto::DadosTesouro& tesouro) {
+  std::string json_pergaminhos_arcanos;
+  for (const auto& pergaminho : tesouro.pergaminhos_arcanos()) {
+    absl::StrAppend(&json_pergaminhos_arcanos, "{chave: '", pergaminho.id(), "'},\n");
+  }
+  return json_pergaminhos_arcanos;
+}
+
 std::string JsonArmas(const EntidadeProto::DadosTesouro& tesouro, const Tabelas& tabelas) {
   std::string json_armas;
   for (const auto& arma : tesouro.armas()) {
@@ -3755,6 +3771,8 @@ std::string Entidade::ExportaJson() const {
         {"${CHAPEUS}", JsonEscapeNoNewLine(JsonChapeus(proto_, tabelas_))},
         {"${BOTAS}", JsonEscapeNoNewLine(JsonBotas(proto_, tabelas_))},
         {"${POCOES}", JsonEscapeNoNewLine(JsonPocoes(proto_.tesouro()))},
+        {"${PERGAMINHOS_DIVINOS}", JsonEscapeNoNewLine(JsonPergaminhosDivinos(proto_.tesouro()))},
+        {"${PERGAMINHOS_ARCANOS}", JsonEscapeNoNewLine(JsonPergaminhosArcanos(proto_.tesouro()))},
         {"${DOMINIOS}", JsonEscape(json_dominios)},
         {"${FEITICOS_CONHECIDOS}", JsonEscape(json_feiticos_conhecidos)},
         {"${FEITICOS_LANCAR}", JsonEscape(json_feiticos_lancar)},
