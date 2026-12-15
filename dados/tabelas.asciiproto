@@ -15487,7 +15487,7 @@ tabela_feiticos {
   }
 
   armas {
-    id: 'esfriar metal'
+    id: 'esfriar_metal'
     nome: 'esfriar metal'
     nome_ingles: 'chill metal'
     alcance_quadrados: 5
