@@ -54,7 +54,7 @@
   // cada entrada: { chave, em_uso }
   aneis: [ ${ANEIS} ],
   amuletos: [ ${AMULETOS} ],
-  braceletes: [],
+  braceletes: [ ${BRACELETES} ],
   pocoes: [ ${POCOES} ],
   capas: [ ${CAPAS} ],
   chapeus: [],
