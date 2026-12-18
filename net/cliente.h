@@ -19,6 +19,9 @@ class Cliente : public ntf::Receptor, public ntf::EmissorRemoto {
   bool TrataNotificacao(const ntf::Notificacao& notificacao) override;
   bool TrataNotificacaoRemota(const ntf::Notificacao& notificacao) override;
 
+  // Caso esteja conectado, retorna o endereco do servidor sem portas.
+  std::optional<std::string> EnderecoServidorSemPortas() const;
+
  private:
   // Conecta o cliente identificado por id ao servidor localizado em endereco, formato: <host:porta>.
   // Porta local eh para forcar a porta local. Teste de forwarding. Use 0 para nenhum.

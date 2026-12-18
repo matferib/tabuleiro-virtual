@@ -28,6 +28,11 @@ Cliente::Cliente(Sincronizador* sincronizador, ntf::CentralNotificacoes* central
   timer_descobrimento_.stop();
 }
 
+std::optional<std::string> Cliente::EnderecoServidorSemPortas() const {
+  if (socket_ == nullptr) return std::nullopt;
+  return socket_->IpString();
+}
+
 bool Cliente::TrataNotificacao(const ntf::Notificacao& notificacao) {
   if (notificacao.tipo() == ntf::TN_TEMPORIZADOR) {
     int n = 0;
