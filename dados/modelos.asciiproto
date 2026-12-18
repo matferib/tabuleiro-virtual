@@ -5445,10 +5445,64 @@ modelo {
       id_armadura_tesouro: 'gibao_peles'
       id_escudo_tesouro: 'leve_madeira'
     }
-    dados_vida: '3d10+9' info_textura { id: 'hobgoblin_sargeant.png' translacao_x: 0.1 largura: 0.8 } cor { r: 0.3 g: 0.3 b: 0.15 }
+    dados_vida: '3d10+6' info_textura { id: 'hobgoblin_sargeant.png' translacao_x: 0.1 largura: 0.8 } cor { r: 0.3 g: 0.3 b: 0.15 }
     tendencia { simples: TD_LEAL_MAU }
   }
 }
+modelo {
+  id: 'Hobgoblin Sargento Elite'
+  entidade {
+    raca: 'hobgoblin'
+    tamanho: TM_MEDIO
+    tipo_dnd: TIPO_HUMANOIDE
+    sub_tipo_dnd: SUBTIPO_GOBLINOIDE
+    tipo_visao: VISAO_ESCURO alcance_visao_m: 18
+    info_classes {
+      id: 'combatente' nivel: 3
+      pericias_monstro: 'esconderse'
+      pericias_monstro: 'ouvir'
+      pericias_monstro: 'furtividade'
+      pericias_monstro: 'observar'
+    }
+    atributos {
+      # Usa o array elite 15, 14, 13, 12, 10, 8.
+      forca { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 15 } } }
+      destreza { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 13 } } }
+      constituicao { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 14 } } }
+      inteligencia { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 12 } } }
+      sabedoria { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 10 } } }
+      carisma { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 8 } } }
+    }
+    tesouro {
+      moedas { po: 5 pp: 20 }
+      armas { id: 'espada_longa' id_tabela: 'espada_longa' obra_prima: true }  # 315
+      armas { id: 'azagaia' id_tabela: 'azagaia' }
+      armaduras { id: 'gibao_peles' id_tabela: 'gibao_peles' em_uso: true }
+      escudos { id: 'leve_madeira' id_tabela: 'leve_madeira' em_uso: true }
+      pocoes { id: 'curar_ferimentos_moderados' } # 300
+      pocoes { id: 'forca_touro' } # 300
+      mantos { id: 'manto_resistencia_1' em_uso: true } 
+      valor_esperado_po: 2000  # Equipamento de NPC ND 2. 
+    }
+    info_pericias { id: 'esconderse' pontos: 6 }
+    info_pericias { id: 'ouvir' pontos: 3 }
+    info_pericias { id: 'furtividade' bonus { bonus_individual { tipo: TB_RACIAL por_origem { origem: 'racial' valor: 4 } } } }
+    info_pericias { id: 'observar' pontos: 3 }
+    info_talentos {
+      gerais { id: 'prontidao' }
+      gerais { id: 'foco_em_arma' complemento: 'espada_longa' }
+    }
+    dados_ataque { tipo_ataque: 'Ataque Corpo a Corpo' grupo: 'espada_longa' id_arma_tesouro: 'espada_longa' empunhadura: EA_ARMA_ESCUDO }
+    dados_ataque { tipo_ataque: 'Ataque a Distância' grupo: 'azagaia' id_arma_tesouro: 'azagaia' empunhadura: EA_ARMA_ESCUDO }
+    dados_defesa {
+      id_armadura_tesouro: 'gibao_peles'
+      id_escudo_tesouro: 'leve_madeira'
+    }
+    dados_vida: '10+2d10+9' info_textura { id: 'hobgoblin_sargeant.png' translacao_x: 0.1 largura: 0.8 } cor { r: 0.3 g: 0.3 b: 0.15 }
+    tendencia { simples: TD_LEAL_MAU }
+  }
+}
+
 modelo {
   # No livro do mestre tem um grande exemplo de hobgoblin nivel 5 (guerreiro PdM).
   id: 'Hobgoblin Tenente 5'

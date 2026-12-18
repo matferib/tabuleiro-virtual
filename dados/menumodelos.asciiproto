@@ -394,6 +394,7 @@ sub_menu {
   item_menu { id: 'Hobgoblin Plebéia' }
   item_menu { id: 'Hobgoblin Xamã' }
   item_menu { id: 'Hobgoblin Sargento' }
+  item_menu { id: 'Hobgoblin Sargento Elite' }
   item_menu { id: 'Hobgoblin Tenente 5' }
 }
 sub_menu {
