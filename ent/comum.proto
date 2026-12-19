@@ -799,7 +799,7 @@ enum TipoClasse {
 // Informacoes sobre a classe de um personagem.
 // ATENCAO: se adicionar qualquer campo repeated aqui, deve-se conferir a funcao RecomputaDependenciasClasses
 // que faz merge com o tabelado.
-// Proximo: 34.
+// Proximo: 36.
 message InfoClasse {
   string id = 1;
   string nome = 9;
@@ -818,6 +818,8 @@ message InfoClasse {
   TipoAtributo atributo_conjuracao = 6;
   // Quais salvacoes sao fortes para a classe.
   repeated TipoSalvacao salvacoes_fortes = 7;
+  // Algumas classes nao seguem o tabelado. Neste caso, as salvacoes fortes vem da entidade, nao da tabela.
+  bool salvacoes_fortes_pela_entidade = 34;
   // Como o nivel de conjurador progride.
   ProgressaoConjurador progressao_conjurador = 10;
   // Lista das pericias de classe. Caso seja o id de uma classe, herdara dela.
@@ -874,6 +876,8 @@ message InfoClasse {
   repeated string talentos_automaticos = 29;
   // so id e complemento.
   repeated TalentoProto talentos_com_complemento_automaticos = 31;
+  // Talentos que vem pela entidade, nao pelas tabelas.
+  repeated TalentoProto talentos_com_complemento_pela_entidade = 35;
   int32 dv = 32;
 }
 
