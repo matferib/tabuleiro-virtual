@@ -13,6 +13,9 @@ bazel_dep(name = "protobuf", version = "33.4")
 
 bazel_dep(name = "platforms", version = "1.0.0")
 
+# QR code.
+bazel_dep(name = "qr-code-generator", version = "1.8.0")
+
 # Boost
 # Famous C++ library that has given rise to many new additions to the C++ Standard Library
 # Makes @boost available for use: For example, add `@boost//:algorithm` to your deps.

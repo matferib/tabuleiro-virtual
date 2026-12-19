@@ -189,6 +189,7 @@ cc_library(
         "@boost//:system",
         "@boost//:date_time",
         "@boost//:timer",
+        "@qr-code-generator//:qrcode",
     ],
 )
 
