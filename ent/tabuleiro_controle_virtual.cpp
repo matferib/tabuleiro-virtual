@@ -12,6 +12,7 @@
 #include <string>
 #include <utility>
 #include <vector>
+#include <qrcodegen.hpp>
 
 #include "absl/strings/str_format.h"
 #include "arq/arquivo.h"
@@ -27,6 +28,7 @@
 #include "ent/util.h"
 #include "gltab/gl.h"
 #include "log/log.h"
+#include "net/cliente.h"
 #include "net/util.h"  // hack to_string
 #include "ntf/notificacao.pb.h"
 
@@ -234,14 +236,23 @@ float TranslacaoY(const DadosBotao& db, const GLint* viewport, float unidade_alt
   }
 }
 
-Matrix4 MatrizBotao(const DadosBotao& db, const GLint* viewport, float padding, float unidade_largura, float unidade_altura) {
-  float xi, xf, yi, yf;
-  xi = static_cast<float>(TranslacaoX(db, viewport, unidade_largura));
+std::pair<float, float> LarguraAlturaBotao(const DadosBotao& db, bool botao_ativo, float unidade_largura, float unidade_altura) {
   float largura_botao = db.has_tamanho() ? db.tamanho() : db.largura();
   float altura_botao = db.has_tamanho() ? db.tamanho() : db.altura();
-  xf = static_cast<float>(xi + largura_botao * unidade_largura);
+  if (db.id() == CONTROLE_QR_CODE && botao_ativo) {
+    largura_botao *= 3.0f;
+    altura_botao *= 3.0f;
+  }
+  return {largura_botao * unidade_largura, altura_botao * unidade_altura};
+}
+
+Matrix4 MatrizBotao(const DadosBotao& db, bool botao_ativo, const GLint* viewport, float padding, float unidade_largura, float unidade_altura) {
+  float xi, xf, yi, yf;
+  xi = static_cast<float>(TranslacaoX(db, viewport, unidade_largura));
+  const auto& [largura_botao, altura_botao] = LarguraAlturaBotao(db, botao_ativo, unidade_largura, unidade_altura);
+  xf = static_cast<float>(xi + largura_botao);
   yi = TranslacaoY(db, viewport, unidade_altura);
-  yf = yi + altura_botao * unidade_altura;
+  yf = yi + altura_botao;
 
   float trans_x = (db.translacao_x() * unidade_largura);
   float trans_y = (db.translacao_y() * unidade_altura);
@@ -454,6 +465,10 @@ void Tabuleiro::PickingControleVirtual(int x, int y, bool alterna_selecao, bool 
       break;
     case CONTROLE_DANO_AUTOMATICO: {
       AlternaDanoAutomatico();
+      break;
+    }
+    case CONTROLE_QR_CODE: {
+      AlternaMostrarQrCode();
       break;
     }
     case CONTROLE_BONUS_ATAQUE_NEGATIVO: {
@@ -1005,7 +1020,7 @@ void Tabuleiro::ModificarLuminanciaTabuleiro(const DadosBotao& db, int x, Tabule
   const float largura_botao = fonte_x * MULTIPLICADOR_LARGURA;
   GLint viewport[4];
   gl::Le(GL_VIEWPORT, viewport);
-  Matrix4 mb = MatrizBotao(db, viewport, /*padding=*/0, largura_botao, altura_botao);
+  Matrix4 mb = MatrizBotao(db, EstadoBotao(db.id()), viewport, /*padding=*/0, largura_botao, altura_botao);
   Vector4 bl(-0.5f, -0.5f, 0.0f, 1.0f);
   bl = mb * bl;
   Vector4 ur(0.5f, 0.5f, 0.0f, 1.0f);
@@ -1039,7 +1054,7 @@ void Tabuleiro::ModificarInclinacaoLuzDirecionalTabuleiro(const DadosBotao& db, 
   const float largura_botao = fonte_x * MULTIPLICADOR_LARGURA;
   GLint viewport[4];
   gl::Le(GL_VIEWPORT, viewport);
-  Matrix4 mb = MatrizBotao(db, viewport, /*padding=*/0, largura_botao, altura_botao);
+  Matrix4 mb = MatrizBotao(db, EstadoBotao(db.id()), viewport, /*padding=*/0, largura_botao, altura_botao);
   Vector4 bl(-0.5f, -0.5f, 0.0f, 1.0f);
   bl = mb * bl;
   Vector4 ur(0.5f, 0.5f, 0.0f, 1.0f);
@@ -1099,6 +1114,10 @@ bool Tabuleiro::AtualizaBotaoControleVirtual(
     if (id_tex != GL_INVALID_VALUE) {
       db->set_id_textura(id_tex);
     }
+  }
+  if (db->id() == CONTROLE_QR_CODE) {
+    // QR code deve ser sempre mostrado sem ajustes.
+    return false;
   }
   if (db->id() == CONTROLE_DESENHO_COR_PERSONALIZADA) {
     *db->mutable_cor_fundo() = cor_personalizada_;
@@ -1176,27 +1195,123 @@ IdBotao Tabuleiro::ModoCliqueParaId(Tabuleiro::modo_clique_e mc, TipoForma tf) c
   }
 }
 
+namespace {
+struct QrMatrix {
+  int size = 0;                     // Side length including border
+  std::vector<uint8_t> pixels;  // 1 = dark module, 0 = light module (row-major)
+  std::string Print() const {
+    std::string s = "\n";
+    int tam = sqrt(size);
+    for (int i = 0; i < tam; ++i) {
+      for (int j = 0; j < tam && j + i*tam < size; ++j) {
+        absl::StrAppend(&s, " ", pixels[j + i*tam]);
+      }
+      absl::StrAppend(&s, "\n");
+    }
+    return s;
+  }
+};
+
+QrMatrix BuildQrMatrix(const std::string &url, int border = 0) {
+  const auto qr = qrcodegen::QrCode::encodeText(
+      url.c_str(), qrcodegen::QrCode::Ecc::MEDIUM);
+
+  const int n = qr.getSize();
+  const int dim = n + border * 2;
+
+  QrMatrix out{dim, std::vector<uint8_t>(static_cast<size_t>(dim) * dim, 0)};
+  for (int y = 0; y < n; ++y) {
+      for (int x = 0; x < n; ++x) {
+          if (qr.getModule(x, y)) {
+              out.pixels[static_cast<size_t>(y + border) * dim + (x + border)] = 255;
+          }
+      }
+  }
+  return out;
+}
+
+unsigned int TexturaQrCode(const QrMatrix& m) {
+  GLuint tex = 0;
+  gl::GeraTexturas(1, &tex);
+  GLenum err = glGetError();
+  if (err != GL_NO_ERROR) {
+    LOG(ERROR) << "GL error: " << err << '\n';
+    return GL_INVALID_VALUE;
+  }
+
+  gl::LigacaoComTextura(GL_TEXTURE_2D, tex);
+  gl::HabilitaMipmapAniso(GL_TEXTURE_2D);
+  err = glGetError();
+  if (err != GL_NO_ERROR) {
+    LOG(ERROR) << "GL error: " << err << '\n';
+    gl::ApagaTexturas(1, &tex);
+    return GL_INVALID_VALUE;
+  }
+
+  //glPixelStorei(GL_UNPACK_ALIGNMENT, 1); // Rows aren't guaranteed to be 4-byte aligned
+  gl::ImagemTextura2d(GL_TEXTURE_2D, 0, GL_R8, m.size, m.size, 0,
+                      GL_RED, GL_UNSIGNED_BYTE, m.pixels.data());
+  // Broadcast channel 0 (red) to R, G, and B; keep alpha as 1
+  GLint swizzleMask[] = {GL_RED, GL_RED, GL_RED, GL_ONE};
+  gl::ParametroTexturaV(GL_TEXTURE_2D, GL_TEXTURE_SWIZZLE_RGBA, swizzleMask);
+
+  gl::ParametroTextura(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+  gl::ParametroTextura(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+  gl::ParametroTextura(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+  gl::ParametroTextura(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+#if WIN32 || MAC_OSX || TARGET_OS_IPHONE || (__linux__ && !ANDROID)
+  gl::GeraMipmap(GL_TEXTURE_2D);
+#endif
+  gl::LigacaoComTextura(GL_TEXTURE_2D, 0);
+  err = glGetError();
+  if (err != GL_NO_ERROR) {
+    LOG(ERROR) << "GL error: " << err << '\n';
+    gl::ApagaTexturas(1, &tex);
+    return GL_INVALID_VALUE;
+  }
+  return tex;
+}
+
+}  // namespace
+
+bool Tabuleiro::PossuiTexturaBotao(const DadosBotao& db, const Entidade* entidade) const {
+  if (db.id() == CONTROLE_QR_CODE) {
+    return entidade != nullptr && !entidade->Proto().rotulo().empty();
+  }
+  return TexturaBotao(db, entidade).id_textura != GL_INVALID_VALUE;
+}
+
 // Retorna o id da textura para uma determinada acao.
 // Aka IconeBotao.
-unsigned int Tabuleiro::TexturaBotao(const DadosBotao& db, const Entidade* entidade) const {
+Tabuleiro::WrapperTexturaBotao Tabuleiro::TexturaBotao(const DadosBotao& db, const Entidade* entidade) const {
   if (!db.textura().empty()) {
-    return db.has_id_textura() ? db.id_textura() : GL_INVALID_VALUE;
+    return {db.has_id_textura() ? db.id_textura() : GL_INVALID_VALUE, false};
     //return texturas_->Textura(db.textura());
   }
   switch (db.id()) {
+    case CONTROLE_QR_CODE: {
+      if (entidade != nullptr && !entidade->Proto().rotulo().empty()) {
+        return {
+            TexturaQrCode(BuildQrMatrix(absl::StrCat(
+                "http://", net::Cliente::EnderecoServidorSemPortas().value_or("localhost"), ":", net::PortaPlanilha(), "/planilha?nome=",
+                entidade->Proto().rotulo()))),
+            true};
+      }
+      return {GL_INVALID_VALUE, false};
+    }
     case CONTROLE_ACAO: {
       if (modo_clique_ == MODO_NORMAL || modo_clique_ == MODO_ACAO) {
         unsigned int textura_espada = texturas_->Textura("icon_sword.png");
         if (entidade == nullptr) {
-          return textura_espada;
+          return {textura_espada, false};
         }
         const auto& da = entidade->DadoCorrenteNaoNull();
         unsigned int textura = texturas_->Textura(da.icone());
-        return textura == GL_INVALID_VALUE ? textura_espada : textura;
+        return {textura == GL_INVALID_VALUE ? textura_espada : textura, false};
       } else {
         auto it = mapa_botoes_controle_virtual_.find(ModoCliqueParaId(modo_clique_, forma_selecionada_));
         if (it != mapa_botoes_controle_virtual_.end()) {
-          return it->second->textura().empty() ? GL_INVALID_VALUE : texturas_->Textura(it->second->textura());
+          return {it->second->textura().empty() ? GL_INVALID_VALUE : texturas_->Textura(it->second->textura()), false};
         }
       }
     }
@@ -1204,7 +1319,13 @@ unsigned int Tabuleiro::TexturaBotao(const DadosBotao& db, const Entidade* entid
     default:
       ;
   }
-  return GL_INVALID_VALUE;
+  return {GL_INVALID_VALUE, false};
+}
+
+Tabuleiro::WrapperTexturaBotao::~WrapperTexturaBotao() {
+  if (liberar_apos_uso && id_textura != GL_INVALID_VALUE) {
+    gl::ApagaTexturas(1, &id_textura);
+  }
 }
 
 void Tabuleiro::DesenhaBotaoControleVirtual(
@@ -1217,12 +1338,13 @@ void Tabuleiro::DesenhaBotaoControleVirtual(
   gl::CarregaNome(db.id());
   gl::MatrizEscopo salva;
   if (db.forma() == FORMA_RETANGULO) {
-    unsigned int id_textura = TexturaBotao(db, entidade);
+    WrapperTexturaBotao wrapper = TexturaBotao(db, entidade);
+    unsigned int id_textura = wrapper.id_textura;
     if (parametros_desenho_.desenha_texturas() && id_textura != GL_INVALID_VALUE) {
       gl::Habilita(GL_TEXTURE_2D);
       gl::LigacaoComTextura(GL_TEXTURE_2D, id_textura);
     }
-    Matrix4 matriz_botao = MatrizBotao(db, viewport, padding, unidade_largura, unidade_altura);
+    Matrix4 matriz_botao = MatrizBotao(db, EstadoBotao(db.id()), viewport, padding, unidade_largura, unidade_altura);
     gl::MultiplicaMatriz(matriz_botao.get());
     gl::AtualizaMatrizes();
     gl::RetanguloUnitario();
@@ -1231,12 +1353,13 @@ void Tabuleiro::DesenhaBotaoControleVirtual(
   } else if (db.forma() == FORMA_SLIDER) {
     {
       gl::MatrizEscopo salva;
-      unsigned int id_textura = TexturaBotao(db, entidade);
+      WrapperTexturaBotao wrapper = TexturaBotao(db, entidade);
+      unsigned int id_textura = wrapper.id_textura;
       if (parametros_desenho_.desenha_texturas() && id_textura != GL_INVALID_VALUE) {
         gl::Habilita(GL_TEXTURE_2D);
         gl::LigacaoComTextura(GL_TEXTURE_2D, id_textura);
       }
-      Matrix4 matriz_botao = MatrizBotao(db, viewport, padding, unidade_largura, unidade_altura);
+      Matrix4 matriz_botao = MatrizBotao(db, EstadoBotao(db.id()), viewport, padding, unidade_largura, unidade_altura);
       gl::MultiplicaMatriz(matriz_botao.get());
       gl::AtualizaMatrizes();
       gl::RetanguloUnitario();
@@ -1261,7 +1384,8 @@ void Tabuleiro::DesenhaBotaoControleVirtual(
     float transx = ((xi + xf) / 2.0f) + (db.translacao_x() * unidade_largura);
     float transy = ((yi + yf) / 2.0f) + (db.translacao_y() * unidade_altura);
     if (db.forma() == FORMA_TRIANGULO) {
-      unsigned int id_textura = TexturaBotao(db, entidade);
+      WrapperTexturaBotao wrapper = TexturaBotao(db, entidade);
+      unsigned int id_textura = wrapper.id_textura;
       if (parametros_desenho_.desenha_texturas() && id_textura != GL_INVALID_VALUE) {
         gl::Habilita(GL_TEXTURE_2D);
         gl::LigacaoComTextura(GL_TEXTURE_2D, id_textura);
@@ -1287,6 +1411,8 @@ void Tabuleiro::DesenhaBotaoControleVirtual(
 
 bool Tabuleiro::EstadoBotao(IdBotao id) const {
   switch (id) {
+    case CONTROLE_QR_CODE:
+      return mostrar_qr_code_;
     case CONTROLE_DANO_AUTOMATICO:
       return modo_dano_automatico_;
     case CONTROLE_BONUS_ATAQUE_NEGATIVO:
@@ -1329,7 +1455,7 @@ bool Tabuleiro::BotaoVisivel(const DadosBotao& db) const {
           break;
         }
         case VIS_CAMERA_PRIMEIRA_PESSOA_OU_SELECIONADA: {
-          if (IdsPrimeiraPessoaOuEntidadesSelecionadas().empty()) {
+          if (EntidadeCameraPresaOuSelecionada() == nullptr) {
             return false;
           }
           break;
@@ -1538,8 +1664,7 @@ void Tabuleiro::DesenhaDicaBotaoControleVirtual(
 void Tabuleiro::DesenhaRotuloBotaoControleVirtual(
     const DadosBotao& db, const GLint* viewport, float fonte_x, float fonte_y, float padding,
     float unidade_largura, float unidade_altura, const Entidade* entidade) {
-  unsigned int id_textura = TexturaBotao(db, entidade);
-  if (parametros_desenho_.has_picking_x() || id_textura != GL_INVALID_VALUE || (db.mestre_apenas() && !VisaoMestre())) {
+  if (parametros_desenho_.has_picking_x() || PossuiTexturaBotao(db, entidade) || (db.mestre_apenas() && !VisaoMestre())) {
     return;
   }
   std::string rotulo = StringSemUtf8(RotuloBotaoControleVirtual(db, entidade));
@@ -1937,6 +2062,9 @@ void Tabuleiro::DesenhaControleVirtual() {
     }, },
     { CONTROLE_DANO_AUTOMATICO, [this] (const Entidade* entidade) {
       return modo_dano_automatico_;
+    }, },
+    { CONTROLE_QR_CODE, [this] (const Entidade* entidade) {
+      return mostrar_qr_code_;
     }, },
     { CONTROLE_BONUS_ATAQUE_NEGATIVO, [this] (const Entidade* entidade) {
       return bonus_ataque_negativo_;

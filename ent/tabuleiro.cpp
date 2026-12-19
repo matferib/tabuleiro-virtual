@@ -3710,6 +3710,10 @@ void Tabuleiro::AlternaDanoAutomatico() {
   }
 }
 
+void Tabuleiro::AlternaMostrarQrCode() {
+  mostrar_qr_code_ = !mostrar_qr_code_;
+}
+
 void Tabuleiro::SelecionaAcaoExecutada(int indice) {
   Entidade* e = EntidadeSelecionadaOuPrimeiraPessoa();
   if (e == nullptr) {

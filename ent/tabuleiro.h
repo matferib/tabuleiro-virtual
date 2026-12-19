@@ -430,6 +430,9 @@ class Tabuleiro : public ntf::Receptor {
   /** Alterna o modo de dano automatico. */
   void AlternaDanoAutomatico();
 
+  /** Alterna como mostrar o QR code do personagem. */
+  void AlternaMostrarQrCode();
+
   /** Acesso ao mapa de modelos. O inteiro eh um TipoAcao. */
   typedef std::unordered_map<int, std::unique_ptr<AcaoProto>> MapaTipoAcao;
   typedef std::unordered_map<std::string, std::unique_ptr<AcaoProto>> MapaIdAcao;
@@ -1202,7 +1205,15 @@ class Tabuleiro : public ntf::Receptor {
       const DadosBotao& db, const GLint* viewport, float fonte_x, float fonte_y, float padding, float largura_botao, float altura_botao,
       const Entidade* entidade);
   /** Retorna a textura correspondente a um botao (para botoes com texturas variaveis). */
-  unsigned int TexturaBotao(const DadosBotao& db, const Entidade* entidade) const;
+  struct WrapperTexturaBotao {
+    unsigned int id_textura = GL_INVALID_VALUE;
+    // Indica que a textura foi gerada para este uso e deve ser liberada.
+    bool liberar_apos_uso = false;
+    ~WrapperTexturaBotao();
+  };
+  WrapperTexturaBotao TexturaBotao(const DadosBotao& db, const Entidade* entidade) const;
+  /** Alguns botoes podem ter logica complexa de geracao da textura. Essa funcao apenas verifica se ha textura e é mais barata. */
+  bool PossuiTexturaBotao(const DadosBotao& db, const Entidade* entidade) const;
   /** Funcao para retornar o id de botao que melhor representa o estado do clique com a forma selecionada. */
   IdBotao ModoCliqueParaId(Tabuleiro::modo_clique_e mc, TipoForma tf) const;
 
@@ -1557,6 +1568,7 @@ class Tabuleiro : public ntf::Receptor {
   bool bonus_ataque_negativo_ = false;
   bool mostrar_dados_ = false;
   bool mostrar_dados_forcados_ = false;
+  bool mostrar_qr_code_ = false;
   // Se o botão de luz do tabuleiro controla ambiente ou direcional.
   bool mostrar_luz_ambiente_ = false;
 
