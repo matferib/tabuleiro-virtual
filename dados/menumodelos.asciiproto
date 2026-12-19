@@ -121,7 +121,7 @@ sub_menu {
 sub_menu {
   id: 'Anões'
   item_menu { id: 'Anão' }
-  item_menu { id: 'Anão Guerreiro 1/Especialista (Pedreiro) 11' }
+  item_menu { id: 'Anão Guerreiro 1/Especialista (Pedreiro) 11 Elite' }
 }
 item_menu { id: 'Barghest' }
 sub_menu {
@@ -341,7 +341,7 @@ sub_menu {
     item_menu { id: 'Humano Guerreiro 1 Elite' texto: 'Humano 1 Elite' }
     item_menu { id: 'Humano Guerreiro 1 Montado' texto: 'Humano 1 Montado' }
     item_menu { id: 'Humano Guerreiro 3 Montado' texto: 'Humano 3 Montado' }
-    item_menu { id: 'Humano Guerreiro 5' texto: 'Humano 5' }
+    item_menu { id: 'Humano Guerreiro 5 Elite' texto: 'Humano 5 Elite' }
     item_menu { id: 'Humano Guerreiro 5 Montado' texto: 'Humano 5 Montado' }
     item_menu { id: 'Humana Guerreira 5' texto: 'Humana 5' }
     item_menu { id: 'Humano Guerreiro 7' texto: 'Humano 7' }
@@ -357,8 +357,8 @@ sub_menu {
   sub_menu {
     id: 'Magos'
     item_menu { id: 'Humano Mago' }
-    item_menu { id: 'Humano Mago 4' }
-    item_menu { id: 'Humano Mago 5' }
+    item_menu { id: 'Humano Mago 4 Elite' }
+    item_menu { id: 'Humano Mago 5 Elite' }
     item_menu { id: 'Humano Mago 18' }
   }
   sub_menu {

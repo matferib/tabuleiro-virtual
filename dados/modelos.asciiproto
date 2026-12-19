@@ -31,7 +31,7 @@ modelo {
     dados_vida: '3d10+12' tamanho: TM_GRANDE info_textura { id: 'ankheg.png' } cor { r: 0.3 g: 0.3 b: 0.3 } ultima_acao: 'Ataque Corpo a Corpo'
     rotulo_especial: '1d4 dano ácido\n1Jato de acido a cada 6 horas 4d4 CD 14 metdade'
     info_classes {
-      id: 'besta magica' nivel: 3 salvacoes_fortes: TS_FORTITUDE salvacoes_fortes: TS_REFLEXO bba: 3
+      id: 'besta_magica' nivel: 3 salvacoes_fortes: TS_FORTITUDE salvacoes_fortes: TS_REFLEXO bba: 3
     }
     atributos {
       forca { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 21 } } }
@@ -4851,22 +4851,21 @@ modelo {
     modificador_iniciativa: 0
     tipo_visao: VISAO_ESCURO alcance_visao_m: 12
     info_textura { id: 'gnoll.png' largura: 0.5 translacao_x: 0.25 }
-    dados_ataque { id_arma: 'machado_de_batalha' empunhadura: EA_ARMA_ESCUDO }
-    dados_ataque { id_arma: 'arco_curto' }
-    dados_ataque { rotulo: 'Machado com 2 mãos' id_arma: 'machado_de_batalha' empunhadura: EA_2_MAOS }
+    dados_ataque { grupo: 'cac_escudo' id_arma: 'machado_de_batalha' empunhadura: EA_ARMA_ESCUDO }
+    dados_ataque { grupo: 'distancia' id_arma: 'arco_curto' }
     dados_ataque { tipo_ataque: 'Projetil de Área' id_arma: 'acido' municao: 1 }
-    dados_ataque_global {
-      inimigos_prediletos { classe: 'ranger' vezes: 2 tipo: TIPO_HUMANOIDE sub_tipo: SUBTIPO_HUMANO }
-      inimigos_prediletos { classe: 'ranger' vezes: 1 tipo: TIPO_BESTA_MAGICA }
-    }
     dados_defesa {
       id_armadura: 'couro' id_escudo: 'pesado_aco' ca { bonus_individual { tipo: TB_ARMADURA_NATURAL por_origem { origem: 'racial' valor: 1 } } }
     }
     info_classes {
-      id: 'gnoll' nivel: 2 bba: 1 salvacoes_fortes: TS_FORTITUDE
+      id: 'humanoide' nivel: 2 salvacoes_fortes: TS_FORTITUDE salvacoes_fortes_pela_entidade: true
+      talentos_com_complemento_pela_entidade { id: 'usar_armas_comuns' complemento: 'machado_de_batalha' }
+      talentos_com_complemento_pela_entidade { id: 'usar_armadura_leve' }
+      talentos_com_complemento_pela_entidade { id: 'usar_escudo' }
     }
     atributos {
       # Usa o array padrao: 11 10 11 10 11 10.
+      # +4 força, +2 con, -2 int, -2 carisma.
       forca { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 15 } } }
       destreza { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 10 } } }
       constituicao { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 13 } } }
@@ -5445,7 +5444,7 @@ modelo {
       id_armadura_tesouro: 'gibao_peles'
       id_escudo_tesouro: 'leve_madeira'
     }
-    dados_vida: '3d10+6' info_textura { id: 'hobgoblin_sargeant.png' translacao_x: 0.1 largura: 0.8 } cor { r: 0.3 g: 0.3 b: 0.15 }
+    dados_vida: '3d10+7' info_textura { id: 'hobgoblin_sargeant.png' translacao_x: 0.1 largura: 0.8 } cor { r: 0.3 g: 0.3 b: 0.15 }
     tendencia { simples: TD_LEAL_MAU }
   }
 }
@@ -7597,9 +7596,10 @@ modelo {
 # Fim aristocratas.
 
 modelo {
-  id: 'Humano Clérigo Base'
+  id: 'Humano Clérigo Base Elite'
   entidade {
     raca: 'humano'
+    dados_vida_elite: true
     info_talentos {
       outros{ id: 'foco_em_arma' complemento: 'maca_estrela' }
     }
@@ -7616,7 +7616,7 @@ modelo {
 }
 modelo {
   id: 'Humano Clérigo 1 (Leal e Neutro)'
-  id_entidade_base: 'Humano Clérigo Base'
+  id_entidade_base: 'Humano Clérigo Base Elite'
   entidade {
     tendencia { simples: TD_LEAL_NEUTRO }
     dados_vida: '10' info_textura { id: 'cleric.png' translacao_x: 0.25 largura: 0.5 }
@@ -7686,7 +7686,7 @@ modelo {
 }
 modelo {
   id: 'Humano Clérigo 2 (Leal e Neutro)'
-  id_entidade_base: 'Humano Clérigo Base'
+  id_entidade_base: 'Humano Clérigo Base Elite'
   entidade {
     tendencia { simples: TD_LEAL_NEUTRO }
     dados_vida: '1d8+8+4' info_textura { id: 'cleric.png' translacao_x: 0.25 largura: 0.5 }
@@ -7761,7 +7761,7 @@ modelo {
 
 modelo {
   id: 'Humano Clérigo 2 (Neutro)'
-  id_entidade_base: 'Humano Clérigo Base'
+  id_entidade_base: 'Humano Clérigo Base Elite'
   entidade {
     tendencia { simples: TD_NEUTRO }
     dados_vida: '1d8+8+4' info_textura { id: 'cleric.png' translacao_x: 0.25 largura: 0.5 }
@@ -7835,7 +7835,7 @@ modelo {
 
 modelo {
   id: 'Humano Clérigo 3 (Neutro)'
-  id_entidade_base: 'Humano Clérigo Base'
+  id_entidade_base: 'Humano Clérigo Base Elite'
   entidade {
     tendencia { simples: TD_NEUTRO }
     dados_vida: '2d8+8+6' info_textura { id: 'cleric.png' translacao_x: 0.25 largura: 0.5 }
@@ -7907,7 +7907,7 @@ modelo {
 }
 modelo {
   id: 'Humano Clérigo 3 (Caótico e Mau)'
-  id_entidade_base: 'Humano Clérigo Base'
+  id_entidade_base: 'Humano Clérigo Base Elite'
   entidade {
     tendencia { simples: TD_CAOTICO_MAU }
     dados_vida: '2d8+8+6' info_textura { id: 'cleric.png' translacao_x: 0.25 largura: 0.5 }
@@ -7980,7 +7980,7 @@ modelo {
 
 modelo {
   id: 'Humano Clérigo 4 (Neutro)'
-  id_entidade_base: 'Humano Clérigo Base'
+  id_entidade_base: 'Humano Clérigo Base Elite'
   entidade {
     tendencia { simples: TD_NEUTRO }
     dados_vida: '3d8+8+8' info_textura { id: 'cleric.png' translacao_x: 0.25 largura: 0.5 }
@@ -8072,7 +8072,7 @@ modelo {
 }
 modelo {
   id: 'Humano Clérigo 5 (Leal Bom)'
-  id_entidade_base: 'Humano Clérigo Base'
+  id_entidade_base: 'Humano Clérigo Base Elite'
   entidade {
     tendencia { simples: TD_LEAL_BOM }
     dados_vida: '4d8+18' info_textura { id: 'cleric.png' translacao_x: 0.25 largura: 0.5 }
@@ -8174,7 +8174,7 @@ modelo {
 }
 modelo {
   id: 'Humano Clérigo 6 (Leal e Neutro)'
-  id_entidade_base: 'Humano Clérigo Base'
+  id_entidade_base: 'Humano Clérigo Base Elite'
   entidade {
     tendencia { simples: TD_LEAL_NEUTRO }
     dados_vida: '5d8+18' info_textura { id: 'cleric.png' translacao_x: 0.25 largura: 0.5 }
@@ -8289,7 +8289,7 @@ modelo {
 
 modelo {
   id: 'Humano Clérigo 6 (Neutro Bom)'
-  id_entidade_base: 'Humano Clérigo Base'
+  id_entidade_base: 'Humano Clérigo Base Elite'
   entidade {
     tendencia { simples: TD_NEUTRO_BOM }
     dados_vida: '5d8+18' info_textura { id: 'cleric.png' translacao_x: 0.25 largura: 0.5 }
@@ -8396,7 +8396,7 @@ modelo {
 
 modelo {
   id: 'Humano Clérigo 11 Elite (Neutro e Mau)'
-  id_entidade_base: 'Humano Clérigo Base'
+  id_entidade_base: 'Humano Clérigo Base Elite'
   entidade {
     tendencia { simples: TD_NEUTRO_MAU }
     dados_vida_automatico: true info_textura { id: 'cleric.png' translacao_x: 0.25 largura: 0.5 }
@@ -8566,7 +8566,7 @@ modelo {
 
 modelo {
   id: 'Humano Clérigo 12 (Neutro)'
-  id_entidade_base: 'Humano Clérigo Base'
+  id_entidade_base: 'Humano Clérigo Base Elite'
   entidade {
     dados_vida_automatico: true info_textura { id: 'cleric.png' translacao_x: 0.25 largura: 0.5 }
     info_classes { id: 'clerigo' nivel: 12 }
@@ -8736,7 +8736,7 @@ modelo {
 
 modelo {
   id: 'Humano Clérigo 16'
-  id_entidade_base: 'Humano Clérigo Base'
+  id_entidade_base: 'Humano Clérigo Base Elite'
   entidade {
     dados_vida: '16d8+32' info_textura { id: 'cleric.png' translacao_x: 0.25 largura: 0.5 }
     info_classes { id: 'clerigo' nivel: 16 }
@@ -9108,7 +9108,7 @@ modelo {
   }
 }
 modelo {
-  id: 'Anão Guerreiro 1/Especialista (Pedreiro) 11'
+  id: 'Anão Guerreiro 1/Especialista (Pedreiro) 11 Elite'
   id_entidade_base: 'Anão Especialista Base Elite'
   entidade {
     rotulo: 'Anão Pedreiro'
@@ -9126,7 +9126,7 @@ modelo {
       pericias_monstro: 'conhecimento_masmorras'
       pericias_monstro: 'conhecimento_arquitetura_e_engenharia'
     }
-    dados_vida_automatico: true
+    dados_vida_automatico: true dados_vida_elite: true
     atributos {
       # 18, mod +4.
       inteligencia { bonus_individual { tipo: TB_NIVEL por_origem { origem: 'nivel' valor: 3 } } }
@@ -10331,11 +10331,11 @@ modelo {
 }
 
 modelo {
-  id: 'Humano Guerreiro 5'
+  id: 'Humano Guerreiro 5 Elite'
   entidade {
     # Elite.
     rotulo: 'guerreiro 5'
-    dados_vida: '4d10+10+10'
+    dados_vida: '10+4d10+10' dados_vida_elite: true
     raca: 'humano'
     info_textura { id: 'fighter.png' translacao_x: 0.25 largura: 0.5 } cor { r: 0.898 g: 0.663 b: 0.475 }
     info_classes { id: 'guerreiro' nivel: 5 }
@@ -10620,10 +10620,10 @@ modelo {
   }
 }
 modelo {
-  id: 'Humano Ladino 7'
+  id: 'Humano Ladino 7 Elite'
   entidade {
     rotulo: 'ladino 7'
-    dados_vida_automatico: true
+    dados_vida_automatico: true dados_vida_elite: true
     info_classes { id: 'ladino' nivel: 7 }
     cor { r: 0.250 g: 0.250 b: 0.250 }
     info_textura { id: 'rogue7.png' translacao_x: 0.25 largura: 0.5 }
@@ -10686,7 +10686,7 @@ modelo {
       escudos { id: 'broquel +1' id_tabela: 'broquel' bonus_magico: 1 }
       armaduras { id: 'camisao +1' id_tabela: 'camisao' bonus_magico: 1 }
       moedas { po: 175 }
-      valor_esperado_po: 7200
+      valor_esperado_po: 7200  # NPC elite.
     }
     movimento {
       terrestre_basico_q: 6
@@ -11214,9 +11214,10 @@ modelo {
   }
 }
 modelo {
-  id: 'Humano Mago 4'
+  id: 'Humano Mago 4 Elite'
   entidade {
-    dados_vida: '3d4+11' raca: 'humano'
+    dados_vida: '4+3d4+7' dados_vida_elite: true
+    raca: 'humano'
     info_textura { id: 'wizard.png'  largura: 0.6 translacao_x: 0.2 } cor { r: 0.150 g: 0.150 b: 0.150 }
     info_classes { id: 'mago' nivel: 4 }
     dados_ataque {
@@ -11330,9 +11331,10 @@ modelo {
 }
 
 modelo {
-  id: 'Humano Mago 5'
+  id: 'Humano Mago 5 Elite'
   entidade {
-    dados_vida: '4d4+12' raca: 'humano'
+    dados_vida: '4+4d4+8' dados_vida_elite: true
+    raca: 'humano'
     info_textura { id: 'wizard.png'  largura: 0.6 translacao_x: 0.2 } cor { r: 0.150 g: 0.150 b: 0.150 }
     info_classes { id: 'mago' nivel: 5 }
     atributos {

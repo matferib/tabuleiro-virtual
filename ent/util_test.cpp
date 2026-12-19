@@ -192,6 +192,22 @@ TEST(TesteAtaqueVsDefesa, TesteGnomaRangerArmaDuplaComDuasMaos) {
   EXPECT_EQ(DadosAtaquePorGrupo("teste", gnoma->Proto(), 0).dano(), "1d6+3");
 }
 
+TEST(TesteAtaqueVsDefesa, TesteGnoll) {
+  auto gnoll = NovaEntidadeParaTestes(TabelasCriando().ModeloEntidade("Gnoll").entidade(), TabelasCriando());
+  // Copia.
+  ent::EntidadeProto proto = gnoll->Proto();
+  EXPECT_EQ(BonusTotal(proto.dados_defesa().salvacao_fortitude()), 4);
+  EXPECT_EQ(BonusTotal(proto.dados_defesa().salvacao_reflexo()), 0);
+  EXPECT_EQ(BonusTotal(proto.dados_defesa().salvacao_vontade()), 0);
+  const auto& dacac = DadosAtaquePorGrupo("cac_escudo", proto);
+  EXPECT_EQ(dacac.bonus_ataque_final(), 3) << dacac.DebugString();
+  EXPECT_EQ(dacac.bonus_ataque_final(), 3) << proto.info_talentos().DebugString();
+  EXPECT_EQ(dacac.dano(), "1d8+2");
+  EXPECT_EQ(DadosAtaquePorGrupo("distancia", proto).bonus_ataque_final(), 1);
+  EXPECT_EQ(DadosAtaquePorGrupo("distancia", proto).dano(), "1d6");
+  EXPECT_GT(DadosAtaquePorGrupo("distancia", proto).alcance_m(), 0);
+}
+
 TEST(TesteItemMagico, TesteItemMagicoParalisia) {
   EntidadeProto proto;
   AtribuiBaseAtributo(12, TA_FORCA, &proto);
@@ -1990,9 +2006,15 @@ TEST(TesteTalentoPericias, TesteDadosVidaAutomatico) {
   proto.mutable_info_talentos()->add_outros()->set_id("magia_silenciosa");
   proto.set_dados_vida_automatico(true);
   auto e = NovaEntidadeParaTestes(proto, TabelasCriando());
+  EXPECT_EQ(e->Proto().dados_vida(), "4d4+7+3+3");
+  EXPECT_TRUE(e->Proto().has_max_pontos_vida());
+  EXPECT_GT(e->Proto().pontos_vida(), 0);
+  proto.set_dados_vida_elite(true);
+  e = NovaEntidadeParaTestes(proto, TabelasCriando());
   EXPECT_EQ(e->Proto().dados_vida(), "4+3d4+7+3+3");
   EXPECT_TRUE(e->Proto().has_max_pontos_vida());
   EXPECT_GT(e->Proto().pontos_vida(), 0);
+
 }
 
 namespace {
@@ -5610,7 +5632,7 @@ TEST(TesteModelo, TesteEspecialista7) {
 }
 
 TEST(TesteModelo, TesteAnaoGuerreiro1Especialista11) {
-  auto proto = TabelasCriando().ModeloEntidade("Anão Guerreiro 1/Especialista (Pedreiro) 11").entidade();
+  auto proto = TabelasCriando().ModeloEntidade("Anão Guerreiro 1/Especialista (Pedreiro) 11 Elite").entidade();
   auto esp = NovaEntidadeParaTestes(proto, TabelasCriando());
   EXPECT_EQ(esp->Proto().dados_vida(), "10+11d6+24");
   {
@@ -5743,7 +5765,7 @@ TEST(TesteModelo, TesteLadino5) {
 }
 
 TEST(TesteModelo, TesteLadino7) {
-  auto proto = TabelasCriando().ModeloEntidade("Humano Ladino 7").entidade();
+  auto proto = TabelasCriando().ModeloEntidade("Humano Ladino 7 Elite").entidade();
   auto ladino = NovaEntidadeParaTestes(proto, TabelasCriando());
   EXPECT_EQ(ladino->Proto().dados_vida(), "6+6d6+7");
   {
@@ -7320,6 +7342,41 @@ TEST(TesteDependencias, TesteGracaDivina) {
   }
 }
 
+TEST(TesteDadosVida, TesteAtualizaStringDadosVida) {
+  std::string dv = "3d6";
+  AtualizaStringDadosVida(5, &dv);
+  EXPECT_EQ(dv, "3d6+5");
+  AtualizaStringDadosVida(2, &dv);
+  EXPECT_EQ(dv, "3d6+7");
+}
+
+TEST(TesteDadosVida, TesteNormalizaDadosVida) {
+  // Note que o 5d8+3 vem junto, como um combo.
+  EXPECT_EQ(NormalizaDadosVida("6+5d8+3+7"), "5d8+3+7+6");
+  // 4d12+5 é combo.
+  EXPECT_EQ(NormalizaDadosVida("3d8+4d12+5"), "4d12+5+3d8");
+  EXPECT_EQ(NormalizaDadosVida("5d8+4d12"), "4d12+5d8");
+  // O 8 faz parte do combo.
+  EXPECT_EQ(NormalizaDadosVida("8d8+8+9"), "8d8+8+9");
+  EXPECT_EQ(NormalizaDadosVida(""), "0");
+}
+
+// TODO reabilitar este teste e fazer passar.
+// Esse teste verifica que os dados de vida explicitos batem com o gerado automaticamente para a entidade.
+TEST(TesteDadosVida, TesteDadosVida) {
+  for (auto modelo : TabelasCriando().TodosModelosEntidades().modelo()) {
+    if (false && modelo.entidade().has_dados_vida() &&
+        !modelo.entidade().info_classes().empty() &&
+        TabelasCriando().Classe(modelo.entidade().info_classes(0).id()).tipo_classe() != TC_MONSTRO/* && modelo.id() == "Humano Dragão Púrpura: Combatente Arqueiro 2"*/) {
+      std::string dv = NormalizaDadosVida(modelo.entidade().dados_vida());
+      modelo.mutable_entidade()->clear_dados_vida();
+      modelo.mutable_entidade()->set_dados_vida_automatico(true);
+      std::unique_ptr<Entidade> e(NovaEntidadeParaTestes(modelo.entidade(), TabelasCriando()));
+      EXPECT_EQ(dv, NormalizaDadosVida(e->Proto().dados_vida())) << " for " << modelo.id();
+    }
+  }
+}
+
 TEST(TesteTesouro, TesteTesouroEsperado) {
   for (const auto& modelo : TabelasCriando().TodosModelosEntidades().modelo()) {
     std::unique_ptr<Entidade> e(NovaEntidadeParaTestes(modelo.entidade(), TabelasCriando()));
@@ -8703,6 +8760,10 @@ TEST(TesteJson, TesteJsonMagoEspecialista) {
   EXPECT_EQ(Trim(Grep(json, "magia_combate")), "gerais: [ { chave: 'magia_combate',  },");
   EXPECT_EQ(Trim(Grep(json, "vitalidade")), "{ chave: 'vitalidade',  },");
   EXPECT_EQ(Trim(Grep(json, "escrever_pergaminho")), "mago: [ { chave: 'escrever_pergaminho',  },");
+
+  ASSERT_EQ(entidade->Proto().dados_vida_rolados().size(), 2);
+  EXPECT_EQ(entidade->Proto().dados_vida_rolados(0).nfaces(), 4);
+  EXPECT_EQ(entidade->Proto().dados_vida_rolados(1).nfaces(), 4);
 }
 
 TEST(TesteJson, TesteJsonRanger) {

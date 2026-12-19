@@ -1024,7 +1024,7 @@ modelo {
 
 modelo {
   id: 'Vulto Guerreiro 5'
-  id_entidade_base: 'Humano Guerreiro 5'
+  id_entidade_base: 'Humano Guerreiro 5 Elite'
   id_entidade_base: 'Vulto Base'
   entidade {
     rotulo_especial: 'invisibilidade a vontade, controlar luz, reflexos 3/dia'
@@ -1589,7 +1589,7 @@ modelo {
 
 modelo {
   id: 'Humano Dragão Púrpura: Arcano de Guerra 4'
-  id_entidade_base: 'Humano Mago 4'
+  id_entidade_base: 'Humano Mago 4 Elite'
   entidade {
     rotulo: 'Dragão Púrpura arcano de guerra 4'
     modelo_3d { id: 'war_wizard' }
@@ -1600,7 +1600,7 @@ modelo {
 
 modelo {
   id: 'Humano Dragão Púrpura: Arcano de Guerra 5'
-  id_entidade_base: 'Humano Mago 5'
+  id_entidade_base: 'Humano Mago 5 Elite'
   entidade {
     rotulo: 'Dragão Púrpura arcano de guerra 5'
     modelo_3d { id: 'war_wizard' }
@@ -1615,7 +1615,7 @@ modelo {
   entidade {
     rotulo: 'Dragão Púrpura Soldado 2'
     posicao_acao { x: 0.25 y: 0 z: 1 }
-    dados_vida: '2d8+5' modelo_3d { id: 'purple_dragon_warrior' }
+    dados_vida: '2d8+2+3' modelo_3d { id: 'purple_dragon_warrior' }
     info_classes { id: 'combatente' nivel: 2 }
     dados_ataque { grupo: 'cac' id_arma: 'espada_longa' tipo_ataque: 'Ataque Corpo a Corpo' }
     dados_ataque { grupo: 'dist' id_arma: 'besta_leve' tipo_ataque: 'Ataque a Distância' municao: 20 }
@@ -1627,7 +1627,7 @@ modelo {
 }
 modelo {
   id: 'Humano Dragão Púrpura: Tenente 5'
-  id_entidade_base: 'Humano Guerreiro 5'
+  id_entidade_base: 'Humano Guerreiro 5 Elite'
   entidade {
     rotulo: 'Dragão Púrpura Tenente 5'
     posicao_acao { x: 0.25 y: 0 z: 1 }
@@ -1641,7 +1641,7 @@ modelo {
   id_entidade_base: 'Combatente Base'
   entidade {
     rotulo: 'Dragão Púrpura Arqueiro 2'
-    dados_vida: '2d8+5' modelo_3d { id: 'purple_dragon_archer' }
+    dados_vida: '2d8+2+3' modelo_3d { id: 'purple_dragon_archer' }
     posicao_acao { x: 0.25 y: 0 z: 1 }
     info_classes { id: 'combatente' nivel: 2 }
     dados_ataque { grupo: 'dist' id_arma: 'arco_curto_composto_1' tipo_ataque: 'Ataque a Distância' municao: 20 }
