@@ -17,6 +17,9 @@ namespace net {
 namespace {
 }  // namespace
 
+// static.
+std::optional<std::string> Cliente::s_porta_servidor_;
+
 Cliente::Cliente(Sincronizador* sincronizador, ntf::CentralNotificacoes* central) {
   sincronizador_ = sincronizador;
   central_ = central;
@@ -28,9 +31,9 @@ Cliente::Cliente(Sincronizador* sincronizador, ntf::CentralNotificacoes* central
   timer_descobrimento_.stop();
 }
 
-std::optional<std::string> Cliente::EnderecoServidorSemPortas() const {
-  if (socket_ == nullptr) return std::nullopt;
-  return socket_->IpString();
+// static
+std::optional<std::string> Cliente::EnderecoServidorSemPortas() {
+  return s_porta_servidor_;
 }
 
 bool Cliente::TrataNotificacao(const ntf::Notificacao& notificacao) {
@@ -194,6 +197,7 @@ void Cliente::Conecta(const std::string& id, const std::string& endereco_str, in
     }
     LOG(INFO) << "Pronto para conectar, servidor: " << endereco_parseado << ", porta: " << porta_parseada;
     socket_->Conecta(endereco_parseado, porta_parseada);
+    s_porta_servidor_ = socket_->IpString();
 #if 0
     //boost::asio::socket_base::receive_buffer_size option(50000);
     boost::asio::socket_base::receive_buffer_size option;
@@ -233,6 +237,7 @@ void Cliente::Desconecta(const std::string& erro) {
   if (!Ligado()) {
     return;
   }
+  s_porta_servidor_.reset();
   socket_->Fecha();
   socket_.reset();
   auto notificacao = ntf::NovaNotificacao(ntf::TN_DESCONECTADO);

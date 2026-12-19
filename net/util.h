@@ -24,12 +24,10 @@ inline int PortaAnuncio() { return 11224; }
 // Porta para conexoes http para receber planilha.
 int PortaPlanilha();
 
-
 // Conversao de numero para string independente de plataforma.
 const std::string to_string(int numero);
 inline const std::string to_string(unsigned int numero) { return to_string((int)numero); }
 const std::string to_string(float numero);
-
 
 constexpr uint64_t SEGUNDOS_PARA_MS = 1000;
 constexpr uint64_t MINUTOS_PARA_MS = 60 * SEGUNDOS_PARA_MS;

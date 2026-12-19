@@ -20,7 +20,7 @@ class Cliente : public ntf::Receptor, public ntf::EmissorRemoto {
   bool TrataNotificacaoRemota(const ntf::Notificacao& notificacao) override;
 
   // Caso esteja conectado, retorna o endereco do servidor sem portas.
-  std::optional<std::string> EnderecoServidorSemPortas() const;
+  static std::optional<std::string> EnderecoServidorSemPortas();
 
  private:
   // Conecta o cliente identificado por id ao servidor localizado em endereco, formato: <host:porta>.
@@ -54,6 +54,7 @@ class Cliente : public ntf::Receptor, public ntf::EmissorRemoto {
   std::string buffer_descobrimento_;
   std::string endereco_descoberto_;
   boost::timer::cpu_timer timer_descobrimento_;
+  static std::optional<std::string> s_porta_servidor_;
 };
 
 }  // namespace net
