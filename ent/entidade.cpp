@@ -134,7 +134,7 @@ void CorrigeCamposDeprecated(EntidadeProto* proto) {
 void GeraDadosVidaSeAutomatico(EntidadeProto* proto) {
   // TODO nao elite.
   if (!proto->dados_vida().empty() || !proto->dados_vida_automatico()) return;
-  bool elite = true;
+  bool elite = proto->dados_vida_elite();
   bool primeiro = true;
   std::string dv;
   for (const auto& ic : proto->info_classes()) {
@@ -284,12 +284,18 @@ void Entidade::Inicializa(const EntidadeProto& novo_proto) {
     // Geracao automatica de pontos de vida.
     try {
       int pv;
-      std::tie(pv, std::ignore) = GeraPontosVida(proto_.dados_vida());
+      std::vector<std::pair<int, int>> dados;  // nfaces, valor.
+      std::tie(pv, dados) = GeraPontosVida(proto_.dados_vida());
       if (pv == 0) {
         pv = 1;
       }
       proto_.set_max_pontos_vida(pv);
       proto_.set_pontos_vida(pv);
+      for (const auto& dado : dados) {
+        auto* dr = proto_.add_dados_vida_rolados();
+        dr->set_nfaces(dado.first);
+        dr->set_valor_rolado(dado.second);
+      }
     } catch (const std::logic_error& erro) {
       LOG(ERROR) << "Erro inicializando entidade: " << erro.what();
     }
