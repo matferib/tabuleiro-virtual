@@ -662,9 +662,9 @@ void IniciaChar() {
     bitmap.pitch = pitch;
     bitmap.buffer = buffer.data();
     bitmap.pixel_mode = FT_PIXEL_MODE_MONO;
-    LOG(INFO) << "char: " << (char)c
-              << "height: " << m_face->glyph->metrics.height
-              << ", hby: " <<  m_face->glyph->metrics.horiBearingY;
+    VLOG(1) << "char: " << (char)c
+            << "height: " << m_face->glyph->metrics.height
+            << ", hby: " <<  m_face->glyph->metrics.horiBearingY;
     int delta_y = m_face->glyph->metrics.height > m_face->glyph->metrics.horiBearingY
         ? m_face->glyph->metrics.height - m_face->glyph->metrics.horiBearingY : 0;
     float delta_percentage = delta_y / static_cast<float>(m_face->glyph->metrics.height);
