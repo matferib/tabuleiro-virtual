@@ -28,7 +28,7 @@ enum TipoForma {
   TF_MODELO = 10;
 }
 
-// Proximo id: 131.
+// Proximo id: 133.
 message EntidadeProto {
   string raca = 99;
   // Tipo da entidade, determinada pela classe folha. Nao deve ser alterado.
@@ -48,6 +48,12 @@ message EntidadeProto {
   uint32 id = 2;
   // Pontos de vida da entidade.
   int32 pontos_vida = 11;
+  // Para registro dos dados de vida rolados. Note que se for elite, vai ter um a menos.
+  message DadosVidaRolados {
+    int32 nfaces = 1;
+    int32 valor_rolado = 2;
+  }
+  repeated DadosVidaRolados dados_vida_rolados = 131;
   // Pontos de vida temporarios, computados a partir do bonus.
   int32 pontos_vida_temporarios = 59;
   // A fonte de cada ponto de vida temporario. Fontes iguais so a maior se aplica. Fontes diferentes acumulam (do FAQ).
@@ -64,6 +70,7 @@ message EntidadeProto {
   bool menos_de_um_dado_vida = 123;
   // Se true, os dados_vida serao gerados automaticamente.
   bool dados_vida_automatico = 120;
+  bool dados_vida_elite = 132;
   // Armazena os bonus de dados de vida do personagem (como vitalidade).
   Bonus bonus_dados_vida = 117;
   // Para os jogadores poderem se identificar.
