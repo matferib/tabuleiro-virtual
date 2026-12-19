@@ -235,6 +235,8 @@ inline Vector3 Aleatorio3() { return Vector3{Aleatorio(), Aleatorio(), Aleatorio
 
 /** Adiciona o delta ao dados_vida. */
 void AtualizaStringDadosVida(int delta, std::string* dados_vida);
+/** Retorna a string normalizada para comparacao. */
+std::string NormalizaDadosVida(const std::string& dados_vida);
 
 /** Gera pontos de vida baseado nos dados de vida, da forma 4d8+8 por exemplo.
 * O valor de retorno é o total, e um vetor com o valor de cada dado rolado (o primeiro elemento eh o numero de faces, o segundo eh o valor).

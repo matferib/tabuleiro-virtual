@@ -917,32 +917,37 @@ std::string DadosParaString(int total, std::vector<std::pair<int, int>>& dados) 
   return s;
 }
 
+namespace {
+std::string AtualizaStringDadosVida(std::vector<MultDadoSoma> vetor_mds) {
+  if (vetor_mds.empty()) {
+    vetor_mds.resize(1);
+  }
+  std::string s;
+  bool first = true;
+  for (const auto& mds : vetor_mds) {
+    char texto[100];
+    if (!first) absl::StrAppend(&s, "+");
+    if (mds.mult == 0) {
+      snprintf(texto, 99, "%d", mds.soma);
+    } else if (mds.soma > 0) {
+      snprintf(texto, 99, "%dd%d%+d", mds.mult, mds.dado, mds.soma);
+    } else {
+      snprintf(texto, 99, "%dd%d%", mds.mult, mds.dado);
+    }
+    first = false;
+    absl::StrAppend(&s, texto);
+  }
+  return s;
+}
+}  // namespace
+
 void AtualizaStringDadosVida(int delta, std::string* dados_vida) {
   std::vector<MultDadoSoma> vetor_mds = DesmembraDadosVida(*dados_vida);
   if (vetor_mds.empty()) {
     vetor_mds.resize(1);
   }
   vetor_mds[0].soma += delta;
-  std::string s;
-  bool first = true;
-  for (const auto& mds : vetor_mds) {
-    char texto[100];
-    if (first) {
-      if (mds.mult == 0) {
-        snprintf(texto, 99, "%d", mds.soma);
-      } else {
-        snprintf(texto, 99, "%dd%d%+d", mds.mult, mds.dado, mds.soma);
-      }
-    } else {
-      if (mds.mult == 0) {
-        snprintf(texto, 99, "%+d", mds.soma);
-      } else {
-        snprintf(texto, 99, "%+dd%d%+d", mds.mult, mds.dado, mds.soma);
-      }
-    }
-    s += texto;
-  }
-  *dados_vida = s;
+  *dados_vida = AtualizaStringDadosVida(vetor_mds);
 }
 
 std::tuple<int, std::vector<std::pair<int, int>>> GeraPontosVida(const std::string& dados_vida) {
@@ -7531,6 +7536,21 @@ const DadosAtaque& DadosAtaquePorGrupo(const std::string& grupo, const EntidadeP
     }
   }
   return DadosAtaque::default_instance();
+}
+
+
+std::string NormalizaDadosVida(const std::string& dados_vida) {
+  std::vector<MultDadoSoma> mds = DesmembraDadosVida(dados_vida);
+  std::sort(mds.begin(), mds.end(), [](const MultDadoSoma& lhs, const MultDadoSoma& rhs) {
+    if (lhs.dado > rhs.dado) return true;
+    if (rhs.dado > lhs.dado) return false;
+    if (lhs.mult > rhs.mult) return true;
+    if (rhs.mult > lhs.mult) return false;
+    if (lhs.soma > rhs.mult) return true;
+    if (rhs.soma > lhs.mult) return false;
+    return true;
+  });
+  return AtualizaStringDadosVida(mds);
 }
 
 }  // namespace ent
