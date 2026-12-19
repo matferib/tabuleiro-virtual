@@ -4,7 +4,7 @@ package ent;
 
 import "ent/comum.proto";
 
-// Proximo id: 176, mas conferir pq ha gaps.
+// Proximo id: 177, mas conferir pq ha gaps.
 enum IdBotao {
   CONTROLE_DESCONHECIDO = 0;
   CONTROLE_ACAO = 1;
@@ -189,6 +189,7 @@ enum IdBotao {
   CONTROLE_LUZ_TABULEIRO = 173;
   CONTROLE_INCLINACAO_LUZ_TABULEIRO = 174;
   CONTROLE_ESCOLHER_CENARIO = 175;
+  CONTROLE_QR_CODE = 176;
 
   // Acoes devem ser consecutivas sempre.
   CONTROLE_ACAO_SINALIZACAO = 200;
