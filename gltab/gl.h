@@ -239,6 +239,7 @@ inline void GeraTexturas(GLsizei n, GLuint* texturas) { glGenTextures(n, textura
 inline void ApagaTexturas(GLsizei n, const GLuint* texturas) { glDeleteTextures(n, texturas); }
 void LigacaoComTextura(GLenum alvo, GLuint textura);
 inline void ParametroTextura(GLenum alvo, GLenum nome_param, GLint valor_param) { glTexParameteri(alvo, nome_param, valor_param); }
+inline void ParametroTexturaV(GLenum alvo, GLenum nome_param, GLint* valor_param) { glTexParameteriv(alvo, nome_param, valor_param); }
 inline void ImagemTextura2d(
     GLenum alvo, GLint nivel, GLint formato_interno, GLsizei largura, GLsizei altura, GLint borda,
     GLenum formato, GLenum tipo, const GLvoid* dados) {
