@@ -54,7 +54,7 @@ class Cliente : public ntf::Receptor, public ntf::EmissorRemoto {
   std::string buffer_descobrimento_;
   std::string endereco_descoberto_;
   boost::timer::cpu_timer timer_descobrimento_;
-  static std::optional<std::string> s_porta_servidor_;
+  static std::optional<std::string> s_endereco_servidor_;
 };
 
 }  // namespace net
