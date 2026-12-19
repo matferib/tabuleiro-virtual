@@ -2288,6 +2288,7 @@ void RecomputaDependenciasClasses(const Tabelas& tabelas, EntidadeProto* proto) 
   bool possui_esquiva_sobrenatural = false;
   for (auto& ic : *proto->mutable_info_classes()) {
     if (const auto& classe_tabelada = tabelas.Classe(ic.id()); classe_tabelada.has_nome()) {
+      auto salvacoes_salvas = ic.salvacoes_fortes();
       ic.clear_salvacoes_fortes();
       ic.clear_habilidades_por_nivel();
       ic.clear_pericias();
@@ -2295,6 +2296,9 @@ void RecomputaDependenciasClasses(const Tabelas& tabelas, EntidadeProto* proto) 
       ic.clear_talentos_automaticos();
       ic.clear_talentos_com_complemento_automaticos();
       ic.MergeFrom(classe_tabelada);
+      if (ic.salvacoes_fortes_pela_entidade()) {
+        *ic.mutable_salvacoes_fortes() = salvacoes_salvas;
+      }
       ic.mutable_habilidades_por_nivel()->MergeFrom(ic.habilidades_por_nivel_monstro());
       if (c_any_of(ic.habilidades_por_nivel(), [&ic](const InfoClasse::HabilidadesEspeciaisPorNivel& h) { return h.id() == "esquiva_sobrenatural" && ic.nivel() >= h.nivel(); } )) {
         if (possui_esquiva_sobrenatural) {
@@ -2392,6 +2396,12 @@ void RecomputaDependenciasTalentos(const Tabelas& tabelas, EntidadeProto* proto)
       talento->set_origem(tabelas.Classe(ic.id()).nome());
     }
     for (const auto& tc : classe_tabelada.talentos_com_complemento_automaticos()) {
+      auto* talento = proto->mutable_info_talentos()->add_automaticos();
+      talento->set_id(tc.id());
+      talento->set_complemento(tc.complemento());
+      talento->set_origem(tabelas.Classe(ic.id()).nome());
+    }
+    for (const auto& tc : ic.talentos_com_complemento_pela_entidade()) {
       auto* talento = proto->mutable_info_talentos()->add_automaticos();
       talento->set_id(tc.id());
       talento->set_complemento(tc.complemento());
