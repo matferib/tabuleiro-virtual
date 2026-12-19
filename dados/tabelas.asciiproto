@@ -4999,7 +4999,7 @@ tabela_classes {
     salvacoes_fortes: TS_FORTITUDE
   }
   info_classes {
-    id: 'combatente' nome: 'Combatente' progressao_bba: PBBA_UM
+    id: 'combatente' nome: 'Combatente' progressao_bba: PBBA_UM dv: 8
     talentos_automaticos: 'usar_escudo'
     talentos_automaticos: 'usar_escudo_corpo'
     talentos_automaticos: 'usar_armadura_leve'
