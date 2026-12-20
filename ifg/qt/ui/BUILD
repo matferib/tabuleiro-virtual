@@ -39,6 +39,11 @@ qt_ui_library(
   ui = "dialogo_bonus.ui",
   deps = [],
 )
+qt_ui_library(
+  name = "dialogohistoricodvui",
+  ui = "dialogo_historico_dv.ui",
+  deps = [],
+)
 
 cc_library(
   name = "ifg_qt_ui",
@@ -47,6 +52,7 @@ cc_library(
   deps = [
     ":cenarioui",
     ":dialogobonusui",
+    ":dialogohistoricodvui",
     ":entidadeui",
     ":entradastringui",
     ":formaui",

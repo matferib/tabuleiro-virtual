@@ -14,6 +14,7 @@ all:
 	${QTDIR}/uic listapaginada.ui -o listapaginada.h
 	${QTDIR}/uic entradastring.ui -o entradastring.h
 	${QTDIR}/uic dialogo_bonus.ui -o dialogo_bonus.h
+	${QTDIR}/uic dialogo_historico_dv.ui -o dialogo_historico_dv.h
 
 clean:
 	rm *.h
