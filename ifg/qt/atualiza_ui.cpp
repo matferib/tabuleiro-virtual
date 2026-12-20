@@ -550,7 +550,7 @@ void AtualizaUIAtaque(const ent::Tabelas& tabelas, ifg::qt::Ui::DialogoEntidade&
   gerador.checkbox_ataque_agarrar->setCheckState(da.acao_fixa().ataque_agarrar() ? Qt::Checked : Qt::Unchecked);
   gerador.checkbox_ataque_toque->setCheckState(da.acao_fixa().ataque_toque() ? Qt::Checked : Qt::Unchecked);
   gerador.combo_empunhadura->setCurrentIndex(da.empunhadura());
-  gerador.checkbox_inverter_arma->setChecked(da.inverter_arma() ? Qt::Checked : Qt::Unchecked);
+  gerador.checkbox_inverter_arma->setCheckState(da.inverter_arma() ? Qt::Checked : Qt::Unchecked);
   gerador.spin_bonus_magico->setValue(ent::BonusIndividualPorOrigem(ent::TB_MELHORIA, "arma_magica", da.bonus_ataque()));
   gerador.spin_bonus_magico->setEnabled(!do_equipamento);
   gerador.spin_municao->setValue(da.municao());
