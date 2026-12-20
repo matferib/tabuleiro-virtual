@@ -12501,11 +12501,12 @@ modelo {
   }
 }
 modelo {
-  id: 'Orc Capitão'
+  id: 'Orc Capitão Elite'
   entidade {
     rotulo: 'orc capitão'
     tipo_dnd: TIPO_HUMANOIDE
-    dados_vida: '7d12+7'
+    dados_vida: '6d12+19' dados_vida_elite: true
+    info_classes { id: 'barbaro' nivel: 7 }
     info_textura { id: 'orc_lead.png' largura: 0.5 translacao_x: 0.25 } cor { g: 0.3 }
     tipo_visao: VISAO_ESCURO alcance_visao_m: 18
     dados_ataque { grupo: 'ataque_total_machado' rotulo: 'machado_grande' id_arma: 'machado_grande' bonus_magico: 1 empunhadura: EA_2_MAOS ordem_ataque: 0 }
@@ -12518,7 +12519,6 @@ modelo {
     dados_defesa {
       id_armadura: 'peitoral_de_aco' bonus_magico_armadura: 1
     }
-    info_classes { id: 'barbaro' nivel: 7 }
     info_talentos {
       gerais { id: 'esquiva' }
       gerais { id: 'foco_em_arma' complemento: 'machado_grande' }

@@ -419,7 +419,7 @@ sub_menu {
   item_menu { id: 'Orc Lanceiro' }
   item_menu { id: 'Orc Sargento' }
   item_menu { id: 'Orc Tenente' }
-  item_menu { id: 'Orc Capitão' }
+  item_menu { id: 'Orc Capitão Elite' }
 }
 sub_menu {
   id: 'Plantas'
