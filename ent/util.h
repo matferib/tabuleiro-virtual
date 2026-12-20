@@ -1313,6 +1313,11 @@ std::string TexturaAlbedo(const std::string& bump);
 std::string JsonEscape(absl::string_view input);
 std::string JsonEscapeNoNewLine(absl::string_view input);
 
+// Retorna os modificadores de dados de vida que não vem dos dados em formato de string. Ex: "+4+2".
+std::string TotalModificadoresDadosVidaString(const EntidadeProto& proto);
+// Ex: 6.
+int TotalModificadoresDadosVida(const EntidadeProto& proto);
+
 }  // namespace ent
 
 #endif  // ENT_UTIL_H
