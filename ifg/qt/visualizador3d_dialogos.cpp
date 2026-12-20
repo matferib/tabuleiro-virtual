@@ -42,6 +42,7 @@
 #include "ifg/qt/pericias_util.h"
 #include "ifg/qt/talentos_util.h"
 #include "ifg/qt/ui/cenario.h"
+#include "ifg/qt/ui/dialogo_historico_dv.h"
 #include "ifg/qt/ui/entidade.h"
 #include "ifg/qt/ui/forma.h"
 #include "ifg/qt/ui/opcoes.h"
@@ -463,12 +464,48 @@ void AdicionaOuAtualizaAtaqueEntidade(
   AtualizaUI(tabelas, gerador, *proto_retornado);
 }
 
+void AbreDialogoHistoricoDadosVida(QWidget* pai, RepeatedPtrField<ent::EntidadeProto::DadosVidaRolados>* dados_vida_rolados) {
+  ifg::qt::Ui::DialogoHistoricoDv gerador;
+  std::unique_ptr<QDialog> dialogo(new QDialog(pai));
+  gerador.setupUi(dialogo.get());
+  auto* tabela = gerador.tabela_dados;
+  int row = 0;
+  tabela->setRowCount(dados_vida_rolados->size());
+  for (const auto& dv : *dados_vida_rolados) {
+    tabela->setItem(row, 0, new QTableWidgetItem(absl::StrCat(dv.nfaces()).c_str()));
+    tabela->setItem(row++, 1, new QTableWidgetItem(absl::StrCat(dv.valor_rolado()).c_str()));
+  }
+
+  lambda_connect(gerador.botao_adicionar_dado, SIGNAL(clicked()), [&gerador] () {
+    gerador.tabela_dados->setRowCount(gerador.tabela_dados->rowCount() + 1);
+    gerador.tabela_dados->selectRow(gerador.tabela_dados->rowCount() - 1);
+  });
+  lambda_connect(gerador.botao_remover_dado, SIGNAL(clicked()), [&gerador] () {
+  });
+  auto res = dialogo->exec();
+  if (res == QDialog::Rejected) {
+    return;
+  }
+  dados_vida_rolados->Clear();
+  for (int row = 0; row < tabela->rowCount(); ++row) {
+    auto* dvr = dados_vida_rolados->Add();
+    dvr->set_nfaces(tabela->item(row, 0)->text().toUInt());
+    dvr->set_valor_rolado(tabela->item(row, 1)->text().toUInt());
+  }
+  // TODO computar o max pontos de vida.
+}
+
 void PreencheConfiguraPontosVida(
     Visualizador3d* this_, ent::TipoTerreno tipo_terreno, ifg::qt::Ui::DialogoEntidade& gerador, const ent::EntidadeProto& proto, ent::EntidadeProto* proto_retornado) {
   lambda_connect(gerador.botao_bonus_pv_temporario, SIGNAL(clicked()), [this_, &gerador, proto_retornado, tipo_terreno] () {
     AbreDialogoBonus(this_, proto_retornado->mutable_pontos_vida_temporarios_por_fonte());
     ent::RecomputaDependencias(this_->tabelas(), tipo_terreno, proto_retornado);
     AtualizaUI(this_->tabelas(), gerador, *proto_retornado);
+  });
+  lambda_connect(gerador.botao_historico_dv, SIGNAL(clicked()), [this_, &gerador, proto_retornado, tipo_terreno] () {
+    AbreDialogoHistoricoDadosVida(this_, proto_retornado->mutable_dados_vida_rolados());
+    //ent::RecomputaDependencias(this_->tabelas(), tipo_terreno, proto_retornado);
+    //AtualizaUI(this_->tabelas(), gerador, *proto_retornado);
   });
   AtualizaUIPontosVida(gerador, proto);
 }
@@ -2539,43 +2576,6 @@ std::unique_ptr<ent::EntidadeProto> Visualizador3d::AbreDialogoTipoEntidade(
   dialogo->exec();
   delete dialogo;
   return delete_proto_retornado;
-}
-
-void AbreDialogoBonus(QWidget* pai, ent::Bonus* bonus) {
-  ifg::qt::Ui::DialogoBonus gerador;
-  std::unique_ptr<QDialog> dialogo(new QDialog(pai));
-  gerador.setupUi(dialogo.get());
-  std::unique_ptr<QItemSelectionModel> delete_model(gerador.tabela_bonus->selectionModel());
-  std::unique_ptr<ModeloBonus> modelo(new ModeloBonus(*bonus, gerador.tabela_bonus));
-  gerador.tabela_bonus->setModel(modelo.get());
-  gerador.tabela_bonus->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Stretch);
-  gerador.tabela_bonus->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Stretch);
-  gerador.tabela_bonus->horizontalHeader()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
-
-  lambda_connect(gerador.botao_adicionar_bonus, SIGNAL(clicked()), [&gerador, &modelo] () {
-    const int linha = modelo->rowCount();
-    modelo->insertRows(linha, 1, QModelIndex());
-    gerador.tabela_bonus->selectRow(linha);
-  });
-  lambda_connect(gerador.botao_remover_bonus, SIGNAL(clicked()), [&gerador, &modelo] () {
-    std::set<int, std::greater<int>> linhas;
-    for (const QModelIndex& index : gerador.tabela_bonus->selectionModel()->selectedIndexes()) {
-      linhas.insert(index.row());
-    }
-    for (int linha : linhas) {
-      modelo->removeRows(linha, 1, QModelIndex());
-    }
-  });
-  std::unique_ptr<QAbstractItemDelegate> delegado(
-      new TipoBonusDelegate(gerador.tabela_bonus, modelo.get(), gerador.tabela_bonus));
-  std::unique_ptr<QAbstractItemDelegate> delete_previous(gerador.tabela_bonus->itemDelegateForColumn(0));
-  gerador.tabela_bonus->setItemDelegateForColumn(0, delegado.get());
-
-  auto res = dialogo->exec();
-  if (res == QDialog::Rejected) {
-    return;
-  }
-  *bonus = modelo->ModeloParaBonus();
 }
 
 std::unique_ptr<ent::EntidadeProto> Visualizador3d::AbreDialogoEntidade(
