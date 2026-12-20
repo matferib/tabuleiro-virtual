@@ -152,7 +152,7 @@ fixo {
     id: CONTROLE_DESCANSAR_PERSONAGEM
     forma: FORMA_RETANGULO
     dica: "Descansa personagem."
-    visibilidade { referencia { tipo: VIS_CAMERA_PRIMEIRA_PESSOA_OU_SELECIONADA } }
+    visibilidade { referencia { tipo: VIS_ENTIDADE_PRIMEIRA_PESSOA_OU_SELECIONADAS } }
   }
   dados_botoes {
     tamanho: 1
@@ -163,7 +163,7 @@ fixo {
     rotulo: "R"
     dica: "Rola iniciativas de entidades selecionadas."
     textura: "icon_roll_initiative.png"
-    visibilidade { referencia { tipo: VIS_CAMERA_PRIMEIRA_PESSOA_OU_SELECIONADA } }
+    visibilidade { referencia { tipo: VIS_ENTIDADE_PRIMEIRA_PESSOA_OU_SELECIONADAS } }
     #translacao_x: -0.53
   }
   dados_botoes {
@@ -794,7 +794,7 @@ fixo {
     mestre_apenas: true
     textura: "icon_erase_initiatives.png"
     forma: FORMA_RETANGULO
-    visibilidade { referencia { tipo: VIS_CAMERA_PRIMEIRA_PESSOA_OU_SELECIONADA } }
+    visibilidade { referencia { tipo: VIS_ENTIDADE_PRIMEIRA_PESSOA_OU_SELECIONADAS } }
     alinhamento_horizontal: ALINHAMENTO_DIREITA
     #translacao_x: -0.53
   }
@@ -807,7 +807,7 @@ fixo {
     rotulo: "R"
     dica: "Rola iniciativas de entidades selecionadas."
     textura: "icon_roll_initiative.png"
-    visibilidade { referencia { tipo: VIS_CAMERA_PRIMEIRA_PESSOA_OU_SELECIONADA } }
+    visibilidade { referencia { tipo: VIS_ENTIDADE_PRIMEIRA_PESSOA_OU_SELECIONADAS } }
     alinhamento_horizontal: ALINHAMENTO_DIREITA
     #translacao_x: -0.53
   }
@@ -1891,8 +1891,21 @@ pagina {
     forma: FORMA_RETANGULO
     dica: "Modificador -8 ataque"
   }
-
-
+  dados_botoes {
+    tamanho: 1
+    linha: 0
+    coluna: 0
+    alinhamento_horizontal: ALINHAMENTO_CENTRO
+    rotulo: "QR"
+    cor_rotulo { r: 0 g: 0 b: 0 }
+    textura: ""
+    id: CONTROLE_QR_CODE
+    visibilidade {
+      referencia { tipo: VIS_CAMERA_PRIMEIRA_PESSOA_OU_SELECIONADA }
+    }
+    forma: FORMA_RETANGULO
+    dica: "Planilha do Personagem"
+  }
   # Setas.
   dados_botoes {
     largura: 3.0
