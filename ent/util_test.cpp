@@ -462,7 +462,7 @@ TEST(TesteArmas, TesteEspadaLaminaAfiada) {
 }
 
 TEST(TesteArmas, TesteLaminaAfiadaAutomatico) {
-  auto proto = TabelasCriando().ModeloEntidade("Orc Capitão").entidade();
+  auto proto = TabelasCriando().ModeloEntidade("Orc Capitão Elite").entidade();
   auto* evento = proto.add_evento();
   evento->set_id_efeito(EFEITO_LAMINA_AFIADA);
   evento->set_rodadas(1);
@@ -1979,7 +1979,7 @@ TEST(TestePergaminho, TesteLancarPergaminhoFalhaComFiasco) {
 }
 
 TEST(TesteTalentoPericias, TesteVitalidade) {
-  auto proto_orc = TabelasCriando().ModeloEntidade("Orc Capitão").entidade();
+  auto proto_orc = TabelasCriando().ModeloEntidade("Orc Capitão Elite").entidade();
   proto_orc.mutable_info_talentos()->add_outros()->set_id("vitalidade");
   proto_orc.mutable_info_talentos()->add_outros()->set_id("vitalidade");
   auto orc = NovaEntidadeParaTestes(proto_orc, TabelasCriando());
@@ -2029,7 +2029,7 @@ TEST(TesteTalentoPericias, TesteIntimidacao) {
   proto_vrock.set_id(1);
   proto_vrock.set_selecionavel_para_jogador(true);
   auto* vrock = NovaEntidadeParaTestes(proto_vrock, TabelasCriando()).release();
-  auto proto_orc = TabelasCriando().ModeloEntidade("Orc Capitão").entidade();
+  auto proto_orc = TabelasCriando().ModeloEntidade("Orc Capitão Elite").entidade();
   proto_orc.set_id(2);
   proto_orc.set_selecionavel_para_jogador(true);
   auto* evento = proto_orc.add_evento();
@@ -2056,7 +2056,7 @@ TEST(TesteTalentoPericias, TesteIntimidacao) {
 }
 
 TEST(TesteTalentoPericias, TesteCombateMontado) {
-  auto proto_orc = TabelasCriando().ModeloEntidade("Orc Capitão").entidade();
+  auto proto_orc = TabelasCriando().ModeloEntidade("Orc Capitão Elite").entidade();
   proto_orc.set_id(1);
   proto_orc.mutable_info_talentos()->add_outros()->set_id("combate_montado");
   proto_orc.set_montado_em(2);
@@ -2085,7 +2085,7 @@ TEST(TesteTalentoPericias, TesteCombateMontado) {
 }
 
 TEST(TesteTalentoPericias, TesteTalentoMenteSobreMateriaCA) {
-  auto proto_orc = TabelasCriando().ModeloEntidade("Orc Capitão").entidade();
+  auto proto_orc = TabelasCriando().ModeloEntidade("Orc Capitão Elite").entidade();
   auto* talento = proto_orc.mutable_info_talentos()->add_outros();
   talento->set_id("mente_sobre_materia");
   auto orc_sem = NovaEntidadeParaTestes(proto_orc, TabelasCriando());
@@ -2099,7 +2099,7 @@ TEST(TesteTalentoPericias, TesteTalentoMenteSobreMateriaCA) {
 }
 
 TEST(TesteTalentoPericias, TesteAtaquePoderoso) {
-  const auto& modelo_orc = TabelasCriando().ModeloEntidade("Orc Capitão");
+  const auto& modelo_orc = TabelasCriando().ModeloEntidade("Orc Capitão Elite");
   auto orc = NovaEntidadeParaTestes(modelo_orc.entidade(), TabelasCriando());
   EXPECT_FALSE(AtacandoPoderosamente(orc->Proto()));
   auto n = PreencheNotificacaoAtacandoPoderosamente(true, *orc);
@@ -2114,7 +2114,7 @@ TEST(TesteTalentoPericias, TesteAtaquePoderoso) {
 }
 
 TEST(TesteTalentoPericias, TesteAtaquePoderosoComComplemento) {
-  auto proto = TabelasCriando().ModeloEntidade("Orc Capitão").entidade();
+  auto proto = TabelasCriando().ModeloEntidade("Orc Capitão Elite").entidade();
   auto* t = TalentoOuCria("ataque_poderoso", &proto);
   t->set_complemento("5");
   auto orc = NovaEntidadeParaTestes(proto, TabelasCriando());
@@ -2135,7 +2135,7 @@ TEST(TesteTalentoPericias, TesteAtaquePoderosoComComplemento) {
 }
 
 TEST(TesteTalentoPericias, TesteAtaquePoderosoComComplementoAcimaBba) {
-  auto proto = TabelasCriando().ModeloEntidade("Orc Capitão").entidade();
+  auto proto = TabelasCriando().ModeloEntidade("Orc Capitão Elite").entidade();
   auto* t = TalentoOuCria("ataque_poderoso", &proto);
   t->set_complemento("8");
   auto orc = NovaEntidadeParaTestes(proto, TabelasCriando());
@@ -2149,7 +2149,7 @@ TEST(TesteTalentoPericias, TesteAtaquePoderosoComComplementoAcimaBba) {
 }
 
 TEST(TesteTalentoPericias, TesteAtaquePoderosoComComplementoInvalido) {
-  auto proto = TabelasCriando().ModeloEntidade("Orc Capitão").entidade();
+  auto proto = TabelasCriando().ModeloEntidade("Orc Capitão Elite").entidade();
   auto* t = TalentoOuCria("ataque_poderoso", &proto);
   t->set_complemento("fooooo");
   auto orc = NovaEntidadeParaTestes(proto, TabelasCriando());
@@ -2163,7 +2163,7 @@ TEST(TesteTalentoPericias, TesteAtaquePoderosoComComplementoInvalido) {
 }
 
 TEST(TesteTalentoPericias, TesteAtaquePoderosoUmaMao) {
-  auto proto = TabelasCriando().ModeloEntidade("Orc Capitão").entidade();
+  auto proto = TabelasCriando().ModeloEntidade("Orc Capitão Elite").entidade();
   {
     auto* da = DadosAtaquePorGrupoOuCria("ataque_total_machado", &proto);
     da->set_empunhadura(EA_ARMA_APENAS);
@@ -2182,7 +2182,7 @@ TEST(TesteTalentoPericias, TesteAtaquePoderosoUmaMao) {
 TEST(TesteTalentoPericias, TesteMobilidade) {
   DadosAtaque da_ataque;
   da_ataque.set_bonus_ataque_final(12);
-  const auto& modelo_orc = TabelasCriando().ModeloEntidade("Orc Capitão");
+  const auto& modelo_orc = TabelasCriando().ModeloEntidade("Orc Capitão Elite");
   auto orc = NovaEntidadeParaTestes(modelo_orc.entidade(), TabelasCriando());
   auto modelo_druida = TabelasCriando().ModeloEntidade("Halfling Druida 10");
   modelo_druida.mutable_entidade()->mutable_info_talentos()->add_outros()->set_id("mobilidade");
@@ -6624,7 +6624,7 @@ TEST(TesteModelo, TesteModeloVultoGuerreiro5) {
   const auto& modelo_vulto = TabelasCriando().ModeloEntidade("Vulto Guerreiro 5");
   auto proto_vulto = modelo_vulto.entidade();
   auto vulto = NovaEntidadeParaTestes(proto_vulto, TabelasCriando());
-  EXPECT_EQ(vulto->Proto().dados_vida(), "4d10+10+10");
+  EXPECT_EQ(vulto->Proto().dados_vida(), "10+4d10+10");
   EXPECT_GT(vulto->Proto().max_pontos_vida(), 24);
   EXPECT_TRUE(vulto->Proto().dados_ataque_global().dano_furtivo().empty());
 }
@@ -8395,7 +8395,7 @@ TEST(TesteTabelas, TesteFeiticoAleatorioMago) {
 TEST(TesteAtaqueVsDefesa, TesteCritico) {
   DadosAtaque da_ataque;
   da_ataque.set_bonus_ataque_final(12);
-  auto proto = TabelasCriando().ModeloEntidade("Orc Capitão").entidade();
+  auto proto = TabelasCriando().ModeloEntidade("Orc Capitão Elite").entidade();
   auto* evento = proto.add_evento();
   evento->set_id_efeito(EFEITO_ABENCOAR_ARMA);
   evento->add_complementos_str("machado_grande");
@@ -8453,7 +8453,7 @@ TEST(TesteAtaqueVsDefesa, TesteDesviarProjeteisNormais) {
 TEST(TesteAtaqueVsDefesa, TesteDesarmar) {
   DadosAtaque da_ataque;
   da_ataque.set_bonus_ataque_final(12);
-  auto proto = TabelasCriando().ModeloEntidade("Orc Capitão").entidade();
+  auto proto = TabelasCriando().ModeloEntidade("Orc Capitão Elite").entidade();
   auto* da = DadosAtaquePorGrupoOuCria("ataque_total_machado", &proto);
   da->set_ataque_desarmar(true);
   auto orca = NovaEntidadeParaTestes(proto, TabelasCriando());
@@ -8482,7 +8482,7 @@ TEST(TesteAtaqueVsDefesa, TesteDesarmar) {
 TEST(TesteAtaqueVsDefesa, TesteDesarmar2) {
   DadosAtaque da_ataque;
   da_ataque.set_bonus_ataque_final(12);
-  auto proto = TabelasCriando().ModeloEntidade("Orc Capitão").entidade();
+  auto proto = TabelasCriando().ModeloEntidade("Orc Capitão Elite").entidade();
   auto* da = DadosAtaquePorGrupoOuCria("ataque_total_machado", &proto);
   da->set_ataque_desarmar(true);
   auto orca = NovaEntidadeParaTestes(proto, TabelasCriando());
@@ -8516,7 +8516,7 @@ TEST(TesteAtaqueVsDefesa, TesteDesarmar2) {
 }
 
 TEST(TesteAtaqueVsDefesa, TesteDesarmarContraAtaque) {
-  auto proto = TabelasCriando().ModeloEntidade("Orc Capitão").entidade();
+  auto proto = TabelasCriando().ModeloEntidade("Orc Capitão Elite").entidade();
   auto* da = DadosAtaquePorGrupoOuCria("ataque_total_machado", &proto);
   da->set_ataque_desarmar(true);
   auto orca = NovaEntidadeParaTestes(proto, TabelasCriando());
@@ -8537,7 +8537,7 @@ TEST(TesteAtaqueVsDefesa, TesteDesarmarContraAtaque) {
 }
 
 TEST(TesteAtaqueVsDefesa, TesteDerrubarSucesso) {
-  auto proto = TabelasCriando().ModeloEntidade("Orc Capitão").entidade();
+  auto proto = TabelasCriando().ModeloEntidade("Orc Capitão Elite").entidade();
   auto orca = NovaEntidadeParaTestes(proto, TabelasCriando());
   auto orcd = NovaEntidadeParaTestes(proto, TabelasCriando());
   {
@@ -8550,7 +8550,7 @@ TEST(TesteAtaqueVsDefesa, TesteDerrubarSucesso) {
 }
 
 TEST(TesteAtaqueVsDefesa, TesteDerrubarSucessoDerrubarAprimorado) {
-  auto proto = TabelasCriando().ModeloEntidade("Orc Capitão").entidade();
+  auto proto = TabelasCriando().ModeloEntidade("Orc Capitão Elite").entidade();
   proto.mutable_info_talentos()->add_outros()->set_id("derrubar_aprimorado");
   auto orca = NovaEntidadeParaTestes(proto, TabelasCriando());
   auto orcd = NovaEntidadeParaTestes(proto, TabelasCriando());
@@ -8564,7 +8564,7 @@ TEST(TesteAtaqueVsDefesa, TesteDerrubarSucessoDerrubarAprimorado) {
 }
 
 TEST(TesteAtaqueVsDefesa, TesteDerrubarAprimoradoSemContraAtaqu) {
-  auto proto = TabelasCriando().ModeloEntidade("Orc Capitão").entidade();
+  auto proto = TabelasCriando().ModeloEntidade("Orc Capitão Elite").entidade();
   proto.mutable_info_talentos()->add_outros()->set_id("derrubar_aprimorado");
   auto orca = NovaEntidadeParaTestes(proto, TabelasCriando());
   auto orcd = NovaEntidadeParaTestes(proto, TabelasCriando());
@@ -8581,7 +8581,7 @@ TEST(TesteAtaqueVsDefesa, TesteDerrubarAprimoradoSemContraAtaqu) {
 }
 
 TEST(TesteAtaqueVsDefesa, TesteDerrubarComTamanho) {
-  auto proto = TabelasCriando().ModeloEntidade("Orc Capitão").entidade();
+  auto proto = TabelasCriando().ModeloEntidade("Orc Capitão Elite").entidade();
   auto orcd = NovaEntidadeParaTestes(proto, TabelasCriando());
   proto.mutable_info_talentos()->add_outros()->set_id("derrubar_aprimorado");
   auto* evento = proto.add_evento();
@@ -8598,7 +8598,7 @@ TEST(TesteAtaqueVsDefesa, TesteDerrubarComTamanho) {
 }
 
 TEST(TesteAtaqueVsDefesa, TesteDerrubarFalhaNormal) {
-  auto proto = TabelasCriando().ModeloEntidade("Orc Capitão").entidade();
+  auto proto = TabelasCriando().ModeloEntidade("Orc Capitão Elite").entidade();
   auto orca = NovaEntidadeParaTestes(proto, TabelasCriando());
   auto orcd = NovaEntidadeParaTestes(proto, TabelasCriando());
   {
@@ -8615,7 +8615,7 @@ TEST(TesteAtaqueVsDefesa, TesteDerrubarFalhaNormal) {
 }
 
 TEST(TesteAtaqueVsDefesa, TesteDerrubarFalhaContraAtaque) {
-  auto proto = TabelasCriando().ModeloEntidade("Orc Capitão").entidade();
+  auto proto = TabelasCriando().ModeloEntidade("Orc Capitão Elite").entidade();
   auto orca = NovaEntidadeParaTestes(proto, TabelasCriando());
   auto orcd = NovaEntidadeParaTestes(proto, TabelasCriando());
   {
@@ -8632,7 +8632,7 @@ TEST(TesteAtaqueVsDefesa, TesteDerrubarFalhaContraAtaque) {
 }
 
 TEST(TesteAtaqueVsDefesa, TesteDerrubarNaoPermiteContraAtaque) {
-  auto orc = NovaEntidadeParaTestes(TabelasCriando().ModeloEntidade("Orc Capitão").entidade(), TabelasCriando());
+  auto orc = NovaEntidadeParaTestes(TabelasCriando().ModeloEntidade("Orc Capitão Elite").entidade(), TabelasCriando());
   auto guepardo = NovaEntidadeParaTestes(TabelasCriando().ModeloEntidade("Guepardo").entidade(), TabelasCriando());
   {
     // Defesa primeiro.
@@ -8860,7 +8860,7 @@ TEST(TesteJson, TesteJsonBotasPergaminhoDivino) {
 }
 
 TEST(TesteJson, TesteJsonBraceletes) {
-  auto proto = TabelasCriando().ModeloEntidade("Humano Mago 5").entidade();
+  auto proto = TabelasCriando().ModeloEntidade("Humano Mago 5 Elite").entidade();
   auto entidade = NovaEntidadeParaTestes(proto, TabelasCriando());
   std::string json = entidade->ExportaJson();
   EXPECT_EQ(Trim(Grep(json, "braceletes")), "braceletes: [ {chave: 'armadura_1', em_uso: true},");
