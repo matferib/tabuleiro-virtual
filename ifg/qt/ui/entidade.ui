@@ -7,8 +7,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1582</width>
-    <height>961</height>
+    <width>1770</width>
+    <height>1136</height>
    </rect>
   </property>
   <property name="sizePolicy">
@@ -278,6 +278,16 @@ QGroupBox::title {
            </property>
            <property name="maximum">
             <number>999</number>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="botao_historico_dv">
+           <property name="toolTip">
+            <string>Mostra o histórico de dados de vida</string>
+           </property>
+           <property name="text">
+            <string>Histórico</string>
            </property>
           </widget>
          </item>
@@ -1415,7 +1425,7 @@ QGroupBox::title {
            <rect>
             <x>0</x>
             <y>10</y>
-            <width>341</width>
+            <width>393</width>
             <height>33</height>
            </rect>
           </property>
