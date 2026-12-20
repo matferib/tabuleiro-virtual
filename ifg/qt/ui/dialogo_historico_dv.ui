@@ -80,6 +80,9 @@ font: bold;</string>
       <property name="text">
        <string>Faces</string>
       </property>
+      <property name="textAlignment">
+       <set>AlignTrailing|AlignVCenter</set>
+      </property>
      </column>
      <column>
       <property name="text">

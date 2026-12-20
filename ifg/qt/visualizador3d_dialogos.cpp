@@ -464,18 +464,17 @@ void AdicionaOuAtualizaAtaqueEntidade(
   AtualizaUI(tabelas, gerador, *proto_retornado);
 }
 
-void AbreDialogoHistoricoDadosVida(QWidget* pai, RepeatedPtrField<ent::EntidadeProto::DadosVidaRolados>* dados_vida_rolados) {
+void AbreDialogoHistoricoDadosVida(QWidget* pai, ent::EntidadeProto* proto_retornado) {
   ifg::qt::Ui::DialogoHistoricoDv gerador;
   std::unique_ptr<QDialog> dialogo(new QDialog(pai));
   gerador.setupUi(dialogo.get());
   auto* tabela = gerador.tabela_dados;
   int row = 0;
-  tabela->setRowCount(dados_vida_rolados->size());
-  for (const auto& dv : *dados_vida_rolados) {
+  tabela->setRowCount(proto_retornado->dados_vida_rolados_size());
+  for (const auto& dv : proto_retornado->dados_vida_rolados()) {
     tabela->setItem(row, 0, new QTableWidgetItem(absl::StrCat(dv.nfaces()).c_str()));
     tabela->setItem(row++, 1, new QTableWidgetItem(absl::StrCat(dv.valor_rolado()).c_str()));
   }
-
   lambda_connect(gerador.botao_adicionar_dado, SIGNAL(clicked()), [&gerador] () {
     gerador.tabela_dados->setRowCount(gerador.tabela_dados->rowCount() + 1);
     gerador.tabela_dados->selectRow(gerador.tabela_dados->rowCount() - 1);
@@ -486,13 +485,16 @@ void AbreDialogoHistoricoDadosVida(QWidget* pai, RepeatedPtrField<ent::EntidadeP
   if (res == QDialog::Rejected) {
     return;
   }
-  dados_vida_rolados->Clear();
+  proto_retornado->clear_dados_vida_rolados();
+  int total = 0;
   for (int row = 0; row < tabela->rowCount(); ++row) {
-    auto* dvr = dados_vida_rolados->Add();
+    auto* dvr = proto_retornado->add_dados_vida_rolados();
     dvr->set_nfaces(tabela->item(row, 0)->text().toUInt());
     dvr->set_valor_rolado(tabela->item(row, 1)->text().toUInt());
+    total += dvr->valor_rolado();
   }
-  // TODO computar o max pontos de vida.
+  total += ent::TotalModificadoresDadosVida(*proto_retornado);
+  proto_retornado->set_max_pontos_vida(total);
 }
 
 void PreencheConfiguraPontosVida(
@@ -503,9 +505,9 @@ void PreencheConfiguraPontosVida(
     AtualizaUI(this_->tabelas(), gerador, *proto_retornado);
   });
   lambda_connect(gerador.botao_historico_dv, SIGNAL(clicked()), [this_, &gerador, proto_retornado, tipo_terreno] () {
-    AbreDialogoHistoricoDadosVida(this_, proto_retornado->mutable_dados_vida_rolados());
-    //ent::RecomputaDependencias(this_->tabelas(), tipo_terreno, proto_retornado);
-    //AtualizaUI(this_->tabelas(), gerador, *proto_retornado);
+    AbreDialogoHistoricoDadosVida(this_, proto_retornado);
+    ent::RecomputaDependencias(this_->tabelas(), tipo_terreno, proto_retornado);
+    AtualizaUI(this_->tabelas(), gerador, *proto_retornado);
   });
   AtualizaUIPontosVida(gerador, proto);
 }
