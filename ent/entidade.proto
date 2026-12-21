@@ -193,12 +193,13 @@ message EntidadeProto {
   Posicao direcao_queda = 28;
   // Evento de entidade. A cada rodada, o contador de rodadas diminuira ate zero.
   // Ao termino do contador, o tabuleiro sinalizara a entidade.
-  // Proximo id: 18.
+  // Proximo id: 19.
   message Evento {
     // Atencao: a atualizacao parcial de eventos so atualiza rodadas e complementos.
     int32 rodadas = 1;            // se -1, sinaliza remocao.
     int32 iniciativa = 15;              // A iniciativa de quem criou, se relevante.
     int32 modificador_iniciativa = 16;  // modificador de iniciativa de quem criou.
+    bool acao_por_rodada = 18;          // Toda rodada o efeito causa algo. Eventos sem isso so entrarão na iniciativa no final.
     bytes descricao = 2;          // aparentemente eu salvei coisa em formato binario aqui, nao funciona como string.
     TipoEfeito id_efeito = 4;     // Se o evento for reconhecido como algum efeito, o id estara aqui. (ver EFEITO_*).
     repeated int32 complementos = 3;       // Alguns efeitos tem complementos.
