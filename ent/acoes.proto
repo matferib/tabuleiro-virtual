@@ -669,6 +669,8 @@ message EfeitoProto {
   repeated TipoDnD afeta_apenas = 7;
   // Nao afeta nenhum dos tipos.
   repeated TipoDnD nao_afeta = 8;
+  // Efeito causa acao toda rodada.
+  bool acao_por_rodada = 9;
 }
 
 message EfeitoModeloProto {
