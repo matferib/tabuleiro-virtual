@@ -13451,7 +13451,6 @@ tabela_feiticos {
       icone: 'icon_touch.png'
       efeitos_adicionais {
         efeito: EFEITO_SANTUARIO
-        rodadas: 1  # 1/por nivel
         modificador_rodadas: MR_RODADAS_NIVEL
         # Aqui ainda tem mais um modificador que é a quantidade de dano absorvido.
       }
