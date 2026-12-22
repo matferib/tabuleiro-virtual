@@ -566,6 +566,8 @@ class Entidade {
     float angulo_textura_rad = 0.0f;
     // Roda a entidade ao fazer acrobacia.
     float angulo_acrobacias_graus = 0.0f;
+    // Para efeitos que rodam.
+    float angulo_efeito_graus = 0.0f;
     // Ultima força do vento computada.
     Vector2 vetor_vento;
     // Vento deve atualizar a cada x ms.
@@ -583,7 +585,6 @@ class Entidade {
     DadosEmissao bolhas;
     DadosEmissao fogo;
     DadosLuzAcao luz_acao;
-
 
     // Alguns tipos de entidade possuem VBOs.
     bool atualiza_matriz_vbo = true;
