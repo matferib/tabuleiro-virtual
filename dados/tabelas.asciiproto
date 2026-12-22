@@ -1299,6 +1299,11 @@ tabela_armas {
 }
 tabela_efeitos {
   efeitos {
+    id: EFEITO_FLECHA_ACIDA
+    nome: 'flecha ácida'
+    acao_por_rodada: true
+  }
+  efeitos {
     id: EFEITO_TOQUE_MACABRO
     nome: 'toque macabro'
     consequencia {
