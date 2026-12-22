@@ -1715,7 +1715,6 @@ void Tabuleiro::DesenhaIniciativas() {
     ? absl::StrFormat("Iniciativa: %d/%d", iniciativas_[indice_corrigido].iniciativa, iniciativas_[indice_corrigido].modificador)
     : "Iniciativa INVÁLIDA (passar para próxima)";
   gl::DesenhaStringAlinhadoEsquerda(StringSemUtf8(titulo));
-  MudaCor(COR_BRANCA);
   raster_y -= (altura_fonte + 2);
   int num_desenhadas = 0;
 
@@ -1735,31 +1734,31 @@ void Tabuleiro::DesenhaIniciativas() {
     char str[51] = {'\0'};
     std::string rotulo;
     const auto& proto = entidade->Proto();
-    if (proto.has_rotulo()) {
-      rotulo = proto.rotulo();
-    } else if (!proto.modelo_3d().id().empty()) {
-      rotulo = proto.modelo_3d().id();
-    } else if (!proto.info_textura().id().empty()) {
-      rotulo = proto.info_textura().id().substr(0, proto.info_textura().id().find_last_of("."));
+    if (di.id_unico_evento != -1) {
+      // Evento.
+      const EntidadeProto::Evento* evento = AchaEvento(di.id_unico_evento, entidade->Proto());
+      if (evento == nullptr) {
+        absl::StrAppend(&rotulo, "Evento desconhecido ", di.id_unico_evento, " em ");
+      } else {
+        absl::StrAppend(&rotulo, TipoEfeito_Name(evento->id_efeito()), " em ");
+      }
+      MudaCor(COR_LARANJA);
+    } else {
+      MudaCor(COR_BRANCA);
     }
-    // Nao desenha eventos: agora que ta tudo automatico isso confunde muito na tela.
-    //std::string eventos = entidade->ResumoEventos();
-    //if (!eventos.empty()) {
-    //  rotulo += ": " + eventos;
-    //}
+    if (proto.has_rotulo()) {
+      absl::StrAppend(&rotulo, proto.rotulo());
+    } else if (!proto.modelo_3d().id().empty()) {
+      absl::StrAppend(&rotulo, proto.modelo_3d().id());
+    } else if (!proto.info_textura().id().empty()) {
+      absl::StrAppend(&rotulo, proto.info_textura().id().substr(0, proto.info_textura().id().find_last_of(".")));
+    }
+
     if (entidade->Morta()) {
       rotulo += " (morta)";
     }
     if (entidade->IdCenario() != IdCenario()) {
       rotulo += " (outro cenario)";
-    }
-    if (di.id_unico_evento != -1) {
-      const EntidadeProto::Evento* evento = AchaEvento(di.id_unico_evento, entidade->Proto());
-      if (evento == nullptr) {
-        absl::StrAppend(&rotulo, " (evento ", di.id_unico_evento, ")");
-      } else {
-        absl::StrAppend(&rotulo, " (", TipoEfeito_Name(evento->id_efeito()), ")");
-      }
     }
 
     snprintf(str, 50, "%d-%s", di.iniciativa, StringSemUtf8(rotulo).c_str());
