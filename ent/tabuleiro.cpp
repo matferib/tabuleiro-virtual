@@ -3603,7 +3603,6 @@ void Tabuleiro::SerializaIniciativaParaEventoDeEntidade(const DadosIniciativa& d
   evento->set_id_unico(di.id_unico_evento);
 }
 
-
 void Tabuleiro::AlteraAnguloVisao(float valor) {
   valor = std::max(valor, CAMPO_VISAO_MIN);
   valor = std::min(valor, CAMPO_VISAO_MAX);
@@ -5930,6 +5929,15 @@ void Tabuleiro::AtualizaIniciativas() {
     for (const auto& evento : entidade->Proto().evento()) {
       if (!evento.has_modificador_iniciativa()) {
         VLOG(3) << "Evento sem iniciativa, entidade: " << id << ", evento: " << evento.id_unico();
+        continue;
+      }
+      if (evento.rodadas() == -1) {
+        VLOG(2) << "Evento vencido, ignorando para iniciativa: " << id << ", evento: " << evento.id_unico();
+        continue;
+      }
+      // Aqui é maior que 1 pq quando faltar 1 rodada, ja tem que entrar na proxima rodada.
+      if (!tabelas_.Efeito(evento.id_efeito()).acao_por_rodada() && evento.rodadas() > 1) {
+        VLOG(2) << "Evento nao tem acao por rodada, ignorando para iniciativa: " << id << ", evento: " << evento.id_unico();
         continue;
       }
       auto it = mapa_iniciativas.find(std::make_pair(entidade->Id(), evento.id_unico()));
@@ -8805,7 +8813,6 @@ std::string AtualizaParalisiaAposPassarRodada(const Tabelas& tabelas, const Enti
   }
 }
 
-// e aqui.
 void Tabuleiro::AtualizaEventosAoPassarIniciativa(
     const Entidade& entidade, std::vector<int>* ids_unicos, ntf::Notificacao* grupo,
     ntf::Notificacao* grupo_desfazer, bool expira_eventos_zerados, std::optional<int> id_unico_evento, bool passa_todos) {
@@ -8813,12 +8820,22 @@ void Tabuleiro::AtualizaEventosAoPassarIniciativa(
   for (const auto& evento : entidade.Proto().evento()) {
     if (evento.continuo()) continue;
     if (evento.rodadas() > 0 || (expira_eventos_zerados && evento.rodadas() == 0)) {
-      if (passa_todos ||
-          (id_unico_evento.has_value() && evento.id_unico() == id_unico_evento.value()) ||
-          (!id_unico_evento.has_value() && !evento.has_iniciativa())) {
-        // Atualiza o evento se ele for o evento sendo passado.
-        // Se não houver nenhum sendo passado, atualiza todos sem iniciativa (para atualizar eventos sem iniciativa alguma hora, mas nao atualizar duas vezes os que tem).
+      if (passa_todos) {
         // passa_todos indica que estamos passando a rodada inteira, entao tem que atualizar todos eventos (com e sem iniciativa).
+        eventos_decrementados.push_back(&evento);
+      } else if (id_unico_evento.has_value()) {
+        // Atualizando um evento especifico. Acontece quando chamado apos passar uma inciativa de evento.
+        // Eventos com acao por rodada terao sempre iniciativa e cairao aqui.
+        if (evento.id_unico() == id_unico_evento.value()) {
+          // achamos o evento.
+          eventos_decrementados.push_back(&evento);
+          break;
+        }
+      } else if (!evento.has_iniciativa() || (!tabelas_.Efeito(evento.id_efeito()).acao_por_rodada() && evento.rodadas() > 0)) {
+        // Neste ponto sobrou:
+        // - Eventos sem iniciativa: como nao tem iniciativa, tem que passar alguma hora.
+        // - Evento com iniciativa mas sem acao por rodada: como o efeito so acontecera ao final, decrementa na vez do personagem.
+        //   Na ultima rodada, ele sera colocado na lista de iniciativas para contar na hora certinha.
         eventos_decrementados.push_back(&evento);
       }
     }
