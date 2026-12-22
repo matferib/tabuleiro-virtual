@@ -1865,6 +1865,7 @@ tabela_efeitos {
     id: EFEITO_CURA_ACELERADA
     nome: 'cura acelerada'
     formato_complementos: 'Valor da cura acelerada'
+    acao_por_rodada: true
     consequencia {
       dados_defesa {
         cura_acelerada { bonus_individual { tipo: TB_BASE por_origem { indice_complemento: 0 origem: 'cura acelerada' } } }
