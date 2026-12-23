@@ -1203,7 +1203,9 @@ bool Entidade::AtualizaEmParalelo(int intervalo_ms) {
   // Efeitos.
   constexpr float UMA_VOLTA_EFEITO_MS = 5000.0f;
   const float DELTA_EFEITO = (static_cast<float>(intervalo_ms) / UMA_VOLTA_EFEITO_MS) * 360.0f;
-  vd_.angulo_efeito_graus = fmod(vd_.angulo_efeito_graus + DELTA_EFEITO, 360.0f);
+  vd_.angulo_efeito_graus_1 = fmod(vd_.angulo_efeito_graus_1 + DELTA_EFEITO, 360.0f);
+  vd_.angulo_efeito_graus_2 = fmod(vd_.angulo_efeito_graus_2 + DELTA_EFEITO / 2.0f, 360.0f);
+  vd_.angulo_efeito_graus_3 = fmod(vd_.angulo_efeito_graus_3 + DELTA_EFEITO / 3.0f, 360.0f);
 
   if (proto_.elasticidade_vento() > 0.0f && parametros_desenho_ != nullptr && parametros_desenho_->has_vetor_vento()) {
     if (vd_.proxima_atualizacao_vento_ms == 0) {

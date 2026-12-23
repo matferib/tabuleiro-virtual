@@ -554,6 +554,29 @@ void Entidade::DesenhaEfeito(ParametrosDesenho* pd, const EntidadeProto::Evento&
       aureola->vbos_gravados.Desenha();
     }
     break;
+    case EFEITO_FASCINADO: {
+      if (pd->has_alfa_translucidos()) return;
+      const auto* bola = vd_.m3d->Modelo("builtin:esfera");
+      if (bola == nullptr) return;
+      GLuint id_textura = pd->desenha_texturas() ?
+          vd_.texturas->Textura("rainbow.png") : GL_INVALID_VALUE;
+      gl::HabilitaEscopo textura_escopo(GL_TEXTURE_2D);
+      if (id_textura != GL_INVALID_VALUE) {
+        gl::LigacaoComTextura(GL_TEXTURE_2D, id_textura);
+      }
+      // Eventos na quinta posicao da pilha (ja tem tabuleiro e entidades aqui).
+      gl::TipoEscopo nomes_eventos(OBJ_EVENTO_ENTIDADE, OBJ_ENTIDADE);
+      gl::CarregaNome(Id());
+      gl::DesabilitaEscopo de(GL_LIGHTING);
+      gl::MatrizEscopo salva_matriz;
+      MontaMatriz(false  /*queda*/, /*acrobacia=*/false, true  /*z*/, proto_, vd_, pd);
+      gl::Roda(vd_.angulo_efeito_graus_1, 0.0f, 0.0f, 1.0f);
+      gl::Translada(-0.2f, 0.0f, ALTURA * 1.2f);
+      gl::Escala(0.2f, 0.2f, 0.2f);
+      gl::Roda(vd_.angulo_efeito_graus_3, 1.0f, 0.0f, 0.0f);
+      bola->vbos_gravados.Desenha();
+    }
+    break;
     case EFEITO_ENFEITICADO:
     case EFEITO_DOMINAR_PESSOA:
     case EFEITO_DOMINAR_ANIMAL:
