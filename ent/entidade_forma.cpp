@@ -440,6 +440,13 @@ bool Entidade::EhForma3d(const EntidadeProto& forma) {
     case TF_TRIANGULO:
     case TF_LIVRE:
       return false;
+    case TipoForma_INT_MIN_SENTINEL_DO_NOT_USE_:
+      ABSL_FALLTHROUGH_INTENDED;
+    case TipoForma_INT_MAX_SENTINEL_DO_NOT_USE_:
+      ABSL_FALLTHROUGH_INTENDED;
+    default:
+      LOG(ERROR) << "Compilador feliz: nao deveria chegar aqui Entidade::EhForma3d: " << forma.sub_tipo();
+      return false;
   }
 }
 
