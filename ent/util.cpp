@@ -2614,7 +2614,7 @@ void PreencheNotificacaoEventoEfeitoAdicionalComAtaque(
     std::vector<int>* ids_unicos, ntf::Notificacao* n, ntf::Notificacao* n_desfazer) {
   EntidadeProto *e_antes, *e_depois;
   std::tie(e_antes, e_depois) = PreencheNotificacaoEntidade(ntf::TN_ATUALIZAR_PARCIAL_ENTIDADE_NOTIFICANDO_SE_LOCAL, entidade_destino, n);
-  auto* evento = AdicionaEventoEfeitoAdicional(id_origem, dados_iniciativa, nivel_conjurador, efeito_adicional, da.acao(), ids_unicos, entidade_destino, e_depois);
+  auto* evento = AdicionaEventoEfeitoAdicional(id_origem, da, dados_iniciativa, nivel_conjurador, efeito_adicional, da.acao(), ids_unicos, entidade_destino, e_depois);
   auto* evento_antes = e_antes->add_evento();
   *evento_antes = *evento;
   evento_antes->set_rodadas(-1);
@@ -3970,6 +3970,14 @@ std::vector<int> IdsUnicosEntidade(const Entidade& entidade) {
   return IdsUnicosProto(entidade.Proto());;
 }
 
+std::vector<int> IdsUnicosEvento(TipoEfeito efeito, const EntidadeProto& proto) {
+  std::vector<int> ids;
+  for (const auto& evento : proto.evento()) {
+    if (evento.has_id_unico() && evento.id_efeito() == efeito) ids.push_back(evento.id_unico());
+  }
+  return ids;
+}
+
 template <class ProtoInt>
 bool IdsUnicosIguais(const google::protobuf::RepeatedField<ProtoInt>& lhs, const google::protobuf::RepeatedField<ProtoInt>& rhs) {
   // Por algum motivo, usar rhs.end da erro no mac.
@@ -4185,13 +4193,17 @@ void PreencheLimiteVezes(unsigned int id_origem, int nivel_conjurador, const Efe
   }
 }
 
-void PreencheComplementos(unsigned int id_origem, int nivel_conjurador, const EfeitoAdicional& efeito_adicional, const Entidade* alvo, EntidadeProto::Evento* evento) {
+void PreencheComplementos(unsigned int id_origem, int nivel_conjurador, int dificuldade_salvacao, const EfeitoAdicional& efeito_adicional, const Entidade* alvo, EntidadeProto::Evento* evento) {
   *evento->mutable_complementos_str() = efeito_adicional.complementos_str();
   if (efeito_adicional.has_dado_complementos_str()) {
     evento->add_complementos(RolaValor(efeito_adicional.dado_complementos_str()));
     return;
   }
   switch (efeito_adicional.modificador_complementos()) {
+    case MC_CD_MAGIA: {
+      evento->add_complementos(dificuldade_salvacao);
+      break;
+    }
     case MC_PELE_ARVORE: {
       int valor = 2 + ((nivel_conjurador - 3) / 3);
       evento->add_complementos(std::min(5, valor));
@@ -4250,7 +4262,7 @@ void PreencheComplementos(unsigned int id_origem, int nivel_conjurador, const Ef
 }
 
 EntidadeProto::Evento* AdicionaEventoEfeitoAdicional(
-    unsigned int id_origem, const std::optional<DadosIniciativa>& dados_iniciativa, int nivel_conjurador, const EfeitoAdicional& efeito_adicional, const AcaoProto& acao,
+    unsigned int id_origem, const DadosAtaque& da, const std::optional<DadosIniciativa>& dados_iniciativa, int nivel_conjurador, const EfeitoAdicional& efeito_adicional, const AcaoProto& acao,
     std::vector<int>* ids_unicos,  const Entidade& alvo, EntidadeProto* proto) {
   const int rodadas = Rodadas(nivel_conjurador, efeito_adicional, acao, *proto, &alvo);
   const bool continuo = rodadas == kEfeitoContinuo ||
@@ -4261,7 +4273,7 @@ EntidadeProto::Evento* AdicionaEventoEfeitoAdicional(
   if (efeito_adicional.has_requer_modelo_ativo()) {
     e->set_requer_modelo_ativo(efeito_adicional.requer_modelo_ativo());
   }
-  PreencheComplementos(id_origem, nivel_conjurador, efeito_adicional, &alvo, e);
+  PreencheComplementos(id_origem, nivel_conjurador, da.dificuldade_salvacao(), efeito_adicional, &alvo, e);
   PreencheLimiteVezes(id_origem, nivel_conjurador, efeito_adicional, &alvo, e);
   if (efeito_adicional.has_descricao()) e->set_descricao(efeito_adicional.descricao());
   return e;

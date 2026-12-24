@@ -854,6 +854,8 @@ std::string RotuloEntidade(const EntidadeProto& proto);
 // Retorna os ids unicos da entidade.
 std::vector<int> IdsUnicosProto(const EntidadeProto& proto);
 std::vector<int> IdsUnicosEntidade(const Entidade& entidade);
+// Retorna os ids unicos de efeitos que batem com efeito na entidade.
+std::vector<int> IdsUnicosEvento(TipoEfeito efeito, const EntidadeProto& proto);
 
 // Acha um id unico de evento para o proto passado. Normalmente o eventos_entidade vem do proto da entidade e o outro vem do proto que esta sendo
 // gerado para atualizar a entidade.
@@ -871,9 +873,15 @@ inline int AchaIdUnicoEvento(const google::protobuf::RepeatedPtrField<EntidadePr
 EntidadeProto::Evento* AdicionaEvento(
     const std::optional<DadosIniciativa>& dados_iniciativa, const std::string& origem, TipoEfeito id_efeito, int rodadas, bool continuo, std::vector<int>* ids_unicos, EntidadeProto* proto);
 EntidadeProto::Evento* AdicionaEventoEfeitoAdicional(
-    unsigned int id_origem, const std::optional<DadosIniciativa>& dados_iniciativa, int nivel_conjurador,
+    unsigned int id_origem, const DadosAtaque& da, const std::optional<DadosIniciativa>& dados_iniciativa, int nivel_conjurador,
     const AcaoProto::EfeitoAdicional& efeito_adicional, const AcaoProto& acao,
     std::vector<int>* ids_unicos, const Entidade& alvo, EntidadeProto* proto);
+inline EntidadeProto::Evento* AdicionaEventoEfeitoAdicional(
+    unsigned int id_origem, const std::optional<DadosIniciativa>& dados_iniciativa, int nivel_conjurador,
+    const AcaoProto::EfeitoAdicional& efeito_adicional, const AcaoProto& acao,
+    std::vector<int>* ids_unicos, const Entidade& alvo, EntidadeProto* proto) {
+  return AdicionaEventoEfeitoAdicional(id_origem, DadosAtaque::default_instance(), dados_iniciativa, nivel_conjurador, efeito_adicional, acao, ids_unicos, alvo, proto);
+}
 
 // Dado um item magico, adiciona o efeito dele ao proto.
 // Retorna os ids unicos dos eventos criados.
