@@ -7427,6 +7427,13 @@ TEST(TesteTesouro, TesteTesouroEsperado) {
 
     soma += tesouro.moedas().po();
     custos.push_back(absl::StrCat(tesouro.moedas().po(), " PO"));
+    soma += tesouro.moedas().pl() * 5;
+    custos.push_back(absl::StrCat(tesouro.moedas().pl(), " PL"));
+    soma += tesouro.ingredientes_metamagicos().pergaminhos_po();
+    custos.push_back(absl::StrCat(tesouro.ingredientes_metamagicos().pergaminhos_po(), " PO"));
+    soma += tesouro.ingredientes_metamagicos().pocoes_po();
+    custos.push_back(absl::StrCat(tesouro.ingredientes_metamagicos().pocoes_po(), " PO"));
+
     EXPECT_LE(soma, tesouro.valor_esperado_po()) << "modelo extrapolou tesouro: " << modelo.id() << ", " << absl::StrJoin(custos, "; ");
     if (soma <= tesouro.valor_esperado_po()) {
       LOG(INFO) << "valor de tesouro de " << modelo.id() << ": " << soma << " PO está dentro do esperado: " << tesouro.valor_esperado_po();
@@ -8751,7 +8758,7 @@ TEST(TesteJson, TesteJsonMagoEspecialista) {
   EXPECT_EQ(Trim(Grep(json, "tamanho:")), "tamanho: 'pequeno',");
   EXPECT_NE(json.find("classes: [ {classe: 'mago_ilusionista', nivel: 3}, ]"), std::string::npos);
   EXPECT_NE(json.find("escolas_proibidas: { mago_ilusionista: ['transmutacao', 'encantamento', ] }"), std::string::npos) << json;
-  EXPECT_EQ(Trim(Grep(json, "pocoes:")), "pocoes: [ {chave: 'curar_ferimentos_leves'},");
+  EXPECT_EQ(Trim(Grep(json, "pocoes:", /*menos_vi=*/"ingredientes")), "pocoes: [ {chave: 'curar_ferimentos_leves'},");
   EXPECT_EQ(Trim(Grep(json, "curar_ferimentos_moderados")), "{chave: 'curar_ferimentos_moderados'},");
   EXPECT_EQ(Trim(Grep(json, "alinhamento")), "alinhamento: 'n',");  // Não tem alinhamento definido.
   EXPECT_EQ(Trim(Grep(json, "concentracao")), "{ chave: 'concentracao', pontos: 6,  },");
@@ -8772,7 +8779,7 @@ TEST(TesteJson, TesteJsonRanger) {
   std::string json = entidade->ExportaJson();
   EXPECT_NE(json.find("classes: [ {classe: 'ranger', nivel: 3}, ]"), std::string::npos);
   EXPECT_EQ(Trim(Grep(json, "tamanho:")), "tamanho: 'pequeno',");
-  EXPECT_EQ(Trim(Grep(json, "pocoes")), "pocoes: [ {chave: 'ajuda'},");
+  EXPECT_EQ(Trim(Grep(json, "pocoes", /*menos_vi=*/"ingredientes")), "pocoes: [ {chave: 'ajuda'},");
   EXPECT_EQ(Trim(Grep(json, "curar_ferimentos_leves")), "{chave: 'curar_ferimentos_leves'},\n{chave: 'curar_ferimentos_leves'},");
   EXPECT_EQ(Trim(Grep(json, "escudo_fe_2")), "{chave: 'escudo_fe_2'},\n{chave: 'escudo_fe_2'},");
   EXPECT_EQ(Trim(Grep(json, "nublar")), "{chave: 'nublar'},");
@@ -8799,7 +8806,7 @@ TEST(TesteJson, TesteJsonGuerreiro) {
   std::string json = entidade->ExportaJson();
   EXPECT_EQ(Trim(Grep(json, "tamanho:")), "tamanho: 'medio',");
   EXPECT_NE(json.find("classes: [ {classe: 'guerreiro', nivel: 1}, ]"), std::string::npos);
-  EXPECT_EQ(Trim(Grep(json, "pocoes")), "pocoes: [ {chave: 'curar_ferimentos_leves'},");
+  EXPECT_EQ(Trim(Grep(json, "pocoes", /*menos_v=*/"ingredientes")), "pocoes: [ {chave: 'curar_ferimentos_leves'},");
   EXPECT_EQ(Trim(Grep(json, "alinhamento")), "alinhamento: 'n',");  // Não tem alinhamento definido.
   // Pericias.
   EXPECT_EQ(Trim(Grep(json, "escalar")), "pericias: [ { chave: 'escalar', pontos: 4,  },");
@@ -8820,7 +8827,7 @@ TEST(TesteJson, TesteJsonMonge) {
   EXPECT_EQ(Trim(Grep(json, "raca: ", /*menos_v=*/"canimal")), "raca: 'humano',");
   EXPECT_EQ(Trim(Grep(json, "classes", /*menos_v=*/"paladino")), "classes: [ {classe: 'monge', nivel: 1}, ],");
   EXPECT_EQ(Trim(Grep(json, "tamanho:")), "tamanho: 'medio',");
-  EXPECT_EQ(Trim(Grep(json, "pocoes")), "pocoes: [ {chave: 'curar_ferimentos_leves'},");
+  EXPECT_EQ(Trim(Grep(json, "pocoes", /*menos_v=*/"ingredientes")), "pocoes: [ {chave: 'curar_ferimentos_leves'},");
   EXPECT_EQ(Trim(Grep(json, "escudo_fe_2")), "{chave: 'escudo_fe_2'},\n{chave: 'escudo_fe_2'},");
   EXPECT_EQ(Trim(Grep(json, "armadura_arcana")), "{chave: 'armadura_arcana'},");
   EXPECT_EQ(Trim(Grep(json, "alinhamento")), "alinhamento: 'n',");  // Não tem alinhamento definido.
@@ -8837,11 +8844,12 @@ TEST(TesteJson, TesteJsonMonge) {
 }
 
 TEST(TesteJson, TesteJsonAneisAmuletos) {
-  auto proto = TabelasCriando().ModeloEntidade("Humano Clérigo 12 (Neutro)").entidade();
+  auto proto = TabelasCriando().ModeloEntidade("Humano Clérigo 12 (Neutro) Elite").entidade();
   auto entidade = NovaEntidadeParaTestes(proto, TabelasCriando());
   std::string json = entidade->ExportaJson();
   EXPECT_EQ(Trim(Grep(json, "aneis")), "aneis: [ {chave: 'protecao_1', em_uso: true},");
   EXPECT_EQ(Trim(Grep(json, "amuletos")), "amuletos: [ {chave: 'periapto_sabedoria_2', em_uso: true},");
+  EXPECT_EQ(Trim(Grep(json, "ingredientes_pocoes_po")), "ingredientes_pocoes_po: 25,");
 }
 
 TEST(TesteJson, TesteJsonCapas) {
@@ -8868,10 +8876,11 @@ TEST(TesteJson, TesteJsonBraceletes) {
 }
 
 TEST(TesteJson, TesteJsonChapeus) {
-  auto proto = TabelasCriando().ModeloEntidade("Humano Mago 18").entidade();
+  auto proto = TabelasCriando().ModeloEntidade("Humano Mago 18 Elite").entidade();
   auto entidade = NovaEntidadeParaTestes(proto, TabelasCriando());
   std::string json = entidade->ExportaJson();
   EXPECT_EQ(Trim(Grep(json, "chapeus")), "chapeus: [ {chave: 'intelecto_6', em_uso: true},");
+  EXPECT_EQ(Trim(Grep(json, "ingredientes_pergaminhos")), "ingredientes_pergaminhos_po: 1000,");
 }
 
 TEST(TesteTesouro, TesteMoedas) {

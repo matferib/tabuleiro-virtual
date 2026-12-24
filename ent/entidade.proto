@@ -283,7 +283,7 @@ message EntidadeProto {
     int32 valor_esperado_po = 26;
     repeated ItemTesouroProto itens_maravilhosos = 27;
     // Itens ordinarios usados para fazer itens magicos.
-    ComponentesMetamagicos componentes_metamagicos = 28;
+    IngredientesMetamagicos ingredientes_metamagicos = 28;
 
     OperacaoCombinacao operacao = 100;
   }

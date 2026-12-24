@@ -43,6 +43,8 @@
   ouro: ${PECAS_OURO},
   prata: ${PECAS_PRATA},
   cobre: ${PECAS_COBRE},
+  ingredientes_pergaminhos_po: ${INGREDIENTES_PERGAMINHOS_PO},
+  ingredientes_pocoes_po: ${INGREDIENTES_POCOES_PO},
   // equipamentos.
   // armas: [ { chave: 'desarmado', nome_gerado: 'desarmado', material: 'nenhum', obra_prima: false, bonus: 0} ],
   armas: [ ${ARMAS} ],

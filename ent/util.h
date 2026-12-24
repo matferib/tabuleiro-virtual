@@ -1111,17 +1111,17 @@ void RemoveItem(const ItemTesouroProto& item, EntidadeProto* proto);
 bool PossuiMoedas(const EntidadeProto& entidade);
 bool PossuiMoedas(const Moedas& entidade);
 // Retorna true se a entidade tiver algum componentes metamagicos.
-bool PossuiComponentesMetamagicos(const EntidadeProto& entidade);
-bool PossuiComponentesMetamagicos(const ComponentesMetamagicos& mm);
+bool PossuiIngredientesMetamagicos(const EntidadeProto& entidade);
+bool PossuiIngredientesMetamagicos(const IngredientesMetamagicos& mm);
 
 // Soma as moedas.
 Moedas SomaMoedas(const Moedas& m1, const Moedas& m2);
 // Soma as moedas das entidades.
 Moedas SomaMoedas(const EntidadeProto& e1, const EntidadeProto& e2);
 // Soma os componentes metamagicos.
-ComponentesMetamagicos SomaComponentesMetamagicos(const ComponentesMetamagicos& m1, const ComponentesMetamagicos& m2);
+IngredientesMetamagicos SomaIngredientesMetamagicos(const IngredientesMetamagicos& m1, const IngredientesMetamagicos& m2);
 // Soma os componentes metamagicos das entidades.
-ComponentesMetamagicos SomaComponentesMetamagicos(const EntidadeProto& e1, const EntidadeProto& e2);
+IngredientesMetamagicos SomaIngredientesMetamagicos(const EntidadeProto& e1, const EntidadeProto& e2);
 
 // Retorna a cura acelerada do alvo, ou 0.
 int CuraAcelerada(const EntidadeProto& proto);

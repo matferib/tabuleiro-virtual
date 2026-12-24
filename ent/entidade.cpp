@@ -3778,6 +3778,8 @@ std::string Entidade::ExportaJson() const {
         {"${PECAS_PRATA}", JsonEscape(absl::StrCat(proto_.tesouro().moedas().pp()))},
         {"${PECAS_COBRE}", JsonEscape(absl::StrCat(proto_.tesouro().moedas().pc()))},
         {"${PECAS_PLATINA}", JsonEscape(absl::StrCat(proto_.tesouro().moedas().pl()))},
+        {"${INGREDIENTES_PERGAMINHOS_PO}", JsonEscape(absl::StrCat(proto_.tesouro().ingredientes_metamagicos().pergaminhos_po()))},
+        {"${INGREDIENTES_POCOES_PO}", JsonEscape(absl::StrCat(proto_.tesouro().ingredientes_metamagicos().pocoes_po()))},
         {"${ARMAS}", JsonEscapeNoNewLine(JsonArmas(proto_.tesouro(), tabelas_))},
         {"${ARMADURAS}", JsonEscapeNoNewLine(JsonArmaduras(proto_, tabelas_))},
         {"${ESCUDOS}", JsonEscapeNoNewLine(JsonEscudos(proto_, tabelas_))},

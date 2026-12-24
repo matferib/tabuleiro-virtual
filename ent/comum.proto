@@ -18,7 +18,7 @@ message Moedas {
 }
 
 // Componentes ordinarios por tipo de item magico.
-message ComponentesMetamagicos {
+message IngredientesMetamagicos {
   int32 pergaminhos_po = 1;
   int32 pocoes_po = 2;
 }

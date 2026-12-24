@@ -1417,6 +1417,9 @@ function _AtualizaEquipamentos() {
   for (var tipo_moeda in gPersonagem.moedas) {
     Dom('moedas-' + tipo_moeda).value = gPersonagem.moedas[tipo_moeda];
   }
+  Dom('pergaminhos-po').value = gPersonagem.ingredientes_metamagicos['pergaminhos_po'];
+  Dom('pocoes-po').value = gPersonagem.ingredientes_metamagicos['pocoes_po'];
+
   for (var tipo_item in tabelas_itens) {
     _AtualizaItens(tipo_item);
   }
@@ -2476,6 +2479,9 @@ function _ConverteEquipamentos() {
   for (var tipo_moeda in gPersonagem.moedas) {
     gPersonagem.moedas[tipo_moeda] = gEntradas[tipo_moeda];
   }
+  gPersonagem.ingredientes_metamagicos['pergaminhos_po'] = gEntradas.ingredientes_pergaminhos_po;
+  gPersonagem.ingredientes_metamagicos['pocoes_po'] = gEntradas.ingredientes_pocoes_po;
+
   // itens, apenas se estiverem definidos.
   for (var tipo_item in tabelas_itens) {
     if (gEntradas[tipo_item] == null) {
@@ -3474,6 +3480,10 @@ function _LeEquipamentos() {
   gEntradas.ouro = parseInt(Dom('moedas-ouro').value);
   gEntradas.prata = parseInt(Dom('moedas-prata').value);
   gEntradas.cobre = parseInt(Dom('moedas-cobre').value);
+
+  // Ingredientes metamagicos.
+  gEntradas.ingredientes_pergaminhos_po = parseInt(Dom('pergaminhos-po').value);
+  gEntradas.ingredientes_pocoes_po = parseInt(Dom('pocoes-po').value);
 
   // Equipamentos.
   // Armas e armaduras: estes divs possuem divs filhos com select, checkbox, input
@@ -4846,6 +4856,7 @@ var gPersonagem = {
   //       1: ...} }
   feiticos: {},
   moedas: { platina: 0, ouro: 0, prata: 0, cobre: 0 },
+  ingredientes_metamagicos: { pergaminhos_po: 0, pocoes_po: 0 },
 
   notas: '',
 };
