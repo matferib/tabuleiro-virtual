@@ -135,7 +135,7 @@ sub_menu {
     modelos { id_item_menu: 'Vulto Guerreiro 5 Montado + Veserab' peso: 1 }
     modelos { id: 'Vulto Guerreiro 5' peso: 3 }
     modelos { id: 'Vulto Ladino 5' peso: 4 }
-    modelos { id: 'Vulto Monge 5' peso: 4 }
+    modelos { id: 'Vulto Monge 5 Elite' peso: 4 }
     modelos { id: 'Vulto Clérigo de Shar/Adepto das Sombras 5/1' peso: 1 }
     modelos { id: 'Vulto Bardo 5' peso: 2 }
     modelos { id: 'Vulto Feiticeiro 5' peso: 1 }
@@ -158,7 +158,7 @@ sub_menu {
     modelos { id_item_menu: 'Vulto Guerreiro 5 Montado + Veserab' peso: 1 }
     modelos { id: 'Vulto Guerreiro 5' peso: 4 }
     modelos { id: 'Vulto Ladino 5' peso: 5 }
-    modelos { id: 'Vulto Monge 5' peso: 5 }
+    modelos { id: 'Vulto Monge 5 Elite' peso: 5 }
     modelos { id: 'Vulto Clérigo de Shar/Adepto das Sombras 5/1' peso: 1 }
     modelos { id: 'Vulto Bardo 5' peso: 3 }
     modelos { id: 'Vulto Feiticeiro 5' peso: 2 }
@@ -181,7 +181,7 @@ sub_menu {
     modelos { id: 'Vulto Guerreiro 5' peso: 3 }
     modelos { id_item_menu: 'Vulto Guerreiro 5 Montado + Veserab' peso: 1 }
     modelos { id: 'Vulto Ladino 5' peso: 4 }
-    modelos { id: 'Vulto Monge 5' peso: 4 }
+    modelos { id: 'Vulto Monge 5 Elite' peso: 4 }
     modelos { id: 'Vulto Clérigo de Shar/Adepto das Sombras 5/1' peso: 2 }
     modelos { id: 'Vulto Bardo 5' peso: 2 }
     modelos { id: 'Vulto Feiticeiro 5' peso: 2 }
@@ -207,7 +207,7 @@ sub_menu {
   item_menu { id: 'Vulto Guerreiro 5' }
   item_menu { id: 'Vulto Feiticeiro 5' }
   item_menu { id: 'Vulto Ladino 5' }
-  item_menu { id: 'Vulto Monge 5' }
+  item_menu { id: 'Vulto Monge 5 Elite' }
   item_menu { id: 'Vulto Clérigo de Shar/Adepto das Sombras 5/1' }
   item_menu { id: 'Guardião Obscuro Feiticeiro 6/Adepto das Sombras 4' }
   item_menu { id: 'Batedor Aéreo Obscuro Guerreiro 5/Ranger 2' }

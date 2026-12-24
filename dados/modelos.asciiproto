@@ -11882,13 +11882,102 @@ modelo {
   }
 }
 
-
 modelo {
   id: 'Humano Monge 5'
   entidade {
-    # Elite.
-    dados_vida: '4d8+13'
+    dados_vida: '5d8+5'
     rotulo_especial: 'monge 5'
+    raca: 'humano'
+    info_textura { id: 'monk_with_kama.png' translacao_x: 0.25 largura: 0.5 } cor { r: 0.898 g: 0.663 b: 0.475 }
+    info_classes { id: 'monge' nivel: 5 }
+    # Os ataques desarmados nao tem id_arma para poderem ter dano proprio.
+    # Rajada com kama.
+    dados_ataque {
+      grupo: 'kama rajada' rotulo: 'kama' id_arma_tesouro: 'kama_op' empunhadura: EA_ARMA_APENAS
+      bonus_ataque { bonus_individual { tipo: TB_SEM_NOME por_origem { origem: 'rajada de golpes' valor: -1 } } }
+      ataque_derrubar: true
+    }
+    dados_ataque {
+      grupo: 'kama rajada' rotulo: 'kama' id_arma_tesouro: 'kama_op' empunhadura: EA_ARMA_APENAS
+      bonus_ataque { bonus_individual { tipo: TB_SEM_NOME por_origem { origem: 'rajada de golpes' valor: -1 } } }
+      ataque_derrubar: true
+    }
+    # Desarmado rajada.
+    dados_ataque {
+      grupo: 'desarmado rajada' rotulo: 'desarmado' id_arma: 'desarmado' empunhadura: EA_ARMA_APENAS
+      bonus_ataque { bonus_individual { tipo: TB_SEM_NOME por_origem { origem: 'rajada de golpes' valor: -1 } } }
+    }
+    dados_ataque {
+      grupo: 'desarmado rajada' rotulo: 'desarmado' id_arma: 'desarmado' empunhadura: EA_ARMA_APENAS
+      bonus_ataque { bonus_individual { tipo: TB_SEM_NOME por_origem { origem: 'rajada de golpes' valor: -1 } } }
+    }
+    # Kama normal.
+    dados_ataque {
+      grupo: 'kama normal' rotulo: 'kama' id_arma_tesouro: 'kama_op' empunhadura: EA_ARMA_APENAS
+      ataque_derrubar: true
+    }
+    # Desarmado normal.
+    dados_ataque {
+      grupo: 'desarmado normal' rotulo: 'desarmado' id_arma: 'desarmado' empunhadura: EA_ARMA_APENAS
+    }
+    # Funda.
+    dados_ataque {
+      tipo_ataque: 'Ataque a Distância' id_arma_tesouro: 'funda' municao: 20
+    }
+
+    dados_defesa { }
+    info_talentos {
+      gerais { id: 'esquiva' }
+      gerais { id: 'mobilidade' }
+      outros { id: 'foco_em_arma' complemento: 'kama' }
+      outros { id: 'ataque_atordoante' }
+      outros { id: 'desviar_objetos' }
+    }
+    info_pericias { id: 'equilibrio' pontos: 6 }
+    info_pericias { id: 'escalar' pontos: 6 }
+    info_pericias { id: 'esconderse' pontos: 6 }
+    info_pericias { id: 'saltar' pontos: 6 }
+    info_pericias { id: 'acrobacias' pontos: 6 }
+    tesouro {
+      armas { id: 'kama_op' id_tabela: 'kama' obra_prima: true }
+      armas { id: 'funda' id_tabela: 'funda' }
+      mantos { id: 'manto_resistencia_1' em_uso: true }
+      pocoes { id: 'curar_ferimentos_leves' }
+      pocoes { id: 'curar_ferimentos_leves' }
+      pocoes { id: 'curar_ferimentos_leves' }
+      pocoes { id: 'armadura_arcana' }
+      pocoes { id: 'escudo_fe_2' }
+      itens_mundanos { id: 'fogo_alquimico' }
+      itens_mundanos { id: 'acido' }
+
+      moedas {
+        po: 17
+        pp: 10
+      }
+      valor_esperado_po: 1600  # CR 5, DMG 51. No lar.
+    }
+
+    atributos {
+      # Usa o array não elite 13 12 11 10 9 8.
+      forca { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 12 } } }
+      destreza { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 11 } } }
+      constituicao { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 10 } } }
+      inteligencia { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 9 } } }
+      sabedoria {
+        bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 13 } }
+        bonus_individual { tipo: TB_NIVEL por_origem { origem: 'nivel' valor: 1 } }
+      }
+      carisma { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 8 } } }
+    }
+  }
+}
+
+modelo {
+  id: 'Humano Monge 5 Elite'
+  entidade {
+    # Elite.
+    dados_vida: '4d8+13' dados_vida_elite: true
+    rotulo_especial: 'monge 5 elite'
     raca: 'humano'
     info_textura { id: 'monk_with_kama.png' translacao_x: 0.25 largura: 0.5 } cor { r: 0.898 g: 0.663 b: 0.475 }
     info_classes { id: 'monge' nivel: 5 }
@@ -11946,6 +12035,7 @@ modelo {
       pocoes { id: 'curar_ferimentos_moderados' }
       pocoes { id: 'armadura_arcana' }
       tesouro: 'kama +1, funda op'
+      valor_esperado_po: 4300 # NPC 5. 
     }
 
     atributos {

@@ -998,8 +998,8 @@ modelo {
   }
 }
 modelo {
-  id: 'Vulto Monge 5'
-  id_entidade_base: 'Humano Monge 5'
+  id: 'Vulto Monge 5 Elite'
+  id_entidade_base: 'Humano Monge 5 Elite'
   id_entidade_base: 'Vulto Base'
   entidade {
     rotulo_especial: 'invisibilidade a vontade, controlar luz, reflexos 3/dia'

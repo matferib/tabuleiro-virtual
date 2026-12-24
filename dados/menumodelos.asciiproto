@@ -364,7 +364,7 @@ sub_menu {
   sub_menu {
     id: 'Monges'
     item_menu { id: 'Humano Monge 1' texto: 'Monge 1' }
-    item_menu { id: 'Humano Monge 5' texto: 'Monge 5' }
+    item_menu { id: 'Humano Monge 5 Elite' texto: 'Monge 5 Elite' }
   }
   sub_menu {
     id: 'Paladinos'
