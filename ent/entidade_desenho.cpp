@@ -196,6 +196,7 @@ void Entidade::DesenhaObjetoEntidadeProtoComMatrizes(
   }
 
   // Tela da textura.
+  gl::MinimoCosLuz(pd->min_cos_textura_entidade());
   gl::MatrizEscopo salva_matriz(gl::MATRIZ_MODELAGEM);
   gl::MultiplicaMatriz(tela_textura.get());
 
@@ -231,6 +232,7 @@ void Entidade::DesenhaObjetoEntidadeProtoComMatrizes(
       gl::AtualizaMatrizes();
     }
   }
+  gl::MinimoCosLuz(0.0f);
 }
 
 

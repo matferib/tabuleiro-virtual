@@ -5442,6 +5442,7 @@ void Tabuleiro::OrdenaEntidades(const ParametrosDesenho& pd) {
 
 void Tabuleiro::DesenhaEntidadesBase(const std::function<void (Entidade*, ParametrosDesenho*)>& f) {
   //LOG(INFO) << "LOOP";
+  parametros_desenho_.set_min_cos_textura_entidade(opcoes_.min_cos_textura_entidade());
   for (auto* entidade : entidades_ordenadas_) {
     //LOG(INFO) << "entidade: " << RotuloEntidade(entidade);
     if (entidade == nullptr) {
