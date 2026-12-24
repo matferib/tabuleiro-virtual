@@ -279,12 +279,13 @@ message EntidadeProto {
     repeated Municao municoes = 23;
     repeated ItemTesouroProto itens_mundanos = 25;
     Moedas moedas = 24;
-    OperacaoCombinacao operacao = 100;
     // Apenas para conferencia.
     int32 valor_esperado_po = 26;
     repeated ItemTesouroProto itens_maravilhosos = 27;
     // Itens ordinarios usados para fazer itens magicos.
     ComponentesMetamagicos componentes_metamagicos = 28;
+
+    OperacaoCombinacao operacao = 100;
   }
   DadosTesouro tesouro = 46;
   // Dados de iniciativa da entidade.
