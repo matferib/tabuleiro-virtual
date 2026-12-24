@@ -5243,7 +5243,7 @@ modelo {
     dados_ataque { tipo_ataque: 'Ataque Corpo a Corpo' grupo: 'bordao' id_arma_tesouro: 'bordao' empunhadura: EA_2_MAOS }
     dados_ataque { tipo_ataque: 'Ataque Corpo a Corpo' grupo: 'bordaoduplo' id_arma_tesouro: 'bordao' empunhadura: EA_MAO_BOA }
     dados_ataque { tipo_ataque: 'Ataque Corpo a Corpo' grupo: 'bordaoduplo' id_arma_tesouro: 'bordao' empunhadura: EA_MAO_RUIM }
-    dados_ataque { tipo_ataque: 'Ataque a Distância' grupo: 'azagaia' id_arma_tesouro: 'azagaia' empunhadura: EA_ARMA_APENAS municao: 3 }
+    dados_ataque { tipo_ataque: 'Ataque a Distância' grupo: 'azagaia' id_arma_tesouro: 'azagaia' municao: 3 empunhadura: EA_ARMA_APENAS municao: 3 }
     dados_defesa {
       id_armadura_tesouro: 'couro_batido'
     }
@@ -5318,7 +5318,7 @@ modelo {
     info_pericias { id: 'observar' pontos: 2 }
 
     dados_ataque { tipo_ataque: 'Ataque Corpo a Corpo' grupo: 'espada_longa' id_arma_tesouro: 'espada_longa' empunhadura: EA_ARMA_ESCUDO }
-    dados_ataque { tipo_ataque: 'Ataque a Distância' grupo: 'azagaia' id_arma_tesouro: 'azagaia' empunhadura: EA_ARMA_ESCUDO municao: 3 }
+    dados_ataque { tipo_ataque: 'Ataque a Distância' grupo: 'azagaia' id_arma_tesouro: 'azagaia' municao: 3 empunhadura: EA_ARMA_ESCUDO municao: 3 }
     dados_defesa {
       id_armadura_tesouro: 'gibao_peles'
       id_escudo_tesouro: 'leve_madeira'
@@ -5439,7 +5439,7 @@ modelo {
       gerais { id: 'foco_em_arma' complemento: 'espada_longa' }
     }
     dados_ataque { tipo_ataque: 'Ataque Corpo a Corpo' grupo: 'espada_longa' id_arma_tesouro: 'espada_longa' empunhadura: EA_ARMA_ESCUDO }
-    dados_ataque { tipo_ataque: 'Ataque a Distância' grupo: 'azagaia' id_arma_tesouro: 'azagaia' empunhadura: EA_ARMA_ESCUDO }
+    dados_ataque { tipo_ataque: 'Ataque a Distância' grupo: 'azagaia' id_arma_tesouro: 'azagaia' municao: 3 empunhadura: EA_ARMA_ESCUDO }
     dados_defesa {
       id_armadura_tesouro: 'gibao_peles'
       id_escudo_tesouro: 'leve_madeira'
@@ -5492,7 +5492,7 @@ modelo {
       gerais { id: 'foco_em_arma' complemento: 'espada_longa' }
     }
     dados_ataque { tipo_ataque: 'Ataque Corpo a Corpo' grupo: 'espada_longa' id_arma_tesouro: 'espada_longa' empunhadura: EA_ARMA_ESCUDO }
-    dados_ataque { tipo_ataque: 'Ataque a Distância' grupo: 'azagaia' id_arma_tesouro: 'azagaia' empunhadura: EA_ARMA_ESCUDO }
+    dados_ataque { tipo_ataque: 'Ataque a Distância' grupo: 'azagaia' id_arma_tesouro: 'azagaia' municao: 3 empunhadura: EA_ARMA_ESCUDO }
     dados_defesa {
       id_armadura_tesouro: 'gibao_peles'
       id_escudo_tesouro: 'leve_madeira'
@@ -12275,7 +12275,7 @@ modelo {
     tamanho: TM_GRANDE info_textura { id: 'ogre.png' largura: 0.7 translacao_x: 0.15 } cor { r: 0.7 g: 0.5 b: 0.25 }
     tipo_visao: VISAO_ESCURO_E_BAIXA_LUMINOSIDADE alcance_visao_m: 18
     dados_ataque { tipo_ataque: 'Ataque Corpo a Corpo' grupo: 'clava_grande' id_arma_tesouro: 'clava_grande' }
-    dados_ataque { tipo_ataque: 'Ataque a Distância' grupo: 'azagaia' id_arma_tesouro: 'azagaia' }
+    dados_ataque { tipo_ataque: 'Ataque a Distância' grupo: 'azagaia' id_arma_tesouro: 'azagaia' municao: 3 }
     dados_defesa {
       id_armadura_tesouro: 'gibao_peles'
       ca { bonus_individual { tipo: TB_ARMADURA_NATURAL por_origem { origem: 'racial' valor: 5 } } }
@@ -12381,7 +12381,7 @@ modelo {
     dados_vida: '1d8+1' info_textura { id: 'orc.png' largura: 0.6 translacao_x: 0.2 } cor { g: 1.0 }
     tipo_visao: VISAO_ESCURO alcance_visao_m: 18
     dados_ataque { rotulo: 'falcione' id_arma: 'falcione' empunhadura: EA_2_MAOS }
-    dados_ataque { tipo_ataque: 'Ataque a Distância' id_arma: 'azagaia' }
+    dados_ataque { tipo_ataque: 'Ataque a Distância' id_arma: 'azagaia' municao: 3 }
     dados_defesa { id_armadura: 'couro_batido' }
     info_classes { id: 'combatente' nivel: 1 }
     info_talentos { gerais { id: 'prontidao' } }
