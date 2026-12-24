@@ -5243,7 +5243,7 @@ modelo {
     dados_ataque { tipo_ataque: 'Ataque Corpo a Corpo' grupo: 'bordao' id_arma_tesouro: 'bordao' empunhadura: EA_2_MAOS }
     dados_ataque { tipo_ataque: 'Ataque Corpo a Corpo' grupo: 'bordaoduplo' id_arma_tesouro: 'bordao' empunhadura: EA_MAO_BOA }
     dados_ataque { tipo_ataque: 'Ataque Corpo a Corpo' grupo: 'bordaoduplo' id_arma_tesouro: 'bordao' empunhadura: EA_MAO_RUIM }
-    dados_ataque { tipo_ataque: 'Ataque a Distância' grupo: 'azagaia' id_arma_tesouro: 'azagaia' municao: 3 empunhadura: EA_ARMA_APENAS municao: 3 }
+    dados_ataque { tipo_ataque: 'Ataque a Distância' grupo: 'azagaia' id_arma_tesouro: 'azagaia' empunhadura: EA_ARMA_APENAS municao: 3 }
     dados_defesa {
       id_armadura_tesouro: 'couro_batido'
     }
@@ -5318,7 +5318,7 @@ modelo {
     info_pericias { id: 'observar' pontos: 2 }
 
     dados_ataque { tipo_ataque: 'Ataque Corpo a Corpo' grupo: 'espada_longa' id_arma_tesouro: 'espada_longa' empunhadura: EA_ARMA_ESCUDO }
-    dados_ataque { tipo_ataque: 'Ataque a Distância' grupo: 'azagaia' id_arma_tesouro: 'azagaia' municao: 3 empunhadura: EA_ARMA_ESCUDO municao: 3 }
+    dados_ataque { tipo_ataque: 'Ataque a Distância' grupo: 'azagaia' id_arma_tesouro: 'azagaia' empunhadura: EA_ARMA_ESCUDO municao: 3 }
     dados_defesa {
       id_armadura_tesouro: 'gibao_peles'
       id_escudo_tesouro: 'leve_madeira'
