@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>452</width>
+    <width>853</width>
     <height>592</height>
    </rect>
   </property>
@@ -22,11 +22,47 @@
     </widget>
    </item>
    <item>
-    <widget class="QCheckBox" name="checkbox_texturas_sempre_de_frente">
-     <property name="text">
-      <string>Texturas de Entidades Sempre de frente para câmera</string>
-     </property>
-    </widget>
+    <layout class="QHBoxLayout" name="horizontalLayout_7">
+     <item>
+      <widget class="QCheckBox" name="checkbox_texturas_sempre_de_frente">
+       <property name="text">
+        <string>Texturas de Entidades Sempre de frente para câmera</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QSlider" name="slider_min_cos">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
+       <property name="toolTip">
+        <string>Cosseno mínimo ao desenhar a tela de textura, para as texturas de entidades ficarem mais visíveis independente da luz.</string>
+       </property>
+       <property name="maximum">
+        <number>100</number>
+       </property>
+       <property name="orientation">
+        <enum>Qt::Orientation::Horizontal</enum>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="label_min_cos">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Fixed" vsizetype="Preferred">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
+       <property name="text">
+        <string>0.00</string>
+       </property>
+      </widget>
+     </item>
+    </layout>
    </item>
    <item>
     <widget class="QCheckBox" name="checkbox_iluminacao_mestre">
@@ -53,6 +89,12 @@
      </item>
      <item>
       <widget class="QSlider" name="slider_anti_aliasing">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
        <property name="toolTip">
         <string>Requer reinicialização. Valores de multisample: 2, 4 ou 8.</string>
        </property>
@@ -89,6 +131,12 @@
      </item>
      <item>
       <widget class="QSlider" name="slider_grade">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
        <property name="maximum">
         <number>10</number>
        </property>

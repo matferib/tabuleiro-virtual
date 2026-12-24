@@ -3079,6 +3079,11 @@ std::unique_ptr<ent::OpcoesProto> Visualizador3d::AbreDialogoOpcoes(
   // Texturas de frente.
   gerador.checkbox_texturas_sempre_de_frente->setCheckState(
       opcoes_proto.texturas_sempre_de_frente() ? Qt::Checked : Qt::Unchecked);
+  gerador.slider_min_cos->setValue(std::clamp(static_cast<int>(opcoes_proto.min_cos_textura_entidade() * 100.0f), 0, 100));
+  gerador.label_min_cos->setText(absl::StrFormat("%.2f", opcoes_proto.min_cos_textura_entidade()).c_str());
+  lambda_connect(gerador.slider_min_cos, SIGNAL(valueChanged(int)), [this, &gerador](int valor) {
+    gerador.label_min_cos->setText(absl::StrFormat("%.2f", valor / 100.0f).c_str());
+  });
   // Iluminacao mestre.
   gerador.checkbox_iluminacao_mestre->setCheckState(
       opcoes_proto.iluminacao_mestre_igual_jogadores() ? Qt::Checked : Qt::Unchecked);
@@ -3136,6 +3141,7 @@ std::unique_ptr<ent::OpcoesProto> Visualizador3d::AbreDialogoOpcoes(
     proto_retornado->set_mostra_fps(gerador.checkbox_mostrar_fps->checkState() == Qt::Checked ? true : false);
     proto_retornado->set_texturas_sempre_de_frente(
         gerador.checkbox_texturas_sempre_de_frente->checkState() == Qt::Checked ? true : false);
+    proto_retornado->set_min_cos_textura_entidade(gerador.slider_min_cos->value() / 100.0f);
     proto_retornado->set_iluminacao_mestre_igual_jogadores(
         gerador.checkbox_iluminacao_mestre->checkState() == Qt::Checked ? true : false);
     proto_retornado->set_desenha_rosa_dos_ventos(
