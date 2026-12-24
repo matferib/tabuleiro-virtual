@@ -13458,7 +13458,7 @@ tabela_feiticos {
       efeitos_adicionais {
         efeito: EFEITO_SANTUARIO
         modificador_rodadas: MR_RODADAS_NIVEL
-        # Aqui ainda tem mais um modificador que é a quantidade de dano absorvido.
+        modificador_complementos: MC_CD_MAGIA
       }
     }
     escola: 'abjuracao'
