@@ -282,6 +282,28 @@ Matrix4 MatrizSlider(const DadosBotao& db, float estado, const GLint* viewport, 
   return m;
 }
 
+std::string EscapaParametroUrl(const std::string& value) {
+    std::ostringstream escaped;
+    escaped.fill('0');
+    escaped << std::hex << std::uppercase;
+
+    for (unsigned char c : value) {
+        if (std::isalnum(c) || c == '-' || c == '_' || c == '.' || c == '~') {
+            escaped << c;
+        } else {
+            escaped << '%' << std::setw(2) << static_cast<int>(c);
+        }
+    }
+
+    return escaped.str();
+}
+
+std::string UrlPlanilhaEntidade(const EntidadeProto& proto) {
+  return absl::StrCat(
+      "http://", net::Cliente::EnderecoServidorSemPortas().value_or("localhost"), ":", net::PortaPlanilha(), "/planilha?nome=",
+      EscapaParametroUrl(proto.rotulo()));
+}
+
 }  // namespace
 
 void Tabuleiro::PickingControleVirtual(int x, int y, bool alterna_selecao, bool duplo, int id, bool forcar_selecao) {
@@ -469,6 +491,12 @@ void Tabuleiro::PickingControleVirtual(int x, int y, bool alterna_selecao, bool 
     }
     case CONTROLE_QR_CODE: {
       AlternaMostrarQrCode();
+      if (mostrar_qr_code_) {
+        const Entidade* entidade = EntidadePrimeiraPessoaOuSelecionada();
+        if (entidade != nullptr) {
+          LOG(INFO) << "QRCode de " << RotuloEntidade(entidade->Proto()) << ": " << UrlPlanilhaEntidade(entidade->Proto());
+        }
+      }
       break;
     }
     case CONTROLE_BONUS_ATAQUE_NEGATIVO: {
@@ -1292,10 +1320,9 @@ Tabuleiro::WrapperTexturaBotao Tabuleiro::TexturaBotao(const DadosBotao& db, con
     case CONTROLE_QR_CODE: {
       if (entidade != nullptr && !entidade->Proto().rotulo().empty()) {
         return {
-            TexturaQrCode(BuildQrMatrix(absl::StrCat(
-                "http://", net::Cliente::EnderecoServidorSemPortas().value_or("localhost"), ":", net::PortaPlanilha(), "/planilha?nome=",
-                entidade->Proto().rotulo()))),
-            true};
+            TexturaQrCode(BuildQrMatrix(UrlPlanilhaEntidade(entidade->Proto()))),
+            true
+        };
       }
       return {GL_INVALID_VALUE, false};
     }
