@@ -932,7 +932,7 @@ std::string AtualizaStringDadosVida(std::vector<MultDadoSoma> vetor_mds) {
     } else if (mds.soma > 0) {
       snprintf(texto, 99, "%dd%d%+d", mds.mult, mds.dado, mds.soma);
     } else {
-      snprintf(texto, 99, "%dd%d%", mds.mult, mds.dado);
+      snprintf(texto, 99, "%dd%d", mds.mult, mds.dado);
     }
     first = false;
     absl::StrAppend(&s, texto);
@@ -3122,6 +3122,11 @@ int ModificadorTamanho(TamanhoEntidade tamanho) {
     case TM_ENORME: return -2;
     case TM_IMENSO: return -4;
     case TM_COLOSSAL: return -8;
+    case TamanhoEntidade_INT_MIN_SENTINEL_DO_NOT_USE_:
+    case TamanhoEntidade_INT_MAX_SENTINEL_DO_NOT_USE_:
+      // Compilador feliz.
+      LOG(ERROR) << "ModificadorTamanho: Compilador feliz: " << tamanho;
+      return 0;
   }
   return 0;
 }
@@ -3137,6 +3142,11 @@ int ModificadorTamanhoAgarrar(TamanhoEntidade tamanho) {
     case TM_ENORME: return 8;
     case TM_IMENSO: return 12;
     case TM_COLOSSAL: return 16;
+    case TamanhoEntidade_INT_MIN_SENTINEL_DO_NOT_USE_:
+    case TamanhoEntidade_INT_MAX_SENTINEL_DO_NOT_USE_:
+      // Compilador feliz.
+      LOG(ERROR) << "ModificadorTamanhoAgarrar: Compilador feliz: " << tamanho;
+      return 0;
   }
   return 0;
 }
