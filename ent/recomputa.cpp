@@ -2325,6 +2325,10 @@ void RecomputaDependenciasClasses(const Tabelas& tabelas, EntidadeProto* proto) 
         case PBBA_MEIO: ic.set_bba(ic.nivel() / 2); break;
         case PBBA_TRES_QUARTOS: ic.set_bba((ic.nivel() * 3) / 4); break;
         case PBBA_UM: ic.set_bba(ic.nivel()); break;
+        case ProgressaoBba_INT_MIN_SENTINEL_DO_NOT_USE_:
+        case ProgressaoBba_INT_MAX_SENTINEL_DO_NOT_USE_:
+          LOG(ERROR) << "RecomputaDependenciasClasses Compilador feliz: " << ic.progressao_bba();
+          break;
       }
     }
 
