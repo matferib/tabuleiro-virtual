@@ -2219,12 +2219,12 @@
          </layout>
         </widget>
        </item>
-       <item row="6" column="0" colspan="5">
+       <item row="6" column="0" colspan="6">
         <widget class="QGroupBox" name="groupBox_21">
          <property name="title">
           <string>Outros</string>
          </property>
-         <layout class="QHBoxLayout" name="horizontalLayout_66">
+         <layout class="QHBoxLayout" name="horizontalLayout_33">
           <item>
            <widget class="QPlainTextEdit" name="lista_tesouro">
             <property name="sizePolicy">
@@ -2238,104 +2238,149 @@
             </property>
            </widget>
           </item>
-         </layout>
-        </widget>
-       </item>
-       <item row="6" column="5">
-        <widget class="QGroupBox" name="groupBox_11">
-         <property name="title">
-          <string>Moedas</string>
-         </property>
-         <layout class="QVBoxLayout" name="verticalLayout_21">
           <item>
-           <layout class="QHBoxLayout" name="horizontalLayout_53">
-            <item>
-             <widget class="QLabel" name="label_107">
-              <property name="text">
-               <string>Ouro</string>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QSpinBox" name="spin_po">
-              <property name="maximum">
-               <number>10000000</number>
-              </property>
-             </widget>
-            </item>
-           </layout>
+           <widget class="QGroupBox" name="groupBox_28">
+            <property name="title">
+             <string>Componentes Metamágicos (PO)</string>
+            </property>
+            <layout class="QVBoxLayout" name="verticalLayout_12">
+             <item>
+              <layout class="QHBoxLayout" name="horizontalLayout_66">
+               <item>
+                <widget class="QLabel" name="label_111">
+                 <property name="text">
+                  <string>Pergaminhos</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QSpinBox" name="spin_pergaminhos_po">
+                 <property name="maximum">
+                  <number>10000000</number>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </item>
+             <item>
+              <layout class="QHBoxLayout" name="horizontalLayout_69">
+               <item>
+                <widget class="QLabel" name="label_112">
+                 <property name="text">
+                  <string>Poções</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QSpinBox" name="spin_pocoes_po">
+                 <property name="maximum">
+                  <number>10000000</number>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </item>
+            </layout>
+           </widget>
           </item>
           <item>
-           <layout class="QHBoxLayout" name="horizontalLayout_54">
-            <item>
-             <widget class="QLabel" name="label_108">
-              <property name="text">
-               <string>Prata</string>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QSpinBox" name="spin_pp">
-              <property name="maximum">
-               <number>10000000</number>
-              </property>
-             </widget>
-            </item>
-           </layout>
-          </item>
-          <item>
-           <layout class="QHBoxLayout" name="horizontalLayout_56">
-            <item>
-             <widget class="QLabel" name="label_109">
-              <property name="text">
-               <string>Cobre</string>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QSpinBox" name="spin_pc">
-              <property name="maximum">
-               <number>10000000</number>
-              </property>
-             </widget>
-            </item>
-           </layout>
-          </item>
-          <item>
-           <layout class="QHBoxLayout" name="horizontalLayout_57">
-            <item>
-             <widget class="QLabel" name="label_110">
-              <property name="text">
-               <string>Platina</string>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QSpinBox" name="spin_pl">
-              <property name="maximum">
-               <number>10000000</number>
-              </property>
-             </widget>
-            </item>
-           </layout>
-          </item>
-          <item>
-           <layout class="QHBoxLayout" name="horizontalLayout_55">
-            <item>
-             <widget class="QLabel" name="labelpe">
-              <property name="text">
-               <string>Electrum</string>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QSpinBox" name="spin_pe">
-              <property name="maximum">
-               <number>10000000</number>
-              </property>
-             </widget>
-            </item>
-           </layout>
+           <widget class="QGroupBox" name="groupBox_11">
+            <property name="title">
+             <string>Moedas</string>
+            </property>
+            <layout class="QVBoxLayout" name="verticalLayout_21">
+             <item>
+              <layout class="QHBoxLayout" name="horizontalLayout_53">
+               <item>
+                <widget class="QLabel" name="label_107">
+                 <property name="text">
+                  <string>Ouro</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QSpinBox" name="spin_po">
+                 <property name="maximum">
+                  <number>10000000</number>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </item>
+             <item>
+              <layout class="QHBoxLayout" name="horizontalLayout_54">
+               <item>
+                <widget class="QLabel" name="label_108">
+                 <property name="text">
+                  <string>Prata</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QSpinBox" name="spin_pp">
+                 <property name="maximum">
+                  <number>10000000</number>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </item>
+             <item>
+              <layout class="QHBoxLayout" name="horizontalLayout_56">
+               <item>
+                <widget class="QLabel" name="label_109">
+                 <property name="text">
+                  <string>Cobre</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QSpinBox" name="spin_pc">
+                 <property name="maximum">
+                  <number>10000000</number>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </item>
+             <item>
+              <layout class="QHBoxLayout" name="horizontalLayout_57">
+               <item>
+                <widget class="QLabel" name="label_110">
+                 <property name="text">
+                  <string>Platina</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QSpinBox" name="spin_pl">
+                 <property name="maximum">
+                  <number>10000000</number>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </item>
+             <item>
+              <layout class="QHBoxLayout" name="horizontalLayout_55">
+               <item>
+                <widget class="QLabel" name="labelpe">
+                 <property name="text">
+                  <string>Electrum</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QSpinBox" name="spin_pe">
+                 <property name="maximum">
+                  <number>10000000</number>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </item>
+            </layout>
+           </widget>
           </item>
          </layout>
         </widget>

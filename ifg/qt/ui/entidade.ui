@@ -4997,12 +4997,69 @@ QGroupBox::title {
          <property name="title">
           <string>Outros</string>
          </property>
-         <layout class="QHBoxLayout" name="horizontalLayout_66">
+         <layout class="QHBoxLayout" name="horizontalLayout_76">
           <item>
            <widget class="QPlainTextEdit" name="lista_tesouro">
             <property name="toolTip">
              <string>Rótulos para a entidade. Aparece sobre ela quando a entidade é detalhada.</string>
             </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QGroupBox" name="groupBox_30">
+            <property name="title">
+             <string>Componentes Metamágicos (em PO)</string>
+            </property>
+            <layout class="QVBoxLayout" name="verticalLayout_33">
+             <item>
+              <layout class="QHBoxLayout" name="horizontalLayout_66">
+               <item>
+                <widget class="QLabel" name="label_111">
+                 <property name="text">
+                  <string>Pergaminhos</string>
+                 </property>
+                 <property name="alignment">
+                  <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QSpinBox" name="spin_pergaminhos_po">
+                 <property name="toolTip">
+                  <string>Valor dos itens para fazer pergaminho, em PO.</string>
+                 </property>
+                 <property name="maximum">
+                  <number>10000000</number>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </item>
+             <item>
+              <layout class="QHBoxLayout" name="horizontalLayout_75">
+               <item>
+                <widget class="QLabel" name="label_112">
+                 <property name="text">
+                  <string>Poções</string>
+                 </property>
+                 <property name="alignment">
+                  <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QSpinBox" name="spin_pocoes_po">
+                 <property name="toolTip">
+                  <string>Valor dos itens pra fazer poção, em PO</string>
+                 </property>
+                 <property name="maximum">
+                  <number>10000000</number>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </item>
+            </layout>
            </widget>
           </item>
           <item>

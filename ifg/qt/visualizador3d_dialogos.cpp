@@ -1349,6 +1349,14 @@ void PreencheConfiguraTesouro(
   gerador.spin_pe->setValue(proto.tesouro().moedas().pe());
   lambda_connect(gerador.spin_pe, SIGNAL(valueChanged(int)), [tesouro_retornado, &gerador]() { tesouro_retornado->set_pe(gerador.spin_pe->value()); });
 
+  auto* tesouro_mm = proto_retornado->mutable_tesouro()->mutable_componentes_metamagicos();
+  gerador.spin_pergaminhos_po->setValue(proto.tesouro().componentes_metamagicos().pergaminhos_po());
+  lambda_connect(gerador.spin_pergaminhos_po, SIGNAL(valueChanged(int)),
+      [tesouro_mm, &gerador]() { tesouro_mm->set_pergaminhos_po(gerador.spin_pergaminhos_po->value()); });
+  gerador.spin_pocoes_po->setValue(proto.tesouro().componentes_metamagicos().pocoes_po());
+  lambda_connect(gerador.spin_pocoes_po, SIGNAL(valueChanged(int)),
+      [tesouro_mm, &gerador]() { tesouro_mm->set_pocoes_po(gerador.spin_pocoes_po->value()); });
+
   // Pocoes.
   ConfiguraListaPergaminhosMundanosOuPocoes(
       dialogo, tabelas, tipo_terreno, gerador, f_atualiza_ui, ent::TipoItem::TIPO_POCAO,
