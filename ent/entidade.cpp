@@ -3595,6 +3595,9 @@ std::string JsonCapas(const EntidadeProto& proto, const Tabelas& tabelas) {
 }
 
 std::string ConverteIdAmuletoParaPlanilha(const std::string& id) {
+  if (absl::StartsWith(id, "amuleto_armadura_natural")) {
+    return id.substr(8);
+  }
   return id;
 }
 
