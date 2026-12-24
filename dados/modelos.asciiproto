@@ -8565,7 +8565,7 @@ modelo {
 
 
 modelo {
-  id: 'Humano Clérigo 12 (Neutro)'
+  id: 'Humano Clérigo 12 (Neutro) Elite'
   id_entidade_base: 'Humano Clérigo Base Elite'
   entidade {
     dados_vida_automatico: true info_textura { id: 'cleric.png' translacao_x: 0.25 largura: 0.5 }
@@ -8633,6 +8633,7 @@ modelo {
       armaduras { id: 'batalha +2' id_tabela: 'armadura_batalha' bonus_magico: 1 }
       escudos { id: 'pesado aço +1' id_tabela: 'pesado_aco' bonus_magico: 1 }
 
+      ingredientes_metamagicos { pocoes_po: 25 }
       moedas { po: 25 }
       valor_esperado_po: 27000
     }
@@ -11463,9 +11464,9 @@ modelo {
 }
 
 modelo {
-  id: 'Humano Mago 18'
+  id: 'Humano Mago 18 Elite'
   entidade {
-    dados_vida: '17d4+4+18' raca: 'humano'
+    dados_vida: '17d4+4+18' raca: 'humano' dados_vida_elite: true
     info_textura { id: 'wizard.png'  largura: 0.6 translacao_x: 0.2 } cor { r: 0.150 g: 0.150 b: 0.150 }
     info_classes { id: 'mago' nivel: 18 }
     atributos {
@@ -11498,8 +11499,9 @@ modelo {
       pocoes { id: 'remover_doenca' }
       pocoes { id: 'forma_gasosa' }
 
-      tesouro: '1000 PO em componentes materiais, pergaminhos: ver ataques'
+      tesouro: ''
       moedas { po: 100 }
+      ingredientes_metamagicos { pergaminhos_po: 1000 }
       pergaminhos_arcanos { id: 'dissipar_magia_maior' }
       pergaminhos_arcanos { id: 'remover_maldicao' }
     }

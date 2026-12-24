@@ -248,7 +248,7 @@ sub_menu {
     item_menu { id: 'Humano Clérigo 6 (Neutro Bom)' }
     item_menu { id: 'Humano Clérigo 6 (Leal e Neutro)' }
     item_menu { id: 'Humano Clérigo 11 Elite (Neutro e Mau)' }
-    item_menu { id: 'Humano Clérigo 12 (Neutro)' }
+    item_menu { id: 'Humano Clérigo 12 (Neutro) Elite' }
     item_menu { id: 'Humano Clérigo 16' }
   }
   sub_menu {
@@ -359,7 +359,7 @@ sub_menu {
     item_menu { id: 'Humano Mago' }
     item_menu { id: 'Humano Mago 4 Elite' }
     item_menu { id: 'Humano Mago 5 Elite' }
-    item_menu { id: 'Humano Mago 18' }
+    item_menu { id: 'Humano Mago 18 Elite' }
   }
   sub_menu {
     id: 'Monges'
