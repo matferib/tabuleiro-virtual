@@ -1332,7 +1332,11 @@ std::string JsonEscapeNoNewLine(absl::string_view input);
 
 // Retorna os modificadores de dados de vida que não vem dos dados em formato de string. Ex: "+4+2".
 std::string TotalModificadoresDadosVidaString(const EntidadeProto& proto);
-// Ex: 6.
+// Retorna o total dos modificadores de dados de vida sem contar a parte por nivel.
+int ModificadoresDadosVidaFixos(const EntidadeProto& proto);
+// Retorna os modificadores de dados de vida por nivel apenas, sem a parte fixa.
+std::vector<int> ModificadoresDadosVidaPorNivel(const EntidadeProto& proto);
+// Soma dos dois acima.
 int TotalModificadoresDadosVida(const EntidadeProto& proto);
 
 }  // namespace ent

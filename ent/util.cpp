@@ -7619,35 +7619,96 @@ std::string NormalizaDadosVida(const std::string& dados_vida) {
   return AtualizaStringDadosVida(mds);
 }
 
+// Modificadores de dados de nivel por nivel, sempre com + no inicio. Exemplo: +2+3, ou -1.
+std::string ModificadorDadosVidaPorNivelStr(const EntidadeProto& proto) {
+  bool possui_mente_sobre_materia = false;
+  for (const auto& talentos_por_tipo : {proto.info_talentos().gerais(), proto.info_talentos().outros(), proto.info_talentos().automaticos() }) {
+    possui_mente_sobre_materia |= c_any_of(talentos_por_tipo, [](const TalentoProto& talento) { return talento.id() == "mente_sobre_materia"; });
+  }
+  std::string dv;
+  int nivel_para_mod_con = NivelPersonagem(proto);
+  if (possui_mente_sobre_materia) {
+    const int mod_int = ModificadorAtributoOriginal(TA_INTELIGENCIA, proto);
+    const int mod_car = ModificadorAtributoOriginal(TA_CARISMA, proto);
+    absl::StrAppendFormat(&dv, "+%d", std::max(mod_int, mod_car));
+    nivel_para_mod_con = std::max(0, nivel_para_mod_con - 1);
+  }
+  const int mod_con = ModificadorAtributo(TA_CONSTITUICAO, proto) * nivel_para_mod_con;
+  if (mod_con != 0) {
+    absl::StrAppendFormat(&dv, "%+d", mod_con);
+  }
+  return dv;
+}
+
 std::string TotalModificadoresDadosVidaString(const EntidadeProto& proto) {
   std::string dv;
   bool possui_mente_sobre_materia = false;
   int num_vitalidades = 0;
   int num_metamagicos = 0;
   for (const auto& talentos_por_tipo : {proto.info_talentos().gerais(), proto.info_talentos().outros(), proto.info_talentos().automaticos() }) {
+    possui_mente_sobre_materia |= c_any_of(talentos_por_tipo, [](const TalentoProto& talento) { return talento.id() == "mente_sobre_materia"; });
     num_vitalidades += c_count_if(talentos_por_tipo, [](const TalentoProto& talento) { return talento.id() == "vitalidade"; });
+    num_metamagicos += c_count_if(talentos_por_tipo, [](const TalentoProto& talento) { return Tabelas::Unica().Talento(talento.id()).metamagico(); });
+  }
+  absl::StrAppend(&dv, ModificadorDadosVidaPorNivelStr(proto));
+  // Com mente sobre materia, ganha 1 PV por talento metamagico.
+  if (possui_mente_sobre_materia && num_metamagicos > 0) {
+    absl::StrAppendFormat(&dv, "+%d", num_metamagicos);
+  }
+  if (num_vitalidades > 0) {
+    absl::StrAppendFormat(&dv, "+%d", num_vitalidades * 3);
+  }
+  return dv;
+}
+
+int ModificadoresDadosVidaFixos(const EntidadeProto& proto) {
+  bool possui_mente_sobre_materia = false;
+  int dv = 0;
+  int num_metamagicos = 0;
+  for (const auto& talentos_por_tipo : {proto.info_talentos().gerais(), proto.info_talentos().outros(), proto.info_talentos().automaticos() }) {
     possui_mente_sobre_materia |= c_any_of(talentos_por_tipo, [](const TalentoProto& talento) { return talento.id() == "mente_sobre_materia"; });
     num_metamagicos += c_count_if(talentos_por_tipo, [](const TalentoProto& talento) { return Tabelas::Unica().Talento(talento.id()).metamagico(); });
   }
+  // Com mente sobre materia, ganha 1 PV por talento metamagico.
+  if (possui_mente_sobre_materia && num_metamagicos > 0) {
+    dv += num_metamagicos;
+  }
+  int num_vitalidades = 0;
+  for (const auto& talentos_por_tipo : {proto.info_talentos().gerais(), proto.info_talentos().outros(), proto.info_talentos().automaticos() }) {
+    num_vitalidades += c_count_if(talentos_por_tipo, [](const TalentoProto& talento) { return talento.id() == "vitalidade"; });
+  }
+  if (num_vitalidades > 0) {
+    dv += num_vitalidades * 3;
+  }
+  return dv;
+}
+
+std::vector<int> ModificadoresDadosVidaPorNivel(const EntidadeProto& proto) {
+  bool possui_mente_sobre_materia = false;
+  for (const auto& talentos_por_tipo : {proto.info_talentos().gerais(), proto.info_talentos().outros(), proto.info_talentos().automaticos() }) {
+    possui_mente_sobre_materia |= c_any_of(talentos_por_tipo, [](const TalentoProto& talento) { return talento.id() == "mente_sobre_materia"; });
+  }
+  std::vector<int> dv;
   int nivel_para_mod_con = NivelPersonagem(proto);
   if (possui_mente_sobre_materia) {
     const int mod_int = ModificadorAtributoOriginal(TA_INTELIGENCIA, proto);
     const int mod_car = ModificadorAtributoOriginal(TA_CARISMA, proto);
-    dv += absl::StrFormat("+%d", std::max(mod_int, mod_car) + num_metamagicos);
+    dv.push_back(std::max(mod_int, mod_car));
     nivel_para_mod_con = std::max(0, nivel_para_mod_con - 1);
   }
-  const int mod_con = ModificadorAtributo(TA_CONSTITUICAO, proto) * nivel_para_mod_con;
-  if (mod_con != 0) {
-    dv += absl::StrFormat("%+d", mod_con);
-  }
-  if (num_vitalidades > 0) {
-    dv += absl::StrFormat("+%d", num_vitalidades * 3);
+  const int mod_con = ModificadorAtributo(TA_CONSTITUICAO, proto);
+  for (int i = 0; i < nivel_para_mod_con; ++i) {
+    dv.push_back(mod_con);
   }
   return dv;
 }
 
 int TotalModificadoresDadosVida(const EntidadeProto& proto) {
-  return std::get<0>(GeraPontosVida(TotalModificadoresDadosVidaString(proto)));
+  int total = ModificadoresDadosVidaFixos(proto);
+  for (int pn : ModificadoresDadosVidaPorNivel(proto)) {
+    total += pn;
+  }
+  return total;
 }
 
 }  // namespace ent

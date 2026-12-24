@@ -1994,7 +1994,7 @@ TEST(TesteTalentoPericias, TesteDadosVidaAutomatico) {
     auto* bonus = BonusAtributo(TA_INTELIGENCIA, &proto);
     AtribuiBonus(14, TB_BASE, "base", bonus);
     AtribuiBonus(6, TB_RACIAL, "racial", bonus);
-    AtribuiBonus(2, TB_NIVEL, "nivel", bonus);  // ignorado
+    AtribuiBonus(2, TB_NIVEL, "nivel", bonus);  // como é apenas 4 nivel, apenas 1 sera usado.
   }
   AtribuiBaseAtributo(16, TA_CARISMA, &proto);
   auto* ic = proto.add_info_classes();
@@ -2006,15 +2006,15 @@ TEST(TesteTalentoPericias, TesteDadosVidaAutomatico) {
   proto.mutable_info_talentos()->add_outros()->set_id("magia_silenciosa");
   proto.set_dados_vida_automatico(true);
   auto e = NovaEntidadeParaTestes(proto, TabelasCriando());
-  EXPECT_EQ(e->Proto().dados_vida(), "4d4+7+3+3");
+  // mago4: 4d4, (mente sobre materia primeiro nivel usa int +5 , constituicao +3, mente sobre materia com talento metamagico 1/cada +2, vitalidade +3.
+  EXPECT_EQ(e->Proto().dados_vida(), "4d4+5+3+2+3");
   EXPECT_TRUE(e->Proto().has_max_pontos_vida());
   EXPECT_GT(e->Proto().pontos_vida(), 0);
   proto.set_dados_vida_elite(true);
   e = NovaEntidadeParaTestes(proto, TabelasCriando());
-  EXPECT_EQ(e->Proto().dados_vida(), "4+3d4+7+3+3");
+  EXPECT_EQ(e->Proto().dados_vida(), "4+3d4+5+3+2+3");
   EXPECT_TRUE(e->Proto().has_max_pontos_vida());
   EXPECT_GT(e->Proto().pontos_vida(), 0);
-
 }
 
 namespace {
@@ -8889,6 +8889,27 @@ TEST(TesteTesouro, TesteSomaMoedas) {
   EXPECT_EQ(m.pc(), 0);
   EXPECT_EQ(m.pl(), 0);
   EXPECT_EQ(m.pe(), 0);
+}
+
+TEST(TotalModificadoresDadosVidaStringTest, TotalModificadoresDadosVidaStringHobgoblin) {
+  auto proto = TabelasCriando().ModeloEntidade("Hobgoblin").entidade();
+  EXPECT_EQ(TotalModificadoresDadosVidaString(proto), "+1");
+  EXPECT_EQ(TotalModificadoresDadosVida(proto), 1);
+}
+
+TEST(TotalModificadoresDadosVidaStringTest, TotalModificadoresDadosVidaStringOrcCapitaoElite) {
+  auto proto = TabelasCriando().ModeloEntidade("Orc Capitão Elite").entidade();
+  EXPECT_EQ(TotalModificadoresDadosVidaString(proto), "+7");
+  EXPECT_EQ(TotalModificadoresDadosVida(proto), 7);
+}
+
+TEST(TotalModificadoresDadosVidaStringTest, TotalModificadoresNegativos) {
+  auto proto = TabelasCriando().ModeloEntidade("Orc Capitão Elite").entidade();
+  proto.mutable_info_talentos()->add_gerais()->set_id("mente_sobre_materia");
+  AtribuiBaseAtributo(8, TA_CONSTITUICAO, &proto);
+  AtribuiBaseAtributo(12, TA_CARISMA, &proto);
+  EXPECT_EQ(TotalModificadoresDadosVidaString(proto), "+1-6");
+  EXPECT_EQ(TotalModificadoresDadosVida(proto), -5);
 }
 
 }  // namespace ent.
