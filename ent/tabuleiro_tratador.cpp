@@ -1708,6 +1708,10 @@ float Tabuleiro::TrataAcaoCriacao(
         case MQ_POR_NIVEL:
           quantidade *= NivelConjuradorParaAcao(*acao_proto, tabelas_.Feitico(da == nullptr ? "" : da->id_arma()), *entidade);
         break;
+        case ModificadorQuantidade_INT_MIN_SENTINEL_DO_NOT_USE_:
+        case ModificadorQuantidade_INT_MAX_SENTINEL_DO_NOT_USE_:
+          // Compilador feliz.
+          break;
       }
     } catch (...) {
       quantidade = -1;
@@ -2466,24 +2470,49 @@ float Tabuleiro::TrataPreAcaoComum(
     acao_proto->set_bem_sucedida(false);
     return atraso_s;
   }
-  if (entidade_origem.Proto().conjurada() && ArmaNatural(tabelas_.Arma(da.id_arma()))) {
-    const auto* ed = BuscaEntidade(id_entidade_destino);
-    if (ed != nullptr) {
+  const auto* ed = BuscaEntidade(id_entidade_destino);
+  if (ed != nullptr) {
+    std::vector<int> ids_unicos_santuario = IdsUnicosEvento(EFEITO_SANTUARIO, ed->Proto());
+    for (int id_santuario : ids_unicos_santuario) {
+      if (PossuiEvento(EFEITO_SANTUARIO_ATACANTE, absl::StrCat(id_santuario, ":falha"), entidade_origem.Proto())) {
+        AdicionaAcaoTextoLogado(entidade_origem.Id(), "Ação barrada por santuário", atraso_s);
+        acao_proto->set_bem_sucedida(false);
+        return atraso_s;
+      } else if (PossuiEvento(EFEITO_SANTUARIO_ATACANTE, absl::StrCat(id_santuario, ":sucesso"), entidade_origem.Proto())) {
+        // ja foi bem sucedido contra o santuario.
+        continue;
+      } else {
+        DadosAtaque da_santuario;
+        da_santuario.set_tipo_salvacao(TS_VONTADE);
+        const auto* santuario = AchaEvento(id_santuario, ed->Proto());
+        da_santuario.set_dificuldade_salvacao(santuario == nullptr || santuario->complementos().empty() ? 11 : santuario->complementos(0));
+        auto [nao_usado, entidade_salvou, texto_salvacao] = AtaqueVsSalvacao(0, da_santuario, entidade_origem, *ed);
+        if (entidade_salvou) {
+          AdicionaAcaoTextoLogado(entidade_origem.Id(), absl::StrCat("Salvou contra santuário: ", texto_salvacao), atraso_s);
+          atraso_s += 1.0f;
+          // TODO: adicionar EFEITO_SANTUARIO_ATACANTE com complemento id_santuario:sucesso.
+        } else {
+          AdicionaAcaoTextoLogado(entidade_origem.Id(), absl::StrCat("Falhou contra santuário: ", texto_salvacao), atraso_s);
+          acao_proto->set_bem_sucedida(false);
+          return atraso_s;
+          // TODO: adicionar EFEITO_SANTUARIO_ATACANTE com complemento id_santuario:falha.
+        }
+      }
+    }
+ 
+    if (entidade_origem.Proto().conjurada() && ArmaNatural(tabelas_.Arma(da.id_arma()))) {
       bool barrado = false;
       std::string razao;
       if (ed->PossuiEfeito(EFEITO_PROTECAO_CONTRA_MAL) && !ed->Boa()) {
         barrado = true;
         razao = "contra o mal";
-      }
-      if (ed->PossuiEfeito(EFEITO_PROTECAO_CONTRA_BEM) && !ed->Ma()) {
+      } else if (ed->PossuiEfeito(EFEITO_PROTECAO_CONTRA_BEM) && !ed->Ma()) {
         barrado = true;
         razao = "contra o bem";
-      }
-      if (ed->PossuiEfeito(EFEITO_PROTECAO_CONTRA_CAOS) && !ed->Ordeira()) {
+      } else if (ed->PossuiEfeito(EFEITO_PROTECAO_CONTRA_CAOS) && !ed->Ordeira()) {
         barrado = true;
         razao = "contra o caos";
-      }
-      if (ed->PossuiEfeito(EFEITO_PROTECAO_CONTRA_ORDEM) && !ed->Caotica()) {
+      } else if (ed->PossuiEfeito(EFEITO_PROTECAO_CONTRA_ORDEM) && !ed->Caotica()) {
         barrado = true;
         razao = "contra a ordem";
       }
