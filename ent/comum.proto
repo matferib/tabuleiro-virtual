@@ -1153,7 +1153,7 @@ message ItemTesouroProto {
 }
 
 // Alguns estados são mantidos nesta variável.
-// Proximo id: 74.
+// Proximo id: 75.
 message ParametrosDesenho {
   // Identificador da proxima luz dinamica usada. A luz zero é usado para iluminação ambiente direcional.
   int32 luz_corrente = 1 [default=1];
@@ -1208,6 +1208,7 @@ message ParametrosDesenho {
   Posicao translacao_efeito = 52;
   // Caso verdadeiro, a textura sempre ficara de frente para a camera.
   bool texturas_sempre_de_frente = 16 [default=true];
+  float min_cos_textura_entidade = 74;
   // Posicao do olho.
   Posicao pos_olho = 17;
   // Desenhar acoes de jogadores.

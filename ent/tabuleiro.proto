@@ -22,7 +22,7 @@ message Olho {
 }
 
 // Opcoes pessoais.
-// Next id: 36
+// Next id: 37
 message OpcoesProto {
   bool mostra_fps = 1 [default=false];
   bool texturas_sempre_de_frente = 2 [default=true];
@@ -73,6 +73,8 @@ message OpcoesProto {
   // Quanto o personagem com visao na penumbra ve mais.
   float multiplicador_penumbra = 32 [default=1.1];
   bool desenha_raio_acao_corrente = 35 [default=true];
+  // O cosseno minimo ao desenhar a textura da entidade, para elas sofrerem menos a iluminacao direcional.
+  float min_cos_textura_entidade = 36 [default=0.3];
 }
 
 // Mensagem enviada para os clientes de um jogo.
