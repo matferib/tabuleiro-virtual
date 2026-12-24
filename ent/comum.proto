@@ -17,6 +17,12 @@ message Moedas {
   int32 pe = 5;
 }
 
+// Componentes ordinarios por tipo de item magico.
+message ComponentesMetamagicos {
+  int32 pergaminhos_po = 1;
+  int32 pocoes_po = 2;
+}
+
 // Um modelo generico baseado em nivel.
 enum ModeloGenerico {
   MG_UM = 0;
@@ -72,7 +78,7 @@ enum TamanhoEntidade {
 
 // Os efeitos sao tabelados. Na tabela, existe uma tabela de efeito que define o
 // que cada um faz. Outros sao hardcoded.
-// Proximo id: 163.
+// Proximo id: 164.
 enum TipoEfeito {
   EFEITO_OUTRO = 0;     // evento sem efeito conhecido.
   EFEITO_INVALIDO = -1;
@@ -113,6 +119,8 @@ enum TipoEfeito {
   EFEITO_SUPORTAR_ELEMENTOS = 28;
   EFEITO_RESISTENCIA_ELEMENTOS = 29;
   EFEITO_SANTUARIO = 30;
+  // Atacou alguem com santuario: ou nao pode mais atacar, ou não é mais afetado por aquele santuario.
+  EFEITO_SANTUARIO_ATACANTE = 163;
   // Complemento é o rotulo.
   EFEITO_ABENCOAR_ARMA = 31;
   EFEITO_BENCAO = 64;
