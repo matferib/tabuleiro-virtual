@@ -173,6 +173,7 @@ std::string NomeTesouro(ent::TipoTesouro tipo) {
     case ent::TT_ARMADURA: return "Armadura";
     case ent::TT_ESCUDO: return "Escudo";
     case ent::TT_MOEDAS: return "Moedas";
+    case ent::TT_COMPONENTES_METAMAGICOS: return "Componentes Metamágicos";
     default: return absl::StrFormat("Inválido: %d", tipo);
   }
 }
@@ -186,7 +187,7 @@ void InterfaceGrafica::TrataEscolherTipoTesouro(const ntf::Notificacao& notifica
   for (ent::TipoTesouro tipo : { ent::TT_ANEL, ent::TT_MANTO, ent::TT_LUVAS, ent::TT_BRACADEIRAS,
                                  ent::TT_POCAO, ent::TT_AMULETO, ent::TT_BOTAS, ent::TT_CHAPEU,
                                  ent::TT_PERGAMINHO_ARCANO, ent::TT_PERGAMINHO_DIVINO, ent::TT_ITEM_MUNDANO,
-                                 ent::TT_ARMA, ent::TT_ARMADURA, ent::TT_ESCUDO, ent::TT_VARINHA, ent::TT_MOEDAS }) {
+                                 ent::TT_ARMA, ent::TT_ARMADURA, ent::TT_ESCUDO, ent::TT_VARINHA, ent::TT_MOEDAS, ent::TT_COMPONENTES_METAMAGICOS }) {
     if (ent::TipoItem_IsValid(tipo)) {
       const auto& itens = ent::ItensProto(static_cast<ent::TipoItem>(tipo), notificacao.entidade());
       if (itens.empty()) continue;
@@ -194,6 +195,10 @@ void InterfaceGrafica::TrataEscolherTipoTesouro(const ntf::Notificacao& notifica
       mapa_indice_tipo.push_back(tipo);
     } else if (tipo == ent::TT_MOEDAS) {
       if (!PossuiMoedas(notificacao.entidade())) continue;
+      nomes_itens.push_back({NomeTesouro(tipo), tipo});
+      mapa_indice_tipo.push_back(tipo);
+    } else if (tipo == ent::TT_COMPONENTES_METAMAGICOS) {
+      if (!PossuiComponentesMetamagicos(notificacao.entidade())) continue;
       nomes_itens.push_back({NomeTesouro(tipo), tipo});
       mapa_indice_tipo.push_back(tipo);
     } else {
