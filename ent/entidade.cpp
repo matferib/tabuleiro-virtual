@@ -2350,6 +2350,10 @@ float Entidade::CalculaMultiplicador(TamanhoEntidade tamanho) {
     case ent::TM_ENORME: return 3.0f;
     case ent::TM_IMENSO: return 4.0f;
     case ent::TM_COLOSSAL: return 5.0f;
+    case TamanhoEntidade_INT_MIN_SENTINEL_DO_NOT_USE_:
+    case TamanhoEntidade_INT_MAX_SENTINEL_DO_NOT_USE_:
+      LOG(ERROR) << "Compilador feliz Entidade::CalculaMultiplicador: " << tamanho;
+      return 1.0f;
   }
   LOG(ERROR) << "Tamanho inválido: " << tamanho;
   return 1.0f;
