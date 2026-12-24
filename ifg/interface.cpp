@@ -44,6 +44,7 @@ std::string StringDuracao(ent::ModificadorRodadas mr) {
     case ent::MR_RODADAS_NIVEL: return "rodadas/nível";
     case ent::MR_MINUTOS_NIVEL: return "minutos/nível";
     case ent::MR_10_MINUTOS_NIVEL: return "10 minutos/nível";
+    case ent::MR_20_MINUTOS_NIVEL: return "20 minutos/nível";
     case ent::MR_HORAS_NIVEL: return "horas/nível";
     case ent::MR_2_HORAS_NIVEL: return "2 horas/nível";
     case ent::MR_1_RODADA_A_CADA_3_NIVEIS_MAX_6: return "1 rodada/3 níveis (max 6)";
@@ -57,6 +58,9 @@ std::string StringDuracao(ent::ModificadorRodadas mr) {
     case ent::MR_MOD_CARISMA: return "modificador de carisma";
     case ent::MR_DRENAR_FORCA_VITAL: return "10 minutos/nivel do alvo";
     case ent::MR_1_RODADA_A_CADA_2_NIVEIS: return "1 rodada/2 níveis";
+    case ent::ModificadorRodadas_INT_MIN_SENTINEL_DO_NOT_USE_:
+    case ent::ModificadorRodadas_INT_MAX_SENTINEL_DO_NOT_USE_:
+      LOG(ERROR) << "Compilador feliz: StringDuracao: " << mr;
   }
   // Nao deveria chegar aqui.
   return "desconhecida";
@@ -198,7 +202,7 @@ void InterfaceGrafica::TrataEscolherTipoTesouro(const ntf::Notificacao& notifica
       nomes_itens.push_back({NomeTesouro(tipo), tipo});
       mapa_indice_tipo.push_back(tipo);
     } else if (tipo == ent::TT_COMPONENTES_METAMAGICOS) {
-      if (!PossuiComponentesMetamagicos(notificacao.entidade())) continue;
+      if (!PossuiIngredientesMetamagicos(notificacao.entidade())) continue;
       nomes_itens.push_back({NomeTesouro(tipo), tipo});
       mapa_indice_tipo.push_back(tipo);
     } else {
