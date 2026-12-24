@@ -3556,7 +3556,7 @@ void Tabuleiro::DeserializaIniciativas(const TabuleiroProto& tabuleiro) {
   iniciativas_.clear();
   iniciativas_.reserve(tabuleiro.entidade_size());
   for (const auto& entidade : tabuleiro.entidade()) {
-    DadosIniciativa dados;
+    DadosListaIniciativa dados;
     dados.id = entidade.id();
     if (entidade.has_iniciativa()) {
       dados.iniciativa = entidade.iniciativa();
@@ -3578,7 +3578,7 @@ void Tabuleiro::DeserializaIniciativas(const TabuleiroProto& tabuleiro) {
 }
 
 void Tabuleiro::SerializaIniciativas(TabuleiroProto* tabuleiro) const {
-  for (const DadosIniciativa& di : iniciativas_) {
+  for (const DadosListaIniciativa& di : iniciativas_) {
     if (di.id_unico_evento == -1) {
       SerializaIniciativaParaEntidade(di, tabuleiro->add_entidade());
     } else {
@@ -3589,13 +3589,13 @@ void Tabuleiro::SerializaIniciativas(TabuleiroProto* tabuleiro) const {
   tabuleiro->set_iniciativa_valida(iniciativa_valida_);
 }
 
-void Tabuleiro::SerializaIniciativaParaEntidade(const DadosIniciativa& di, EntidadeProto* e) const {
+void Tabuleiro::SerializaIniciativaParaEntidade(const DadosListaIniciativa& di, EntidadeProto* e) const {
   e->set_id(di.id);
   e->set_iniciativa(di.iniciativa);
   e->set_modificador_iniciativa(di.modificador);
 }
 
-void Tabuleiro::SerializaIniciativaParaEventoDeEntidade(const DadosIniciativa& di, EntidadeProto* e) const {
+void Tabuleiro::SerializaIniciativaParaEventoDeEntidade(const DadosListaIniciativa& di, EntidadeProto* e) const {
   e->set_id(di.id);
   auto* evento = e->add_evento();
   evento->set_iniciativa(di.iniciativa);
@@ -5866,7 +5866,7 @@ struct PairHash {
 
 // Do maior para menor: iniciativa, modificador, ser evento.
 // static
-bool Tabuleiro::IniciativaNovaTemMenorPrioridade(int iniciativa, int modificador_iniciativa, const std::optional<int>& id_unico_evento, const DadosIniciativa& di) {
+bool Tabuleiro::IniciativaNovaTemMenorPrioridade(int iniciativa, int modificador_iniciativa, const std::optional<int>& id_unico_evento, const DadosListaIniciativa& di) {
   return (iniciativa < di.iniciativa ||
          (iniciativa == di.iniciativa && modificador_iniciativa < di.modificador) ||
          (iniciativa == di.iniciativa && modificador_iniciativa == di.modificador && !id_unico_evento.has_value() && di.id_unico_evento != ID_UNICO_INVALIDO));
@@ -5878,8 +5878,8 @@ void Tabuleiro::AtualizaIniciativas() {
   // Casos a se considerar: adicao de nova entidade, adicao de novo evento, atualizacao e remocao.
   bool atualizar_remoto = false;
   // chave é id da entidade + id unico do evento.
-  std::unordered_map<std::pair<unsigned int, int>, DadosIniciativa*, PairHash> mapa_iniciativas;
-  for (DadosIniciativa& di : iniciativas_) {
+  std::unordered_map<std::pair<unsigned int, int>, DadosListaIniciativa*, PairHash> mapa_iniciativas;
+  for (DadosListaIniciativa& di : iniciativas_) {
     if (mapa_iniciativas.contains(std::make_pair(di.id, di.id_unico_evento))) {
       LOG(WARNING) << "mapa ja contem (" << di.id << "," << di.id_unico_evento << ")";
     }
@@ -5965,7 +5965,7 @@ void Tabuleiro::AtualizaIniciativas() {
 
   // Remove os nao marcados como presente.
   for (int i = 0; i < (int)iniciativas_.size();) {
-    DadosIniciativa& di = iniciativas_[i];
+    DadosListaIniciativa& di = iniciativas_[i];
     if (!di.presente) {
       // Iniciativa nao esta mais presente.
       VLOG(1) << "Removendo iniciativa i=" << i << ", indice antes: " << indice_iniciativa_
@@ -5991,7 +5991,7 @@ void Tabuleiro::AtualizaIniciativas() {
     while (posicao < (int)iniciativas_.size() && IniciativaNovaTemMenorPrioridade(iniciativa, modificador_iniciativa, id_unico_evento, iniciativas_[posicao])) {
       ++posicao;
     }
-    DadosIniciativa di;
+    DadosListaIniciativa di;
     di.id = entidade->Id();
     di.iniciativa = iniciativa;
     di.modificador = modificador_iniciativa;

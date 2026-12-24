@@ -1915,7 +1915,8 @@ float Tabuleiro::TrataAcaoIndividual(
       std::tie(texto_falha_alcance, realiza_acao, distancia_m) =
           VerificaAlcanceMunicao(*acao_proto, *entidade_origem, *entidade_destino, pos_alvo);
       if (!realiza_acao) {
-        AdicionaAcaoTextoLogado(entidade_origem->Id(), texto_falha_alcance);
+        AdicionaAcaoTextoLogado(entidade_origem->Id(), texto_falha_alcance, atraso_s);
+        atraso_s += 1.0f;
         return atraso_s;
       }
     }
@@ -1931,7 +1932,8 @@ float Tabuleiro::TrataAcaoIndividual(
       PreencheNotificacaoRecarregamento(*entidade_origem, da, n_carregamento.get(), grupo_desfazer->add_notificacao());
       AdicionaAcaoTextoLogado(
           entidade_origem->Id(),
-          absl::StrFormat("recarregando (%s)", StringTipoCarregamento(arma.carregamento().tipo_carregamento()).c_str()));
+          absl::StrFormat("recarregando (%s)", StringTipoCarregamento(arma.carregamento().tipo_carregamento()).c_str()), atraso_s);
+      atraso_s += 1.0f;
       central_->AdicionaNotificacao(n_carregamento.release());
       return atraso_s;
     }
@@ -2425,6 +2427,20 @@ void Tabuleiro::AtualizaEsquivaAoAtacar(const Entidade& entidade_origem, unsigne
   }
 }
 
+namespace {
+
+// Considero ofensiva toda acao que tiver delta pv negativo ou dificuldade de salvacao.
+// TODO: ha feiticos que sao ofensivos e nao permitem salvacao.
+bool AcaoOfensiva(const AcaoProto& acao_proto, const DadosAtaque& da) {
+  if (da.cura()) return false;
+  return
+        !da.dano().empty() ||  // nao eh cura e tem dano.
+        acao_proto.permite_ataque_vs_defesa() || da.has_dificuldade_salvacao() ||  // se tem defesa ou salvacao, vamos assumir coisa ruim.
+        (c_any_of(acao_proto.efeitos_adicionais(), [](const AcaoProto::EfeitoAdicional& ea) { return ea.efeito() == EFEITO_MORTE; }));
+}
+
+}  // namespace
+
 float Tabuleiro::TrataPreAcaoComum(
     float atraso_s, const Posicao& pos_entidade, const Posicao& pos_tabuleiro, const Entidade& entidade_origem, unsigned int id_entidade_destino,
     AcaoProto* acao_proto, ntf::Notificacao* grupo_desfazer) {
@@ -2472,30 +2488,51 @@ float Tabuleiro::TrataPreAcaoComum(
   }
   const auto* ed = BuscaEntidade(id_entidade_destino);
   if (ed != nullptr) {
-    std::vector<int> ids_unicos_santuario = IdsUnicosEvento(EFEITO_SANTUARIO, ed->Proto());
-    for (int id_santuario : ids_unicos_santuario) {
-      if (PossuiEvento(EFEITO_SANTUARIO_ATACANTE, absl::StrCat(id_santuario, ":falha"), entidade_origem.Proto())) {
-        AdicionaAcaoTextoLogado(entidade_origem.Id(), "Ação barrada por santuário", atraso_s);
-        acao_proto->set_bem_sucedida(false);
-        return atraso_s;
-      } else if (PossuiEvento(EFEITO_SANTUARIO_ATACANTE, absl::StrCat(id_santuario, ":sucesso"), entidade_origem.Proto())) {
-        // ja foi bem sucedido contra o santuario.
-        continue;
-      } else {
-        DadosAtaque da_santuario;
-        da_santuario.set_tipo_salvacao(TS_VONTADE);
-        const auto* santuario = AchaEvento(id_santuario, ed->Proto());
-        da_santuario.set_dificuldade_salvacao(santuario == nullptr || santuario->complementos().empty() ? 11 : santuario->complementos(0));
-        auto [nao_usado, entidade_salvou, texto_salvacao] = AtaqueVsSalvacao(0, da_santuario, entidade_origem, *ed);
-        if (entidade_salvou) {
-          AdicionaAcaoTextoLogado(entidade_origem.Id(), absl::StrCat("Salvou contra santuário: ", texto_salvacao), atraso_s);
-          atraso_s += 1.0f;
-          // TODO: adicionar EFEITO_SANTUARIO_ATACANTE com complemento id_santuario:sucesso.
-        } else {
-          AdicionaAcaoTextoLogado(entidade_origem.Id(), absl::StrCat("Falhou contra santuário: ", texto_salvacao), atraso_s);
+    if (AcaoOfensiva(*acao_proto, da)) {
+      std::vector<int> ids_unicos_santuario = IdsUnicosEvento(EFEITO_SANTUARIO, ed->Proto());
+      constexpr char kSantuarioSucesso[] = ":sucesso";
+      constexpr char kSantuarioFalha[] = ":falha";
+      for (int id_santuario : ids_unicos_santuario) {
+        if (PossuiEvento(EFEITO_SANTUARIO_ATACANTE, absl::StrCat(id_santuario, kSantuarioFalha), entidade_origem.Proto())) {
+          AdicionaAcaoTextoLogado(entidade_origem.Id(), "Ação barrada por santuário", atraso_s);
           acao_proto->set_bem_sucedida(false);
           return atraso_s;
-          // TODO: adicionar EFEITO_SANTUARIO_ATACANTE com complemento id_santuario:falha.
+        } else if (PossuiEvento(EFEITO_SANTUARIO_ATACANTE, absl::StrCat(id_santuario, kSantuarioSucesso), entidade_origem.Proto())) {
+          // ja foi bem sucedido contra o santuario.
+          AdicionaAcaoTextoLogado(entidade_origem.Id(), ids_unicos_santuario.size() == 1 ? "Já superou santuário" : "Superou um santuario (há outros)", atraso_s);
+          atraso_s += 1.0f;
+          continue;
+        } else {
+          DadosAtaque da_santuario;
+          da_santuario.set_tipo_salvacao(TS_VONTADE);
+          const auto* santuario = AchaEvento(id_santuario, ed->Proto());
+          if (santuario == nullptr) {
+            // Nao deveria acontecer, mas better safe than sorry.
+            santuario = &EntidadeProto::Evento::default_instance();
+          }
+          da_santuario.set_dificuldade_salvacao(santuario->complementos().empty() ? 11 : santuario->complementos(0));
+          auto [nao_usado, entidade_salvou, texto_salvacao] = AtaqueVsSalvacao(0, da_santuario, entidade_origem, *ed);
+          std::vector<int> ids_unicos_origem = IdsUnicosEntidade(entidade_origem);
+          if (entidade_salvou) {
+            AdicionaAcaoTextoLogado(entidade_origem.Id(), absl::StrCat("Salvou contra santuário: ", texto_salvacao), atraso_s);
+            atraso_s += 1.0f;
+            ntf::Notificacao n;
+            PreencheNotificacaoEventoComComplementoStr(
+                entidade_origem.Id(), DadosIniciativa{santuario->iniciativa(), santuario->modificador_iniciativa()}, "santuario", EFEITO_SANTUARIO_ATACANTE,
+                absl::StrCat(id_santuario, kSantuarioSucesso), santuario->rodadas(), &ids_unicos_origem, &n, grupo_desfazer == nullptr ? nullptr : grupo_desfazer->add_notificacao());
+            TrataNotificacao(n);
+            // Passou nesta, mas pode ter outros santuarios.
+            continue;
+          } else {
+            AdicionaAcaoTextoLogado(entidade_origem.Id(), absl::StrCat("Falhou contra santuário: ", texto_salvacao), atraso_s);
+            acao_proto->set_bem_sucedida(false);
+            ntf::Notificacao n;
+            PreencheNotificacaoEventoComComplementoStr(
+                entidade_origem.Id(), DadosIniciativa{santuario->iniciativa(), santuario->modificador_iniciativa()}, "santuario", EFEITO_SANTUARIO_ATACANTE,
+                absl::StrCat(id_santuario, kSantuarioFalha), santuario->rodadas(), &ids_unicos_origem, &n, grupo_desfazer == nullptr ? nullptr : grupo_desfazer->add_notificacao());
+            TrataNotificacao(n);
+            return atraso_s;
+          }
         }
       }
     }

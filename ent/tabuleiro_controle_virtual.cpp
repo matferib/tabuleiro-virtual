@@ -1718,7 +1718,7 @@ void Tabuleiro::DesenhaIniciativas() {
   raster_y -= (altura_fonte + 2);
   int num_desenhadas = 0;
 
-  std::vector<DadosIniciativa> entidades_na_ordem_desenho;
+  std::vector<DadosListaIniciativa> entidades_na_ordem_desenho;
   entidades_na_ordem_desenho.reserve(iniciativas_.size());
   entidades_na_ordem_desenho.insert(entidades_na_ordem_desenho.end(), iniciativas_.begin() + indice_corrigido, iniciativas_.end());
   entidades_na_ordem_desenho.insert(entidades_na_ordem_desenho.end(), iniciativas_.begin(), iniciativas_.begin() + indice_corrigido);

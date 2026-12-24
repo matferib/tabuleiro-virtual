@@ -703,7 +703,8 @@ class Tabuleiro : public ntf::Receptor {
   const Olho& CameraCorrente() const { return olho_; }
 
  private:
-  struct DadosIniciativa {
+  // Para nao confundor com DadosIniciativa do util.h.
+  struct DadosListaIniciativa {
     unsigned int id;  // entidade.
     int id_unico_evento = -1;  // para eventos.
     int iniciativa;
@@ -712,7 +713,7 @@ class Tabuleiro : public ntf::Receptor {
   };
 
   /** Retorna true se a nova iniciativa sendo testada tem menos prioridade que a passada em di. */
-  static bool IniciativaNovaTemMenorPrioridade(int iniciativa, int modificador_iniciativa, const std::optional<int>& id_unico_evento, const DadosIniciativa& di);
+  static bool IniciativaNovaTemMenorPrioridade(int iniciativa, int modificador_iniciativa, const std::optional<int>& id_unico_evento, const DadosListaIniciativa& di);
 
   /** Quando entidades sao adicionadas, isso pode ocorrer de formas diferentes:
   * - Varias entidades como notificacoes separadas de TN_ADICIONAR_ENTIDADE (colar, deserializar): neste caso, cada entidade vira com entidade preenchida na notificacao.
@@ -1308,8 +1309,8 @@ class Tabuleiro : public ntf::Receptor {
 
   void DeserializaIniciativas(const TabuleiroProto& tabuleiro);
   void SerializaIniciativas(TabuleiroProto* tabuleiro) const;
-  void SerializaIniciativaParaEntidade(const DadosIniciativa& di, EntidadeProto* e) const;
-  void SerializaIniciativaParaEventoDeEntidade(const DadosIniciativa& di, EntidadeProto* e) const;
+  void SerializaIniciativaParaEntidade(const DadosListaIniciativa& di, EntidadeProto* e) const;
+  void SerializaIniciativaParaEventoDeEntidade(const DadosListaIniciativa& di, EntidadeProto* e) const;
 
   unsigned int IdCameraPresa() const { return ids_camera_presa_.empty() ? Entidade::IdInvalido : ids_camera_presa_.front(); }
   bool IdPresoACamera(unsigned int id) const {
@@ -1623,7 +1624,7 @@ class Tabuleiro : public ntf::Receptor {
   // Qual iniciativa eh a corrente. -1 para nenhuma.
   int indice_iniciativa_;
   // Iniciativas ordenadas.
-  std::vector<DadosIniciativa> iniciativas_;
+  std::vector<DadosListaIniciativa> iniciativas_;
 
   // String de informacao geral para display. Normalmente temporizada.
   // Nao escrever diretamente aqui. Ver funcao EscreveInfoGeral.
