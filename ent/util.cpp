@@ -6537,6 +6537,11 @@ void AtribuiMoedasOuZeraSeVazio(const Moedas& moedas_receber, Moedas* moedas_fin
   moedas_final->set_pl(moedas_receber.pl());
 }
 
+void AtribuiComponentesMetamagicosOuZeraSeVazio(const ComponentesMetamagicos& receber, ComponentesMetamagicos* comp_final) {
+  comp_final->set_pergaminhos_po(receber.pergaminhos_po());
+  comp_final->set_pocoes_po(receber.pocoes_po());
+}
+
 void AtribuiTesouroTodoOuCriaVazios(
     const EntidadeProto::DadosTesouro& tesouro_receber, EntidadeProto::DadosTesouro* tesouro_final) {
   AtribuiTesouroOuCriaVazio(tesouro_receber.pocoes(), tesouro_final->mutable_pocoes());
@@ -6556,6 +6561,7 @@ void AtribuiTesouroTodoOuCriaVazios(
   AtribuiTesouroOuCriaVazio(tesouro_receber.itens_mundanos(), tesouro_final->mutable_itens_mundanos());
   AtribuiTesouroOuCriaVazio(tesouro_receber.varinhas(), tesouro_final->mutable_varinhas());
   AtribuiMoedasOuZeraSeVazio(tesouro_receber.moedas(), tesouro_final->mutable_moedas());
+  AtribuiComponentesMetamagicosOuZeraSeVazio(tesouro_receber.componentes_metamagicos(), tesouro_final->mutable_componentes_metamagicos());
 }
 
 template <typename T>
@@ -6689,6 +6695,14 @@ void MergeMensagemMoedas(const Moedas& moedas, std::string* texto) {
   texto->resize(texto->size() - 2);
 }
 
+void MergeMensagemComponentesMetamagicos(const ComponentesMetamagicos& mm, std::string* texto) {
+  if (mm.pergaminhos_po() <= 0 && mm.pocoes_po() <= 0) return;
+  texto->append("\n");
+  if (mm.pergaminhos_po() > 0) { texto->append(absl::StrFormat("Componentes de pergaminho: %d PO, ", mm.pergaminhos_po())); }
+  if (mm.pocoes_po() > 0) { texto->append(absl::StrFormat("Componentes de pocoes: %d PO, ", mm.pocoes_po())); }
+  texto->resize(texto->size() - 2);
+}
+
 void MergeMensagensTesouro(const EntidadeProto::DadosTesouro& tesouro, const Tabelas& tabelas, std::string* texto) {
   // Os lambdas aqui devem ter o retorno explicit, caso contrario o C++ assumira copia e a referencia retornada pela funcao ficara invalida.
   MergeMensagemTesouro(TIPO_POCAO, tesouro.pocoes(), texto);
@@ -6708,6 +6722,7 @@ void MergeMensagensTesouro(const EntidadeProto::DadosTesouro& tesouro, const Tab
   MergeMensagemArmaArmaduraOuEscudo(TT_ARMADURA, tesouro.armaduras(), texto);
   MergeMensagemArmaArmaduraOuEscudo(TT_ESCUDO, tesouro.escudos(), texto);
   MergeMensagemMoedas(tesouro.moedas(), texto);
+  MergeMensagemComponentesMetamagicos(tesouro.componentes_metamagicos(), texto);
 }
 
 void LimpaMoedas(Moedas* moedas) {
@@ -6749,6 +6764,9 @@ void DoadorPerdeTesouroTipo(TipoTesouro tipo, const Entidade& doador, EntidadePr
   } else if (tipo == TT_MOEDAS) {
     AtribuiMoedasOuZeraSeVazio(doador.Proto().tesouro().moedas(), e_antes->mutable_tesouro()->mutable_moedas());  // Copia o que tinha antes.
     AtribuiMoedasOuZeraSeVazio(Moedas::default_instance(), e_depois->mutable_tesouro()->mutable_moedas());  // Zera depois.
+  } else if (tipo == TT_COMPONENTES_METAMAGICOS) {
+    AtribuiComponentesMetamagicosOuZeraSeVazio(doador.Proto().tesouro().componentes_metamagicos(), e_antes->mutable_tesouro()->mutable_componentes_metamagicos());  // Copia o que tinha antes.
+    AtribuiComponentesMetamagicosOuZeraSeVazio(ComponentesMetamagicos::default_instance(), e_depois->mutable_tesouro()->mutable_componentes_metamagicos());  // Zera depois.
   } else {
     AtribuiTesouroOuCriaVazio(ArmasArmadurasOuEscudosProto(tipo, doador.Proto()), ArmasArmadurasOuEscudosProtoMutavel(tipo, e_antes));
     auto* itens_perdidos = ArmasArmadurasOuEscudosProtoMutavel(tipo, e_depois);
@@ -6765,6 +6783,11 @@ void ReceptorGanhaTesouroDoadoTipo(TipoTesouro tipo, const Entidade& receptor, c
   } else if (tipo == TT_MOEDAS) {
     AtribuiMoedasOuZeraSeVazio(receptor.Proto().tesouro().moedas(), e_antes->mutable_tesouro()->mutable_moedas());  // Copia o que tinha antes.
     AtribuiMoedasOuZeraSeVazio(SomaMoedas(doador.Proto().tesouro().moedas(), receptor.Proto().tesouro().moedas()), e_depois->mutable_tesouro()->mutable_moedas());  // Recebe do doador, somando.
+  } else if (tipo == TT_COMPONENTES_METAMAGICOS) {
+    AtribuiComponentesMetamagicosOuZeraSeVazio(receptor.Proto().tesouro().componentes_metamagicos(), e_antes->mutable_tesouro()->mutable_componentes_metamagicos());  // Copia o que tinha antes.
+    AtribuiComponentesMetamagicosOuZeraSeVazio(
+       SomaComponentesMetamagicos(doador.Proto().tesouro().componentes_metamagicos(), receptor.Proto().tesouro().componentes_metamagicos()),
+       e_depois->mutable_tesouro()->mutable_componentes_metamagicos());  // Recebe do doador, somando.
   } else {
     AtribuiTesouroOuCriaVazio(ArmasArmadurasOuEscudosProto(tipo, receptor.Proto()), ArmasArmadurasOuEscudosProtoMutavel(tipo, e_antes));
     MergeTesouro(ArmasArmadurasOuEscudosProto(tipo, receptor.Proto()), ArmasArmadurasOuEscudosProto(tipo, doador.Proto()), ArmasArmadurasOuEscudosProtoMutavel(tipo, e_depois));
@@ -6778,6 +6801,8 @@ std::string GeraMensagemTesouroDoado(TipoTesouro tipo, const Entidade& doador) {
     MergeMensagemTesouro(static_cast<TipoItem>(tipo), tesouro_doador, &texto);
   } else if (tipo == TT_MOEDAS) {
     MergeMensagemMoedas(doador.Proto().tesouro().moedas(), &texto);
+  } else if (tipo == TT_COMPONENTES_METAMAGICOS) {
+    MergeMensagemComponentesMetamagicos(doador.Proto().tesouro().componentes_metamagicos(), &texto);
   } else {
     MergeMensagemArmaArmaduraOuEscudo(tipo, ArmasArmadurasOuEscudosProto(tipo, doador.Proto()), &texto);
   }
@@ -7531,6 +7556,14 @@ bool PossuiMoedas(const Moedas& moedas) {
   return moedas.po() + moedas.pp() + moedas.pc() + moedas.pl() + moedas.pe() > 0;
 }
 
+bool PossuiComponentesMetamagicos(const EntidadeProto& entidade) {
+  return PossuiComponentesMetamagicos(entidade.tesouro().componentes_metamagicos());
+}
+
+bool PossuiComponentesMetamagicos(const ComponentesMetamagicos& mm) {
+  return mm.pergaminhos_po() + mm.pocoes_po() > 0;
+}
+
 Moedas SomaMoedas(const Moedas& m1, const Moedas& m2) {
   Moedas moedas;
   moedas.set_po(m1.po() + m2.po());
@@ -7541,8 +7574,19 @@ Moedas SomaMoedas(const Moedas& m1, const Moedas& m2) {
   return moedas;
 }
 
+ComponentesMetamagicos SomaComponentesMetamagicos(const ComponentesMetamagicos& m1, const ComponentesMetamagicos& m2) {
+  ComponentesMetamagicos mm;
+  mm.set_pergaminhos_po(m1.pergaminhos_po() + m2.pergaminhos_po());
+  mm.set_pocoes_po(m1.pocoes_po() + m2.pocoes_po());
+  return mm;
+}
+
 Moedas SomaMoedas(const EntidadeProto& e1, const EntidadeProto& e2) {
   return SomaMoedas(e1.tesouro().moedas(), e2.tesouro().moedas());
+}
+
+ComponentesMetamagicos SomaComponentesMetamagicos(const EntidadeProto& e1, const EntidadeProto& e2) {
+  return SomaComponentesMetamagicos(e1.tesouro().componentes_metamagicos(), e2.tesouro().componentes_metamagicos());
 }
 
 int ComputaDeltaPontosVida(const Entidade& ea, const Entidade& ed) {
