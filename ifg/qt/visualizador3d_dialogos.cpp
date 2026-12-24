@@ -19,6 +19,7 @@
 #include <algorithm>
 #include <cmath>
 #include <functional>
+#include <set>
 #include <stdexcept>
 #include <string>
 
@@ -476,10 +477,19 @@ void AbreDialogoHistoricoDadosVida(QWidget* pai, ent::EntidadeProto* proto_retor
     tabela->setItem(row++, 1, new QTableWidgetItem(absl::StrCat(dv.valor_rolado()).c_str()));
   }
   lambda_connect(gerador.botao_adicionar_dado, SIGNAL(clicked()), [&gerador] () {
-    gerador.tabela_dados->setRowCount(gerador.tabela_dados->rowCount() + 1);
+    gerador.tabela_dados->insertRow(gerador.tabela_dados->rowCount());
     gerador.tabela_dados->selectRow(gerador.tabela_dados->rowCount() - 1);
   });
   lambda_connect(gerador.botao_remover_dado, SIGNAL(clicked()), [&gerador] () {
+    if (gerador.tabela_dados->rowCount() == 0) return;
+    auto selected_items = gerador.tabela_dados->selectedItems();
+    std::set<int, std::greater<int>> rows_to_delete;
+    for (const auto& item : selected_items) {
+      rows_to_delete.insert(item->row());
+    }
+    for (int row : rows_to_delete) {
+      gerador.tabela_dados->removeRow(row);
+    }
   });
   auto res = dialogo->exec();
   if (res == QDialog::Rejected) {
@@ -487,13 +497,16 @@ void AbreDialogoHistoricoDadosVida(QWidget* pai, ent::EntidadeProto* proto_retor
   }
   proto_retornado->clear_dados_vida_rolados();
   int total = 0;
-  for (int row = 0; row < tabela->rowCount(); ++row) {
+  std::vector<int> mod_niveis = ent::ModificadoresDadosVidaPorNivel(*proto_retornado);
+  for (int row = 0; row < gerador.tabela_dados->rowCount(); ++row) {
+    int mod_nivel = row <= static_cast<int>(mod_niveis.size()) ? mod_niveis[row] : 0;
     auto* dvr = proto_retornado->add_dados_vida_rolados();
-    dvr->set_nfaces(tabela->item(row, 0)->text().toUInt());
-    dvr->set_valor_rolado(tabela->item(row, 1)->text().toUInt());
-    total += dvr->valor_rolado();
+    dvr->set_nfaces(std::clamp(gerador.tabela_dados->item(row, 0)->text().toInt(), 1, 12));
+    dvr->set_valor_rolado(std::clamp(gerador.tabela_dados->item(row, 1)->text().toInt(), 1, dvr->nfaces()));
+    // Minimo de 1 por nivel.
+    total += std::max(dvr->valor_rolado() + mod_nivel, 1);
   }
-  total += ent::TotalModificadoresDadosVida(*proto_retornado);
+  total += ent::ModificadoresDadosVidaFixos(*proto_retornado);
   proto_retornado->set_max_pontos_vida(total);
 }
 
