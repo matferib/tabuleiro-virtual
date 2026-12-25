@@ -191,6 +191,14 @@ class Terreno {
     return ((x_quad + y_quad) % 2) != 0;
   }
 
+  // Retorna a normal na quina passada.
+  Vector3 Normal(int x_quad, int y_quad, int num_x_quad) {
+    int indice = IndicePontoTabuleiro(x_quad, y_quad, num_x_quad);
+    if (indice >=  pontos_.size()) return  Vector3(0.f, 0.f, 1.0f);
+    const auto& dp = *pontos_[indice];
+    return Vector3(dp.nx, dp.ny, dp.nz);
+  }
+
  private:
   // Verifica se um ponto existe.
   bool PontoExiste(int x_quad, int y_quad, bool xorigem, bool yorigem) const {

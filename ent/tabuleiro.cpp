@@ -4468,6 +4468,7 @@ void Tabuleiro::RegeraVboTabuleiro() {
 
   // Regera a grade.
   std::vector<float> coordenadas_grade;
+  std::vector<float> coordenadas_normal_grade;
   std::vector<unsigned short> indices_grade;
   int indice = 0;
   float deslocamento_x = -TamanhoX() * TAMANHO_LADO_QUADRADO_2;
@@ -4485,18 +4486,32 @@ void Tabuleiro::RegeraVboTabuleiro() {
       for (int ycorrente = 0; ycorrente < TamanhoY(); ++ycorrente) {
         float y_inicial = ycorrente * TAMANHO_LADO_QUADRADO + deslocamento_y;
         float y_final = y_inicial + TAMANHO_LADO_QUADRADO;
+        Vector3 nc = terreno.Normal(xcorrente, ycorrente, TamanhoX());
         coordenadas_grade.push_back(x_inicial);
         coordenadas_grade.push_back(y_inicial);
         coordenadas_grade.push_back(AlturaPonto(xcorrente, ycorrente));
+        coordenadas_normal_grade.push_back(nc.x);
+        coordenadas_normal_grade.push_back(nc.y);
+        coordenadas_normal_grade.push_back(nc.z);
         coordenadas_grade.push_back(x_final);
         coordenadas_grade.push_back(y_inicial);
         coordenadas_grade.push_back(AlturaPonto(xcorrente, ycorrente));
+        coordenadas_normal_grade.push_back(nc.x);
+        coordenadas_normal_grade.push_back(nc.y);
+        coordenadas_normal_grade.push_back(nc.z);
+        Vector3 nn = terreno.Normal(xcorrente, ycorrente + 1, TamanhoX());
         coordenadas_grade.push_back(x_final);
         coordenadas_grade.push_back(y_final);
         coordenadas_grade.push_back(AlturaPonto(xcorrente, ycorrente + 1));
+        coordenadas_normal_grade.push_back(nn.x);
+        coordenadas_normal_grade.push_back(nn.y);
+        coordenadas_normal_grade.push_back(nn.z);
         coordenadas_grade.push_back(x_inicial);
         coordenadas_grade.push_back(y_final);
         coordenadas_grade.push_back(AlturaPonto(xcorrente, ycorrente + 1));
+        coordenadas_normal_grade.push_back(nn.x);
+        coordenadas_normal_grade.push_back(nn.y);
+        coordenadas_normal_grade.push_back(nn.z);
         indices_grade.push_back(indice);
         indices_grade.push_back(indice + 1);
         indices_grade.push_back(indice + 2);
@@ -4506,8 +4521,10 @@ void Tabuleiro::RegeraVboTabuleiro() {
         if (++flush_count >= 100) {
           grade_vertical.AtribuiIndices(&indices_grade);
           grade_vertical.AtribuiCoordenadas(3, &coordenadas_grade);
+          grade_vertical.AtribuiNormais(&coordenadas_normal_grade);
           grade_nao_gravada.Concatena(&grade_vertical);
           coordenadas_grade.clear();
+          coordenadas_normal_grade.clear();
           indices_grade.clear();
           indice = 0;
           flush_count = 0; 
@@ -4518,8 +4535,10 @@ void Tabuleiro::RegeraVboTabuleiro() {
     }
     grade_vertical.AtribuiIndices(&indices_grade);
     grade_vertical.AtribuiCoordenadas(3, &coordenadas_grade);
+    grade_vertical.AtribuiNormais(&coordenadas_normal_grade);
     grade_nao_gravada.Concatena(&grade_vertical);
     coordenadas_grade.clear();
+    coordenadas_normal_grade.clear();
     indices_grade.clear();
   }
   indice = 0;
@@ -4532,18 +4551,32 @@ void Tabuleiro::RegeraVboTabuleiro() {
       for (int xcorrente = 0; xcorrente < TamanhoX(); ++xcorrente) {
         float x_inicial = xcorrente * TAMANHO_LADO_QUADRADO + deslocamento_x;
         float x_final = x_inicial + TAMANHO_LADO_QUADRADO;
+        Vector3 nc = terreno.Normal(xcorrente, ycorrente, TamanhoX());
         coordenadas_grade.push_back(x_inicial);
         coordenadas_grade.push_back(y_inicial);
         coordenadas_grade.push_back(AlturaPonto(xcorrente, ycorrente));
+        coordenadas_normal_grade.push_back(nc.x);
+        coordenadas_normal_grade.push_back(nc.y);
+        coordenadas_normal_grade.push_back(nc.z);
+        Vector3 nn = terreno.Normal(xcorrente + 1, ycorrente, TamanhoX());
         coordenadas_grade.push_back(x_final);
         coordenadas_grade.push_back(y_inicial);
         coordenadas_grade.push_back(AlturaPonto(xcorrente + 1, ycorrente));
+        coordenadas_normal_grade.push_back(nn.x);
+        coordenadas_normal_grade.push_back(nn.y);
+        coordenadas_normal_grade.push_back(nn.z);
         coordenadas_grade.push_back(x_final);
         coordenadas_grade.push_back(y_final);
         coordenadas_grade.push_back(AlturaPonto(xcorrente + 1, ycorrente));
+        coordenadas_normal_grade.push_back(nn.x);
+        coordenadas_normal_grade.push_back(nn.y);
+        coordenadas_normal_grade.push_back(nn.z);
         coordenadas_grade.push_back(x_inicial);
         coordenadas_grade.push_back(y_final);
         coordenadas_grade.push_back(AlturaPonto(xcorrente , ycorrente));
+        coordenadas_normal_grade.push_back(nc.x);
+        coordenadas_normal_grade.push_back(nc.y);
+        coordenadas_normal_grade.push_back(nc.z);
         indices_grade.push_back(indice);
         indices_grade.push_back(indice + 1);
         indices_grade.push_back(indice + 2);
@@ -4554,8 +4587,10 @@ void Tabuleiro::RegeraVboTabuleiro() {
           indice = 0;
           grade_horizontal.AtribuiIndices(&indices_grade);
           grade_horizontal.AtribuiCoordenadas(3, &coordenadas_grade);
+          grade_horizontal.AtribuiNormais(&coordenadas_normal_grade);
           grade_nao_gravada.Concatena(&grade_horizontal);
           coordenadas_grade.clear();
+          coordenadas_normal_grade.clear();
           indices_grade.clear();
           flush_count = 0;
         } else {
@@ -4565,8 +4600,10 @@ void Tabuleiro::RegeraVboTabuleiro() {
     }
     grade_horizontal.AtribuiIndices(&indices_grade);
     grade_horizontal.AtribuiCoordenadas(3, &coordenadas_grade);
+    grade_horizontal.AtribuiNormais(&coordenadas_normal_grade);
     grade_nao_gravada.Concatena(&grade_horizontal);
     coordenadas_grade.clear();
+    coordenadas_normal_grade.clear();
     indices_grade.clear();
   }
   grade_nao_gravada.AtribuiMatrizModelagem(Matrix4());
@@ -7925,11 +7962,11 @@ Posicao Tabuleiro::CalculaPosicaoReferenciaNevoa() const {
   return pos;
 }
 
-void Tabuleiro::DesenhaLuzes() {
+void Tabuleiro::DesenhaLuzes(std::optional<int> id_referencia) {
   // Entidade de referencia para camera presa.
   parametros_desenho_.clear_nevoa();
 
-  auto* entidade_referencia = BuscaEntidade(IdCameraPresa());
+  auto* entidade_referencia = BuscaEntidade(id_referencia.value_or(IdCameraPresa()));
   if (entidade_referencia != nullptr && parametros_desenho_.desenha_nevoa() && parametros_desenho_.tipo_visao() == VISAO_ESCURO &&
       (!VisaoMestre() || opcoes_.iluminacao_mestre_igual_jogadores())) {
     gl::Habilita(GL_FOG);

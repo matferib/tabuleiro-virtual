@@ -5,6 +5,7 @@
 #include <chrono>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <set>
 #include <unordered_map>
 #include <unordered_set>
@@ -780,7 +781,7 @@ class Tabuleiro : public ntf::Receptor {
   void DesenhaOlho();
 
   /** Desenha as luzes do tabuleiro. */
-  void DesenhaLuzes();
+  void DesenhaLuzes(std::optional<int> id_referencia = std::nullopt);
   void AtualizaLuzesPontuais();
 
   /** Desenha o skybox ao redor da camera. */
