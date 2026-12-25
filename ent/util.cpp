@@ -3792,7 +3792,7 @@ bool PodeUsarPericia(const Tabelas& tabelas, const std::string& id_pericia, cons
 }
 
 int TotalPontosPericiaPermitidos(const Tabelas& tabelas, const EntidadeProto& proto) {
-  bool primeiro_nivel = true;
+  bool primeira_classe = true;
   int total = 0;
   int modificador = ModificadorAtributo(TA_INTELIGENCIA, proto);
   if (proto.raca() == "humano") {
@@ -3802,12 +3802,12 @@ int TotalPontosPericiaPermitidos(const Tabelas& tabelas, const EntidadeProto& pr
     if (ic.nivel() <= 0) continue;
     const auto& ct = tabelas.Classe(ic.id());
     int por_nivel = std::max(ct.pericias_por_nivel() + modificador, 1);
-    if (primeiro_nivel) {
+    if (primeira_classe) {
       total += (por_nivel * 4) + por_nivel * (ic.nivel() - 1);
     } else {
       total += por_nivel * ic.nivel();
     }
-    primeiro_nivel = false;
+    primeira_classe = false;
   }
   return total;
 }
