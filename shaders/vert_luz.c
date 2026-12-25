@@ -56,7 +56,7 @@ attribute highp mat3 gltab_nm_i;
 
 void main() {
   highp mat3 nm = mat3(gltab_view) * gltab_nm_i;
-  v_Clima.xyz = mat3(gltab_view) * gltab_direcao_clima.xyz;
+  v_Clima.xyz = nm * gltab_direcao_clima.xyz;
   v_Clima.w = gltab_direcao_clima.w;
   v_Normal = normalize(nm * gltab_normal);
   v_Tangent = normalize(nm * gltab_tangent);

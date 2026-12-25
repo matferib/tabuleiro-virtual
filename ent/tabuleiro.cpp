@@ -8097,6 +8097,7 @@ void Tabuleiro::DesenhaGrade() {
   gl::HabilitaEscopo offset_escopo(GL_POLYGON_OFFSET_FILL);
   MudaCor(COR_PRETA);
   gl::DesvioProfundidade(OFFSET_GRADE_ESCALA_DZ, OFFSET_GRADE_ESCALA_R);
+  gl::AtualizaMatrizes();
   vbos_grade_.Desenha();
 }
 
