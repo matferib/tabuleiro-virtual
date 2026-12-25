@@ -1,8 +1,8 @@
 tabela_armaduras {
   armaduras { id: 'nenhuma'          nome: 'Nenhuma' bonus: 0 preco { po:  0  } tipo: TA_LEVE }
   armaduras { id: 'acolchoada'       nome: 'Acolchoada'  bonus: 1  max_bonus_destreza: 8  preco { po:  5  } tipo: TA_LEVE }
-  armaduras { id: 'couro'            nome: 'Couro'  bonus: 2   max_bonus_destreza: 6  preco { po:  10  } tipo: TA_LEVE }
-  armaduras { id: 'couro_batido'     nome: 'Couro Batido'  bonus: 3  max_bonus_destreza: 5  preco { po:  25  } tipo: TA_LEVE penalidade_armadura: 1 }
+  armaduras { id: 'couro'            nome: 'Corselete Couro'  bonus: 2   max_bonus_destreza: 6  preco { po:  10  } tipo: TA_LEVE }
+  armaduras { id: 'couro_batido'     nome: 'Corselete de Couro Batido'  bonus: 3  max_bonus_destreza: 5  preco { po:  25  } tipo: TA_LEVE penalidade_armadura: 1 }
   armaduras { id: 'camisao'          nome: 'Camisão de Cota de Malha'  bonus: 4  max_bonus_destreza: 4  preco { po:  100  } tipo: TA_LEVE  penalidade_armadura: 2 }
 
   armaduras { id: 'gibao_peles'      nome: 'Gibão de Peles'  bonus: 3  max_bonus_destreza: 4  preco { po:  15  } tipo: TA_MEDIO penalidade_armadura: 3}
@@ -2945,6 +2945,11 @@ tabela_itens_mundanos {
     id: 'tocha'
     nome: 'tocha'
     custo { pc: 1 }
+  }
+  itens {
+    id: 'tocha_chama_eterna'
+    nome: 'tocha da chama eterna'
+    custo { po: 110 }
   }
   itens {
     id: 'corda_canhamo'

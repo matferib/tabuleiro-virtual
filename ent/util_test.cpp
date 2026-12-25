@@ -1473,7 +1473,7 @@ TEST(TesteCA, TesteDestrezaCA) {
 }
 
 TEST(TesteCA, TesteDestrezaCALadinoEsquivaSobrenatural) {
-  const auto& modelo_ladino = TabelasCriando().ModeloEntidade("Humano Ladino 5");
+  const auto& modelo_ladino = TabelasCriando().ModeloEntidade("Humano Ladino 5 Elite");
   EntidadeProto proto = modelo_ladino.entidade();
   RecomputaDependencias(TabelasCriando(), TT_NENHUM, &proto);
   EXPECT_TRUE(DestrezaNaCA(proto));
@@ -2270,8 +2270,13 @@ TEST(TesteTalentoPericias, TesteTabeladoTalentosPericias) {
     int total_permitido = TotalPontosPericiaPermitidos(TabelasCriando(), proto);
     EXPECT_LE(total_gasto, total_permitido)
         << " modelo " << modelo.id() << " estourou limite de pericias. gasto " << total_gasto << ", permitido: " << total_permitido;
-    if (total_gasto < total_permitido) {
-      //LOG(INFO) << "modelo " << modelo.id() << " esta usando menos pericia que pode. Gasto: " << total_gasto << ", permitido: " << total_permitido;
+    if (BonusTotal(BonusAtributo(TA_INTELIGENCIA, proto)) > 0) {
+      if (!proto.info_pericias().empty() && total_gasto > 0 && total_gasto < total_permitido) {
+        EXPECT_TRUE(false) << "modelo " << modelo.id() << " esta usando menos pericia que pode. Gasto: " << total_gasto << ", permitido: " << total_permitido;
+      }
+    } else if (total_gasto > 0) {
+      // Criaturas sem inteligencia nao podem ter pericias.
+        EXPECT_TRUE(false) << "modelo " << modelo.id() << " nao tem inteligencia mas gasta pontos de pericia: " << total_gasto;
     }
   }
 }
@@ -5728,7 +5733,7 @@ TEST(TesteModelo, TesteKobold) {
 }
 
 TEST(TesteModelo, TesteLadino5) {
-  auto proto = TabelasCriando().ModeloEntidade("Humano Ladino 5").entidade();
+  auto proto = TabelasCriando().ModeloEntidade("Humano Ladino 5 Elite").entidade();
   auto ladino = NovaEntidadeParaTestes(proto, TabelasCriando());
   EXPECT_EQ(ladino->CA(*ladino, Entidade::CA_NORMAL), 13+3+1+1) << ladino->Proto().dados_defesa().ca().DebugString();
   {
@@ -6905,7 +6910,7 @@ TEST(TesteComposicaoEntidade, TesteMonge3) {
 }
 
 TEST(TesteComposicaoEntidade, TesteMonge5) {
-  const auto& modelo_m5 = TabelasCriando().ModeloEntidade("Humano Monge 5");
+  const auto& modelo_m5 = TabelasCriando().ModeloEntidade("Humano Monge 5 Elite");
   EntidadeProto proto = modelo_m5.entidade();
   RecomputaDependencias(TabelasCriando(), TT_NENHUM, &proto);
 
@@ -6936,7 +6941,7 @@ TEST(TesteComposicaoEntidade, TesteMonge5) {
 }
 
 TEST(TesteComposicaoEntidade, TesteMonge5Grande) {
-  const auto& modelo_m5 = TabelasCriando().ModeloEntidade("Humano Monge 5");
+  const auto& modelo_m5 = TabelasCriando().ModeloEntidade("Humano Monge 5 Elite");
   EntidadeProto proto = modelo_m5.entidade();
   auto* evento = proto.add_evento();
   evento->set_id_efeito(EFEITO_AUMENTAR_PESSOA);
@@ -7430,9 +7435,9 @@ TEST(TesteTesouro, TesteTesouroEsperado) {
     soma += tesouro.moedas().pl() * 5;
     custos.push_back(absl::StrCat(tesouro.moedas().pl(), " PL"));
     soma += tesouro.ingredientes_metamagicos().pergaminhos_po();
-    custos.push_back(absl::StrCat(tesouro.ingredientes_metamagicos().pergaminhos_po(), " PO"));
+    custos.push_back(absl::StrCat("ingredientes pergaminho: ", tesouro.ingredientes_metamagicos().pergaminhos_po(), " PO"));
     soma += tesouro.ingredientes_metamagicos().pocoes_po();
-    custos.push_back(absl::StrCat(tesouro.ingredientes_metamagicos().pocoes_po(), " PO"));
+    custos.push_back(absl::StrCat("ingredientes poções: ", tesouro.ingredientes_metamagicos().pocoes_po(), " PO"));
 
     EXPECT_LE(soma, tesouro.valor_esperado_po()) << "modelo extrapolou tesouro: " << modelo.id() << ", " << absl::StrJoin(custos, "; ");
     if (soma <= tesouro.valor_esperado_po()) {

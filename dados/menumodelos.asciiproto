@@ -186,6 +186,8 @@ sub_menu {
 sub_menu {
   id: 'Extra-Planares'
   item_menu { id: 'Arconte Guardião' }
+  item_menu { id: 'Gavião-Seta, adolescente' }
+  item_menu { id: 'Gavião-Seta, adulto' }
   item_menu { id: 'Cão Infernal' }
 }
 sub_menu {
@@ -233,8 +235,8 @@ sub_menu {
   item_menu { texto: 'Bárbaro' id: 'Humano Bárbaro' }
   sub_menu {
     id: 'Bardos'
-    item_menu { id: 'Humano Bardo 4' }
-    item_menu { id: 'Humano Bardo 5' }
+    item_menu { id: 'Humano Bardo 4 Elite' }
+    item_menu { id: 'Humano Bardo 5 Elite' }
   }
   sub_menu {
     id: 'Clérigos'
@@ -301,8 +303,8 @@ sub_menu {
   sub_menu {
     id: 'Ranger'
     item_menu {
-      id: 'Humana Ranger 9 + Guepardo'
-      modelos { id: 'Humana Ranger 9 Duas Armas' }
+      id: 'Humana Ranger 9 Elite + Guepardo'
+      modelos { id: 'Humana Ranger 9 Duas Armas Elite' }
       modelos { id: 'Guepardo' }
     }
   }
@@ -320,8 +322,8 @@ sub_menu {
       modelos { id: 'Lobo' }
     }
     item_menu {
-      id: 'Humano Druida 5 + Gorila'
-      modelos { id: 'Humano Druida 5' }
+      id: 'Humano Druida 5 Elite + Gorila'
+      modelos { id: 'Humano Druida 5 Elite' }
       modelos { id: 'Gorila' }
     }
     item_menu {
@@ -339,7 +341,8 @@ sub_menu {
     id: 'Guerreiros'
     item_menu { id: 'Humana Guerreira' texto: 'Humana 1' }
     item_menu { id: 'Humano Guerreiro 1 Elite' texto: 'Humano 1 Elite' }
-    item_menu { id: 'Humano Guerreiro 1 Montado' texto: 'Humano 1 Montado' }
+    item_menu { id: 'Humana Guerreira 1 Montada Elite' texto: 'Humana 1 Montada Elite' }
+    item_menu { id: 'Humano Guerreiro 1 Montado Elite' texto: 'Humano 1 Montado Elite' }
     item_menu { id: 'Humano Guerreiro 3 Montado' texto: 'Humano 3 Montado' }
     item_menu { id: 'Humano Guerreiro 5 Elite' texto: 'Humano 5 Elite' }
     item_menu { id: 'Humano Guerreiro 5 Montado' texto: 'Humano 5 Montado' }
@@ -349,10 +352,11 @@ sub_menu {
   sub_menu {
     id: 'Ladinos'
     item_menu { id: 'Humano Ladino' }
+    item_menu { id: 'Humano Ladino Elite' }
     item_menu { id: 'Humano Ladino 3' }
-    item_menu { id: 'Humano Ladino 4' }
-    item_menu { id: 'Humano Ladino 5' }
-    item_menu { id: 'Humano Ladino 7' }
+    item_menu { id: 'Humano Ladino 4 Elite' }
+    item_menu { id: 'Humano Ladino 5 Elite' }
+    item_menu { id: 'Humano Ladino 7 Elite' }
   }
   sub_menu {
     id: 'Magos'
@@ -363,7 +367,8 @@ sub_menu {
   }
   sub_menu {
     id: 'Monges'
-    item_menu { id: 'Humano Monge 1' texto: 'Monge 1' }
+    item_menu { id: 'Humano Monge 1 Elite' texto: 'Monge 1 Elite' }
+    item_menu { id: 'Humano Monge 3 Elite' texto: 'Monge 3 Elite' }
     item_menu { id: 'Humano Monge 5 Elite' texto: 'Monge 5 Elite' }
   }
   sub_menu {

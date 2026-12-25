@@ -1010,10 +1010,11 @@ modelo {
 }
 
 modelo {
-  id: 'Vulto Ladino 5'
-  id_entidade_base: 'Humano Ladino 5'
+  id: 'Vulto Ladino 5 Elite'
+  id_entidade_base: 'Humano Ladino 5 Elite'
   id_entidade_base: 'Vulto Base'
   entidade {
+    rotulo: 'vulto ladino 5 elite'
     rotulo_especial: 'invisibilidade a vontade, controlar luz, reflexos 3/dia'
     info_textura { id: 'shade_rogue.png' translacao_x: 0.25 largura: 0.5 }
     cor { r: 0.2 g: 0.2 b: 0.2 }
@@ -1059,7 +1060,7 @@ modelo {
 }
 modelo {
   id: 'Vulto Ladino 5 Montado'
-  id_entidade_base: 'Humano Ladino 5'
+  id_entidade_base: 'Humano Ladino 5 Elite'
   id_entidade_base: 'Vulto Base'
   entidade {
     rotulo_especial: 'invisibilidade a vontade, controlar luz, reflexos 3/dia'
@@ -1072,7 +1073,7 @@ modelo {
 }
 modelo {
   id: 'Vulto Bardo 5'
-  id_entidade_base: 'Humano Bardo 5'
+  id_entidade_base: 'Humano Bardo 5 Elite'
   id_entidade_base: 'Vulto Base'
   entidade {
     rotulo_especial: 'invisibilidade a vontade, controlar luz, reflexos 3/dia'

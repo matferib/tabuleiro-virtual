@@ -650,6 +650,11 @@ modelo {
   parametros {
     tipo_duracao: TD_RODADAS_NIVEL
   }
+  entidade {
+    info_pericias { id: 'escalar' pontos: 2 bonus { bonus_individual { tipo: TB_RACIAL por_origem { origem: 'racial' valor: 9 } } } }
+    info_pericias { id: 'esconderse' pontos: 2 bonus { bonus_individual { tipo: TB_RACIAL por_origem { origem: 'racial' valor: 4 } } } }
+    info_pericias { id: 'observar' pontos: 2 bonus { bonus_individual { tipo: TB_RACIAL por_origem { origem: 'racial' valor: 4 } } } }
+  }
 }
 modelo {
   id: 'Cobra, Víbora Média Abissal ICII'
@@ -691,6 +696,9 @@ modelo {
   id_entidade_base: 'Cobra, Víbora Grande Abissal'
   parametros {
     tipo_duracao: TD_RODADAS_NIVEL
+  }
+  entidade {
+    info_pericias { id: 'esconderse' pontos: 6 bonus { bonus_individual { tipo: TB_RACIAL por_origem { origem: 'racial' valor: 4 } } } }
   }
 }
 modelo {
@@ -1157,7 +1165,7 @@ modelo {
     info_pericias { id: 'equilibrio' bonus { bonus_individual { tipo: TB_RACIAL por_origem { origem: 'racial' valor: 8 } } } }
     # Na verdade é 8, mas como pode usar a destreza (+3) e a forca é 0, poe 11 pra dar o valor certinho.
     info_pericias { id: 'escalar'    bonus { bonus_individual { tipo: TB_RACIAL por_origem { origem: 'racial' valor: 11 } } } }
-    info_pericias { id: 'esconderse' pontos: 5 bonus { bonus_individual { tipo: TB_RACIAL por_origem { origem: 'racial' valor: 4 } } } }
+    info_pericias { id: 'esconderse' pontos: 6 bonus { bonus_individual { tipo: TB_RACIAL por_origem { origem: 'racial' valor: 4 } } } }
     info_pericias { id: 'ouvir'      bonus { bonus_individual { tipo: TB_RACIAL por_origem { origem: 'racial' valor: 4 } } } }
     info_pericias { id: 'observar'   bonus { bonus_individual { tipo: TB_RACIAL por_origem { origem: 'racial' valor: 5 } } } }
     info_pericias { id: 'natacao'    bonus { bonus_individual { tipo: TB_RACIAL por_origem { origem: 'racial' valor: 8 } } } }
@@ -1969,9 +1977,8 @@ modelo {
       ca { bonus_individual { tipo: TB_ARMADURA_NATURAL por_origem { origem: 'racial' valor: 2 } } }
     }
     mais_de_duas_pernas: true
-    # o bonus racial é 8, mas como ela pode usar a destreza para escalar, vamos adicionar +1 que com +1 da forca da 10 no final.
-    info_pericias { id: 'escalar' pontos: 0 bonus { bonus_individual { tipo: TB_RACIAL por_origem { origem: 'racial' valor: 9 } } } }
-    info_pericias { id: 'esconderse' pontos: 2 bonus { bonus_individual { tipo: TB_RACIAL por_origem { origem: 'racial' valor: 4 } } } }
+    info_pericias { id: 'escalar' pontos: 0 atributo: TA_DESTREZA bonus { bonus_individual { tipo: TB_RACIAL por_origem { origem: 'racial' valor: 8 } } } }
+    info_pericias { id: 'esconderse' pontos: 0 bonus { bonus_individual { tipo: TB_RACIAL por_origem { origem: 'racial' valor: 8 } } } }
     info_pericias { id: 'observar' pontos: 0 bonus { bonus_individual { tipo: TB_RACIAL por_origem { origem: 'racial' valor: 4 } } } }
     info_talentos { gerais { id: 'acuidade_arma' } }
     atributos {
@@ -1991,6 +1998,10 @@ modelo {
   entidade {
     modelos { id_efeito: EFEITO_MODELO_ABISSAL  }
     tendencia { simples: TD_NEUTRO_MAU }
+    info_pericias { id: 'escalar' pontos: 2 bonus { bonus_individual { tipo: TB_RACIAL por_origem { origem: 'racial' valor: 9 } } } }
+    info_pericias { id: 'esconderse' pontos: 2 bonus { bonus_individual { tipo: TB_RACIAL por_origem { origem: 'racial' valor: 4 } } } }
+    info_pericias { id: 'observar' pontos: 2 bonus { bonus_individual { tipo: TB_RACIAL por_origem { origem: 'racial' valor: 4 } } } }
+
   }
 }
 modelo {
@@ -2252,8 +2263,8 @@ modelo {
       gerais { id: 'ataques_multiplos' }
     }
     info_pericias { id: 'concentracao' pontos: 13 }
-    info_pericias { id: 'diplomacia' pontos: 2 }
-    info_pericias { id: 'esconderse' pontos: 9 }
+    info_pericias { id: 'diplomacia' pontos: 3 }
+    info_pericias { id: 'esconderse' pontos: 10 }
     info_pericias { id: 'intimidacao' pontos: 13 }
     info_pericias { id: 'conhecimento_planos' pontos: 13 }
     info_pericias { id: 'ouvir' pontos: 13 bonus { bonus_individual { tipo: TB_RACIAL por_origem { origem: 'racial' valor: 8 } } } }
@@ -2365,7 +2376,7 @@ modelo {
       gerais { id: 'rastrear' }
     }
     info_pericias { id: 'escalar' pontos: 15 }
-    info_pericias { id: 'esconderse' pontos: 7 bonus { bonus_individual { tipo: TB_RACIAL por_origem { origem: 'racial' valor: 8 } } } }
+    info_pericias { id: 'esconderse' pontos: 15 bonus { bonus_individual { tipo: TB_RACIAL por_origem { origem: 'racial' valor: 8 } } } }
     info_pericias { id: 'saltar' pontos: 15 }
     info_pericias { id: 'ouvir' pontos: 15 }
     info_pericias { id: 'furtividade' pontos: 15 }
@@ -4407,9 +4418,9 @@ modelo {
     info_talentos {
       gerais { id: 'prontidao' }
     }
-    info_pericias { id: 'ouvir' pontos: 2 }
-    info_pericias { id: 'furtividade' pontos: 1 bonus { bonus_individual { tipo: TB_RACIAL por_origem { origem: 'racial' valor: 5 } } } }
-    info_pericias { id: 'observar' pontos: 2 }
+    info_pericias { id: 'ouvir' pontos: 3 }
+    info_pericias { id: 'furtividade' pontos: 3 bonus { bonus_individual { tipo: TB_RACIAL por_origem { origem: 'racial' valor: 5 } } } }
+    info_pericias { id: 'observar' pontos: 3 }
     movimento {
       terrestre_basico_q: 4
     }
@@ -4559,6 +4570,7 @@ modelo {
     dados_vida: '3d8+3'
     posicao_acao { x: 0.75 y: 0 z: 0 }
     tamanho: TM_PEQUENO
+    tendencia { simples: TD_NEUTRO }
     modelo_3d { id: 'arrowhawk' }
     rotulo_especial: ''
     info_classes {
@@ -4593,13 +4605,91 @@ modelo {
       gerais { id: 'acuidade_arma' }
       gerais { id: 'esquiva' }
     }
-    # Total 48 pontos: 4x8 1o, 8 por dado de vida.
+    atributos {
+      forca: { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 12 } } }
+      destreza { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 21 } } }
+      constituicao { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 12 } } }
+      inteligencia { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 10 } } }
+      sabedoria { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 13 } } }
+      carisma { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 13 } } }
+    }
     info_pericias { id: 'arte_da_fuga' pontos: 6 }
+    info_pericias { id: 'conhecimento_planos' pontos: 6 }
+    info_pericias { id: 'furtividade' pontos: 6 }
+    info_pericias { id: 'observar' pontos: 6 }
+    info_pericias { id: 'ouvir' pontos: 6 }
+    info_pericias { id: 'procurar' pontos: 6 }
+    info_pericias { id: 'sentir_motivacao' pontos: 6 }
+    info_pericias { id: 'sobrevivencia' pontos: 6 }
     movimento {
-      terrestre_basico_q: 4
+      aereo_basico_q: 12
     }
   }
 }
+modelo {
+  id: 'Gavião-Seta, adulto'
+  entidade {
+    dados_vida: '7d8+7'
+    posicao_acao { x: 0.75 y: 0 z: 0 }
+    tamanho: TM_MEDIO
+    tendencia { simples: TD_NEUTRO }
+    modelo_3d { id: 'arrowhawk' }
+    rotulo_especial: ''
+    info_classes {
+      id: 'extra_planar' nivel: 7
+      pericias_monstro: 'arte_da_fuga'
+      pericias_monstro: 'conhecimento_planos'
+      pericias_monstro: 'furtividade'
+      pericias_monstro: 'observar'
+      pericias_monstro: 'ouvir'
+      pericias_monstro: 'procurar'
+      pericias_monstro: 'sentir_motivacao'
+      pericias_monstro: 'sobrevivencia'
+    }
+    voadora: true
+    rotulo_especial: 'movimento: 12 quadrados\nimune acido, eletricade e veneno\nresistencia frio e fogo 10'
+    tipo_visao: VISAO_ESCURO alcance_visao_m: 18
+    # Ou um, ou outro, por isso grupos diferentes.
+    dados_ataque {
+      grupo: 'raio' rotulo: 'raio_eletrico'
+      tipo_ataque: 'Raio' dano: '2d8' alcance_m: 15
+      acao_fixa { cor { r: 0 b: 1 g: 0 } ignora_resistencia_magia: true consequencia: TC_NENHUMA elemento: DESC_ELETRICIDADE }
+      empunhadura: EA_MONSTRO_ATAQUE_PRIMARIO
+    }
+    dados_ataque {
+      grupo: 'mordida' rotulo: 'mordida' id_arma: 'mordida' tipo_ataque: 'Ataque Corpo a Corpo' dano_basico: '1d6'
+      empunhadura: EA_MONSTRO_ATAQUE_PRIMARIO alcance_q: 1
+    }
+    dados_defesa {
+      ca { bonus_individual { tipo: TB_ARMADURA_NATURAL por_origem { origem: 'racial' valor: 6 } } }
+    }
+    info_talentos {
+      gerais { id: 'acuidade_arma' }
+      gerais { id: 'esquiva' }
+      gerais { id: 'investida_aerea' }
+    }
+    atributos {
+      forca: { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 14 } } }
+      destreza { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 21 } } }
+      constituicao { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 12 } } }
+      inteligencia { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 10 } } }
+      sabedoria { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 13 } } }
+      carisma { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 13 } } }
+    }
+    info_pericias { id: 'arte_da_fuga' pontos: 10 }
+    info_pericias { id: 'conhecimento_planos' pontos: 10 }
+    info_pericias { id: 'furtividade' pontos: 10 }
+    info_pericias { id: 'observar' pontos: 10 }
+    info_pericias { id: 'ouvir' pontos: 10 }
+    info_pericias { id: 'procurar' pontos: 10 }
+    info_pericias { id: 'sentir_motivacao' pontos: 10 }
+    info_pericias { id: 'sobrevivencia' pontos: 10 }
+    movimento {
+      aereo_basico_q: 12
+    }
+  }
+}
+
 modelo {
   id: 'Fungo Guardião'
   entidade {
@@ -5484,9 +5574,9 @@ modelo {
       valor_esperado_po: 2000  # Equipamento de NPC ND 2. 
     }
     info_pericias { id: 'esconderse' pontos: 6 }
-    info_pericias { id: 'ouvir' pontos: 3 }
+    info_pericias { id: 'ouvir' pontos: 6 }
     info_pericias { id: 'furtividade' bonus { bonus_individual { tipo: TB_RACIAL por_origem { origem: 'racial' valor: 4 } } } }
-    info_pericias { id: 'observar' pontos: 3 }
+    info_pericias { id: 'observar' pontos: 6 }
     info_talentos {
       gerais { id: 'prontidao' }
       gerais { id: 'foco_em_arma' complemento: 'espada_longa' }
@@ -6768,8 +6858,8 @@ modelo {
         bonus_individual { tipo: TB_ARMADURA_NATURAL por_origem { origem: 'natural' valor: 3 } }
       }
     }
-    info_pericias { id: 'ouvir' pontos: 2 bonus { bonus_individual { tipo: TB_RACIAL por_origem { origem: 'racial' valor: 0 } } } }
-    info_pericias { id: 'observar' pontos: 2 bonus { bonus_individual { tipo: TB_RACIAL por_origem { origem: 'racial' valor: 2 } } }  }
+    info_pericias { id: 'ouvir' pontos: 3 bonus { bonus_individual { tipo: TB_RACIAL por_origem { origem: 'racial' valor: 0 } } } }
+    info_pericias { id: 'observar' pontos: 3 bonus { bonus_individual { tipo: TB_RACIAL por_origem { origem: 'racial' valor: 2 } } }  }
     info_talentos {
       gerais { id: 'prontidao' }
       gerais { id: 'vitalidade' }
@@ -6831,7 +6921,7 @@ modelo {
       moedas { pp: 5 }  # 1d10 PP
     }
     atributos {
-      # Usa o array padrao. Faltou 13 e 10.
+      # Usa o array não elite. Herancas devem completar 13 e 10.
       constituicao { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 12 } } }
       inteligencia { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 9 } } }
       sabedoria { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 11 } } }
@@ -6879,10 +6969,9 @@ modelo {
     tesouro {
       moedas { pc: 3 }
     }
-    # Pericias: 5 = 4+1 de humano.
-    info_pericias { id: 'sobrevivencia' pontos: 2 }
-    info_pericias { id: 'arte_da_fuga' pontos: 1 }
-    info_pericias { id: 'cavalgar' pontos: 2 }
+    info_pericias { id: 'sobrevivencia' pontos: 3 }
+    info_pericias { id: 'arte_da_fuga' pontos: 2 }
+    info_pericias { id: 'cavalgar' pontos: 3 }
   }
 }
 modelo {
@@ -6907,10 +6996,9 @@ modelo {
     tesouro {
       moedas { pc: 3 }
     }
-    # Pericias: 5 = 4+1 de humano.
     info_pericias { id: 'sobrevivencia' pontos: 2 }
-    info_pericias { id: 'arte_da_fuga' pontos: 1 }
-    info_pericias { id: 'cavalgar' pontos: 2 }
+    info_pericias { id: 'arte_da_fuga' pontos: 2 }
+    info_pericias { id: 'cavalgar' pontos: 4 }
   }
 }
 # Meninas.
@@ -6937,9 +7025,9 @@ modelo {
       moedas { pc: 3 }
     }
     # Pericias: 5 = 4+1 de humano.
-    info_pericias { id: 'sobrevivencia' pontos: 2 }
-    info_pericias { id: 'arte_da_fuga' pontos: 1 }
-    info_pericias { id: 'cavalgar' pontos: 2 }
+    info_pericias { id: 'sobrevivencia' pontos: 3 }
+    info_pericias { id: 'arte_da_fuga' pontos: 2 }
+    info_pericias { id: 'cavalgar' pontos: 3 }
   }
 }
 
@@ -6967,8 +7055,8 @@ modelo {
     }
     # Pericias: 5 = 4+1 de humano.
     info_pericias { id: 'sobrevivencia' pontos: 2 }
-    info_pericias { id: 'arte_da_fuga' pontos: 1 }
-    info_pericias { id: 'cavalgar' pontos: 2 }
+    info_pericias { id: 'arte_da_fuga' pontos: 2 }
+    info_pericias { id: 'cavalgar' pontos: 4 }
   }
 }
 
@@ -7018,7 +7106,7 @@ modelo {
     }
     # Pericias: 5 = 4+1 de humano.
     info_pericias { id: 'sobrevivencia' pontos: 2 }
-    info_pericias { id: 'oficios' pontos: 1 }
+    info_pericias { id: 'oficios' pontos: 4 }
     info_pericias { id: 'cavalgar' pontos: 2 }
   }
 }
@@ -7038,8 +7126,8 @@ modelo {
       moedas { po: 1 pp: 10 }
     }
     # pericias: 6.
-    info_pericias { id: 'sobrevivencia' pontos: 2 }
-    info_pericias { id: 'oficios' pontos: 2 }
+    info_pericias { id: 'sobrevivencia' pontos: 4 }
+    info_pericias { id: 'oficios' pontos: 4 }
     info_pericias { id: 'cavalgar' pontos: 2 }
   }
 }
@@ -7074,8 +7162,8 @@ modelo {
       moedas { po: 2 pp: 20 }
     }
     # pericias: 7.
-    info_pericias { id: 'sobrevivencia' pontos: 2 }
-    info_pericias { id: 'oficios' pontos: 3 }
+    info_pericias { id: 'sobrevivencia' pontos: 4 }
+    info_pericias { id: 'oficios' pontos: 6 }
     info_pericias { id: 'cavalgar' pontos: 2 }
   }
 }
@@ -7112,10 +7200,9 @@ modelo {
       itens_mundanos { id: 'bolsa_cola' }  # 50
       moedas { po: 3 pp: 30 }
     }
-    # pericias: 8.
-    info_pericias { id: 'sobrevivencia' pontos: 2 }
-    info_pericias { id: 'oficios' pontos: 3 }
-    info_pericias { id: 'cavalgar' pontos: 3 }
+    info_pericias { id: 'sobrevivencia' pontos: 4 }
+    info_pericias { id: 'oficios' pontos: 6 }
+    info_pericias { id: 'cavalgar' pontos: 4 }
   }
 }
 modelo {
@@ -7134,9 +7221,9 @@ modelo {
       pocoes { id: 'curar_ferimentos_leves' } # 50
       moedas { po: 4 pp: 40 }
     }
-    info_pericias { id: 'sobrevivencia' pontos: 3 }
-    info_pericias { id: 'oficios' pontos: 3 }
-    info_pericias { id: 'cavalgar' pontos: 3 }
+    info_pericias { id: 'sobrevivencia' pontos: 5 }
+    info_pericias { id: 'oficios' pontos: 6 }
+    info_pericias { id: 'cavalgar' pontos: 5 }
   }
 }
 modelo {
@@ -7159,9 +7246,9 @@ modelo {
       tesouro: 'joia de 5d20 PP'
       moedas { po: 5 pp: 50 }
     }
-    info_pericias { id: 'sobrevivencia' pontos: 4 }
-    info_pericias { id: 'oficios' pontos: 3 }
-    info_pericias { id: 'cavalgar' pontos: 3 }
+    info_pericias { id: 'sobrevivencia' pontos: 6 }
+    info_pericias { id: 'oficios' pontos: 6 }
+    info_pericias { id: 'cavalgar' pontos: 6 }
   }
 }
 
@@ -7207,9 +7294,8 @@ modelo {
       itens_mundanos { id: 'agua_benta' }  # 25
       moedas { pp: 10 }
     }
-    # Pericias: 5 = 4+1 de humano.
-    info_pericias { id: 'sobrevivencia' pontos: 2 }
-    info_pericias { id: 'oficios' pontos: 1 }
+    info_pericias { id: 'sobrevivencia' pontos: 3 }
+    info_pericias { id: 'oficios' pontos: 3 }
     info_pericias { id: 'cavalgar' pontos: 2 }
   }
 }
@@ -7228,9 +7314,8 @@ modelo {
       itens_mundanos { id: 'bolsa_cola' }  # 50
       moedas { po: 1 pp: 10 }
     }
-    # pericias: 6.
-    info_pericias { id: 'sobrevivencia' pontos: 2 }
-    info_pericias { id: 'oficios' pontos: 2 }
+    info_pericias { id: 'sobrevivencia' pontos: 4 }
+    info_pericias { id: 'oficios' pontos: 4 }
     info_pericias { id: 'cavalgar' pontos: 2 }
   }
 }
@@ -7266,10 +7351,9 @@ modelo {
       itens_mundanos { id: 'bolsa_cola' }  # 50
       moedas { po: 2 pp: 20 }
     }
-    # pericias: 7.
-    info_pericias { id: 'sobrevivencia' pontos: 2 }
-    info_pericias { id: 'oficios' pontos: 3 }
-    info_pericias { id: 'cavalgar' pontos: 2 }
+    info_pericias { id: 'sobrevivencia' pontos: 4 }
+    info_pericias { id: 'oficios' pontos: 4 }
+    info_pericias { id: 'cavalgar' pontos: 4 }
   }
 }
 modelo {
@@ -7289,10 +7373,9 @@ modelo {
       pocoes { id: 'curar_ferimentos_leves' } # 50
       moedas { po: 3 pp: 30 }
     }
-    # pericias: 8.
-    info_pericias { id: 'sobrevivencia' pontos: 2 }
-    info_pericias { id: 'oficios' pontos: 3 }
-    info_pericias { id: 'cavalgar' pontos: 3 }
+    info_pericias { id: 'sobrevivencia' pontos: 5 }
+    info_pericias { id: 'oficios' pontos: 5 }
+    info_pericias { id: 'cavalgar' pontos: 4 }
   }
 }
 modelo {
@@ -7311,9 +7394,9 @@ modelo {
       pocoes { id: 'curar_ferimentos_leves' } # 50
       moedas { po: 4 pp: 40 }
     }
-    info_pericias { id: 'sobrevivencia' pontos: 3 }
-    info_pericias { id: 'oficios' pontos: 3 }
-    info_pericias { id: 'cavalgar' pontos: 3 }
+    info_pericias { id: 'sobrevivencia' pontos: 6 }
+    info_pericias { id: 'oficios' pontos: 6 }
+    info_pericias { id: 'cavalgar' pontos: 4 }
   }
 }
 modelo {
@@ -7336,9 +7419,9 @@ modelo {
       tesouro: 'joia de 5d20 PP'
       moedas { po: 5 pp: 50 }
     }
-    info_pericias { id: 'sobrevivencia' pontos: 4 }
-    info_pericias { id: 'oficios' pontos: 3 }
-    info_pericias { id: 'cavalgar' pontos: 3 }
+    info_pericias { id: 'sobrevivencia' pontos: 6 }
+    info_pericias { id: 'oficios' pontos: 6 }
+    info_pericias { id: 'cavalgar' pontos: 6 }
   }
 }
 # fim plebeus e plebeias.
@@ -7489,15 +7572,14 @@ modelo {
     atributos {
       carisma { bonus_individual { tipo: TB_NIVEL por_origem { origem: 'nivel' valor: 1 } } }
     }
-    # 32 pontos.
-    info_pericias { id: 'avaliacao' pontos: 4 }
-    info_pericias { id: 'blefar' pontos: 4 }
-    info_pericias { id: 'diplomacia' pontos: 8 }
-    info_pericias { id: 'observar' pontos: 3 }
-    info_pericias { id: 'ouvir' pontos: 3 }
-    info_pericias { id: 'conhecimento_local' pontos: 3 }
-    info_pericias { id: 'cavalgar' pontos: 3 }
-    info_pericias { id: 'arte_da_fuga' pontos: 4 }
+    info_pericias { id: 'avaliacao' pontos: 5 }
+    info_pericias { id: 'blefar' pontos: 5 }
+    info_pericias { id: 'diplomacia' pontos: 6 }
+    info_pericias { id: 'observar' pontos: 5 }
+    info_pericias { id: 'ouvir' pontos: 5 }
+    info_pericias { id: 'conhecimento_local' pontos: 5 }
+    info_pericias { id: 'cavalgar' pontos: 6 }
+    info_pericias { id: 'arte_da_fuga' pontos: 3 }
   }
 }
 modelo {
@@ -7510,6 +7592,15 @@ modelo {
     info_talentos {
       gerais { id: 'persuasivo' }
     }
+    info_pericias { id: 'avaliacao' pontos: 6 }
+    info_pericias { id: 'blefar' pontos: 5 }
+    info_pericias { id: 'diplomacia' pontos: 8 }
+    info_pericias { id: 'observar' pontos: 6 }
+    info_pericias { id: 'ouvir' pontos: 4 }
+    info_pericias { id: 'conhecimento_local' pontos: 6 }
+    info_pericias { id: 'cavalgar' pontos: 6 }
+    info_pericias { id: 'arte_da_fuga' pontos: 4 }
+
     tesouro {
       # 700 a mais que 5.
       pocoes { id: 'agilidade_gato' }
@@ -7559,13 +7650,13 @@ modelo {
     atributos {
       carisma { bonus_individual { tipo: TB_NIVEL por_origem { origem: 'nivel' valor: 1 } } }
     }
-    info_pericias { id: 'avaliacao' pontos: 4 }
-    info_pericias { id: 'blefar' pontos: 2 }
-    info_pericias { id: 'diplomacia' pontos: 4 }
-    info_pericias { id: 'observar' pontos: 4 }
-    info_pericias { id: 'ouvir' pontos: 4 }
-    info_pericias { id: 'conhecimento_local' pontos: 4 }
-    info_pericias { id: 'cavalgar' pontos: 2 }
+    info_pericias { id: 'avaliacao' pontos: 6 }
+    info_pericias { id: 'blefar' pontos: 6 }
+    info_pericias { id: 'diplomacia' pontos: 6 }
+    info_pericias { id: 'observar' pontos: 6 }
+    info_pericias { id: 'ouvir' pontos: 6 }
+    info_pericias { id: 'conhecimento_local' pontos: 6 }
+    info_pericias { id: 'cavalgar' pontos: 4 }
   }
 }
 
@@ -7579,6 +7670,13 @@ modelo {
     info_talentos {
       gerais { id: 'persuasivo' }
     }
+    info_pericias { id: 'avaliacao' pontos: 7 }
+    info_pericias { id: 'blefar' pontos: 7 }
+    info_pericias { id: 'diplomacia' pontos: 7 }
+    info_pericias { id: 'observar' pontos: 6 }
+    info_pericias { id: 'ouvir' pontos: 6 }
+    info_pericias { id: 'conhecimento_local' pontos: 6 }
+    info_pericias { id: 'cavalgar' pontos: 6 }
     tesouro {
       # 700 a mais que 5.
       pocoes { id: 'forca_touro' }
@@ -8933,7 +9031,7 @@ modelo {
   entidade {
     cor { r: 0.3 g: 0.3 b: 0.3 }
     atributos {
-      # Usa array padrao.
+      # Usa array nao elite. Herancas devem preencher o 12 11 e 8.
       constituicao { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 10 } } }
       inteligencia { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 13 } } }
       sabedoria { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 9 } } }
@@ -9027,6 +9125,8 @@ modelo {
     info_pericias { id: 'ouvir' pontos: 9 }
     info_pericias { id: 'sentir_motivacao' pontos: 9 }
     info_pericias { id: 'avaliacao' pontos: 9 }
+    info_pericias { id: 'avaliacao' pontos: 9 }
+    info_pericias { id: 'adestrar_animais' pontos: 9 }
   }
 }
 modelo {
@@ -9177,7 +9277,7 @@ modelo {
   }
 }
 modelo {
-  id: 'Druida Base'
+  id: 'Druida Base Elite'
   entidade {
     tendencia { simples: TD_NEUTRO }
     atributos {
@@ -9193,7 +9293,7 @@ modelo {
 
 modelo {
   id: 'Gnoma Druida 1'
-  id_entidade_base: 'Druida Base'
+  id_entidade_base: 'Druida Base Elite'
   entidade {
     raca: 'gnomo'
     rotulo: 'Druida 1'
@@ -9261,7 +9361,7 @@ modelo {
 
 modelo {
   id: 'Humano Druida 1'
-  id_entidade_base: 'Druida Base'
+  id_entidade_base: 'Druida Base Elite'
   entidade {
     raca: 'humano'
     rotulo: 'Druida 1'
@@ -9328,7 +9428,7 @@ modelo {
 }
 modelo {
   id: 'Humano Druida 2'
-  id_entidade_base: 'Druida Base'
+  id_entidade_base: 'Druida Base Elite'
   entidade {
     raca: 'humano'
     rotulo: 'Druida 2'
@@ -9401,7 +9501,7 @@ modelo {
 }
 modelo {
   id: 'Druida 5 Base'
-  id_entidade_base: 'Druida Base'
+  id_entidade_base: 'Druida Base Elite'
   entidade {
     rotulo: 'Druida 5'
     info_classes { id: 'druida' nivel: 5 }
@@ -9503,7 +9603,7 @@ modelo {
   }
 }
 modelo {
-  id: 'Humano Druida 5'
+  id: 'Humano Druida 5 Elite'
   id_entidade_base: 'Druida 5 Base'
   entidade {
     dados_vida: '4d8+13'
@@ -9511,6 +9611,9 @@ modelo {
     info_talentos {
       outros { id: 'vitalidade' origem: 'humano' }
     }
+    info_pericias { id: 'sobrevivencia' pontos: 7 }
+    info_pericias { id: 'identificar_magia' pontos: 4 }
+    info_pericias { id: 'cura' pontos: 6 }
   }
 }
 modelo {
@@ -9524,7 +9627,7 @@ modelo {
 }
 modelo {
   id: 'Druida 10 Base'
-  id_entidade_base: 'Druida Base'
+  id_entidade_base: 'Druida Base Elite'
   entidade {
     rotulo: 'Druida 10'
     info_classes { id: 'druida' nivel: 10 }
@@ -10055,12 +10158,12 @@ modelo {
 # Rangers
 #--------
 modelo {
-  id: 'Humana Ranger 9 Duas Armas'
+  id: 'Humana Ranger 9 Duas Armas Elite'
   entidade {
-    rotulo: 'Ranger 9'
+    rotulo: 'Ranger 9 Elite'
     raca: 'humano'
     tendencia { simples: TD_NORMALMENTE_NEUTRO_BOM }
-    dados_vida: '8d8+8+9'
+    dados_vida: '8+8d8+9' dados_vida_elite: true
     modelo_3d { id: 'human_female_ranger' }
     posicao_acao { x: 0.12 y: -0.2 z: 0.9 }
     posicao_acao_secundaria { x: 0.12 y: 0.2 z: 0.9 }
@@ -10112,15 +10215,15 @@ modelo {
     info_pericias { id: 'ouvir' pontos: 12 }
     info_pericias { id: 'esconderse' pontos: 12 }
     info_pericias { id: 'furtividade' pontos: 12 }
-    info_pericias { id: 'arte_da_fuga' pontos: 6 }
-    info_pericias { id: 'adestrar_animais' pontos: 6 }
-    info_pericias { id: 'cura' pontos: 6 }
-    info_pericias { id: 'conhecimento_natureza' pontos: 5 }
-    info_pericias { id: 'procurar' pontos: 1 }
-    info_pericias { id: 'sobrevivencia' pontos: 6 }
-    info_pericias { id: 'usar_cordas' pontos: 2 }
-    info_pericias { id: 'escalar' pontos: 2 }
-    info_pericias { id: 'natacao' pontos: 2 }
+    info_pericias { id: 'arte_da_fuga' pontos: 8 }
+    info_pericias { id: 'adestrar_animais' pontos: 7 }
+    info_pericias { id: 'cura' pontos: 8 }
+    info_pericias { id: 'conhecimento_natureza' pontos: 6 }
+    info_pericias { id: 'procurar' pontos: 2 }
+    info_pericias { id: 'sobrevivencia' pontos: 8 }
+    info_pericias { id: 'usar_cordas' pontos: 3 }
+    info_pericias { id: 'escalar' pontos: 3 }
+    info_pericias { id: 'natacao' pontos: 3 }
 
     # Talentos.
     info_talentos {
@@ -10194,6 +10297,7 @@ modelo {
     dados_defesa { id_armadura: 'cota_talas' id_escudo: 'pesado_aco' }
     info_pericias { id: 'escalar' pontos: 4 }
     info_pericias { id: 'intimidacao' pontos: 4 }
+    info_pericias { id: 'saltar' pontos: 4 }
 
     info_talentos {
       gerais { id: 'reflexos_em_combate' }
@@ -10212,11 +10316,11 @@ modelo {
   }
 }
 modelo {
-  id: 'Humano Guerreiro 1 Montado'
+  id: 'Humano Guerreiro 1 Montado Elite'
   entidade {
     # Elite.
-    rotulo: 'guerreiro 1'
-    dados_vida: '12'
+    rotulo: 'guerreiro 1 elite'
+    dados_vida: '2+10'
     raca: 'humano'
     info_textura { id: 'knight.png' translacao_x: 0.25 largura: 0.5 } cor { r: 0.898 g: 0.663 b: 0.475 }
     info_classes { id: 'guerreiro' nivel: 1 }
@@ -10235,6 +10339,7 @@ modelo {
     dados_defesa { id_armadura: 'cota_talas' id_escudo: 'pesado_aco' }
     info_pericias { id: 'cavalgar' pontos: 4 bonus { bonus_individual { tipo: TB_CIRCUNSTANCIA por_origem { origem: 'sela militar' valor: 2 } } } }
     info_pericias { id: 'adestrar_animais' pontos: 4 }
+    info_pericias { id: 'intimidacao' pontos: 4 }
     info_talentos {
       gerais { id: 'investida_montada' }
       outros { id: 'ataque_poderoso' origem: 'humano' }
@@ -10252,7 +10357,7 @@ modelo {
   }
 }
 modelo {
-  id: 'Humana Guerreira 1 Montada'
+  id: 'Humana Guerreira 1 Montada Elite'
   entidade {
     # Elite.
     dados_vida: '12'
@@ -10276,6 +10381,7 @@ modelo {
     dados_defesa { id_armadura: 'cota_talas' id_escudo: 'pesado_aco' }
     info_pericias { id: 'cavalgar' pontos: 4 bonus { bonus_individual { tipo: TB_CIRCUNSTANCIA por_origem { origem: 'sela militar' valor: 2 } } } }
     info_pericias { id: 'adestrar_animais' pontos: 4 }
+    info_pericias { id: 'intimidacao' pontos: 4 }
     info_talentos {
       gerais { id: 'investida_montada' }
       outros { id: 'ataque_poderoso' origem: 'humano' }
@@ -10356,8 +10462,8 @@ modelo {
       outros { id: 'especializacao_arma' complemento: 'espada_bastarda' origem: 'guerreiro' }
       outros { id: 'trespassar_aprimorado' origem: 'guerreiro' }
     }
-    info_pericias { id: 'adestrar_animais' pontos: 2 }
-    info_pericias { id: 'cavalgar' pontos: 2 }
+    info_pericias { id: 'adestrar_animais' pontos: 3 }
+    info_pericias { id: 'cavalgar' pontos: 3 }
     info_pericias { id: 'natacao' pontos: 2 }
     info_pericias { id: 'saltar' pontos: 2 }
     info_pericias { id: 'intimidacao' pontos: 8 }
@@ -10514,7 +10620,80 @@ modelo {
 }
 modelo {
   id: 'Humano Ladino'
-  entidade { dados_vida: '1d6' info_textura { id: 'rogue.png'} cor { r: 0.250 g: 0.250 b: 0.250 } }
+  entidade {
+    info_classes { id: 'ladino' nivel: 1 }
+    dados_vida: '1d6'
+    cor { r: 0.250 g: 0.250 b: 0.250 }
+    info_textura { id: 'rogue.png' translacao_x: 0.25 largura: 0.5 }
+    rotulo: 'Humano Ladino'
+    dados_ataque { tipo_ataque: 'Ataque Corpo a Corpo' id_arma_tesouro: 'adaga' }
+    dados_ataque { tipo_ataque: 'Ataque a Distância' id_arma_tesouro: 'besta_leve' municao: 20 }
+    atributos {
+      forca { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 10 } } }
+      destreza { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 13 } } }
+      constituicao { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 11 } } }
+      inteligencia { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 12 } } }
+      sabedoria { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 9 } } }
+      carisma { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 8 } } }
+    }
+    tesouro {
+      armas { id: 'adaga' id_tabela: 'adaga' }
+      armas { id: 'besta_leve' id_tabela: 'besta_leve' }
+      armaduras { id: 'couro OP' id_tabela: 'couro' em_uso: true obra_prima: true }
+      itens_mundanos { id: 'ferramentas_ladino_op' }
+      moedas { po: 2 }
+      valor_esperado_po: 300 # CR 1. 
+    }
+  }
+}
+
+modelo {
+  id: 'Humano Ladino Elite'
+  entidade {
+    raca: 'humano'
+    info_classes { id: 'ladino' nivel: 1 }
+    dados_vida: '6+1' dados_vida_elite: true
+    cor { r: 0.250 g: 0.250 b: 0.250 }
+    info_textura { id: 'rogue.png' translacao_x: 0.25 largura: 0.5 }
+    rotulo: 'Humano Ladino Elite'
+    dados_ataque { tipo_ataque: 'Ataque Corpo a Corpo' id_arma_tesouro: 'adaga_op' }
+    dados_ataque { tipo_ataque: 'Ataque a Distância' id_arma_tesouro: 'funda_op' municao: 20 }
+    info_talentos {
+      gerais { id: 'iniciativa_aprimorada' }
+      outros { id: 'vitalidade' origem: 'humano' }
+    }
+    # Ladino 8, humano 1, int 2 total 11 pericias pericias maximizadas.
+    info_pericias { id: 'arte_da_fuga' pontos: 4 }
+    info_pericias { id: 'acrobacias' pontos: 4 }
+    info_pericias { id: 'esconderse' pontos: 4 }
+    info_pericias { id: 'blefar' pontos: 4 }
+    info_pericias { id: 'ouvir' pontos: 4 }
+    info_pericias { id: 'furtividade' pontos: 4 }
+    info_pericias { id: 'procurar' pontos: 4 }
+    info_pericias { id: 'observar' pontos: 4 }
+    info_pericias { id: 'operar_mecanismo' pontos: 4 }
+    info_pericias { id: 'equilibrio' pontos: 3 }
+    info_pericias { id: 'abrir_fechaduras' pontos: 3 }
+    info_pericias { id: 'saltar' pontos: 2 }
+
+    atributos {
+      # Usa o array elite 15, 14, 13, 12, 10, 8.
+      forca { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 12 } } }
+      destreza { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 15 } } }
+      constituicao { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 13 } } }
+      inteligencia { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 14 } } }
+      sabedoria { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 10 } } }
+      carisma { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 8 } } }
+    }
+    tesouro {
+      armas { id: 'adaga_op' id_tabela: 'adaga' obra_prima: true }
+      armas { id: 'funda_op' id_tabela: 'funda' obra_prima: true }
+      armaduras { id: 'couro OP' id_tabela: 'couro' obra_prima: true em_uso: true }
+      itens_mundanos { id: 'ferramentas_ladino_op' }
+      moedas { po: 10 }
+      valor_esperado_po: 900  # NPC elite.
+    }
+  }
 }
 modelo {
   id: 'Humano Ladino 3'
@@ -10529,15 +10708,112 @@ modelo {
   }
 }
 modelo {
-  id: 'Humano Ladino 4'
+  id: 'Humano Ladino 3 Elite'
   entidade {
-    info_classes { id: 'ladino' nivel: 4 }
-    dados_vida: '4d6+4' cor { r: 0.250 g: 0.250 b: 0.250 }
+    raca: 'humano'
+    info_classes { id: 'ladino' nivel: 3 }
+    dados_vida: '6+2d6+3' dados_vida_elite: true
+    cor { r: 0.250 g: 0.250 b: 0.250 }
     info_textura { id: 'rogue3.png' translacao_x: 0.25 largura: 0.5 }
-    rotulo_especial: 'Humano Ladino 4'
-    modificador_iniciativa: 7
+    rotulo: 'Humano Ladino 4 Elite'
     dados_ataque { tipo_ataque: 'Ataque Corpo a Corpo' bonus_ataque_final: 5 dano: '1d4+1' ca_normal: 17 }
     dados_ataque { tipo_ataque: 'Ataque a Distância' bonus_ataque_final: 7 dano: '1d6+1' multiplicador_critico: 3 ca_normal: 16 }
+    info_talentos {
+      gerais { id: 'iniciativa_aprimorada' }
+      gerais { id: 'usar_escudo' }
+      outros { id: 'vitalidade' origem: 'humano' }
+    }
+    # Ladino 8, humano 1, int 2 total 11 pericias pericias maximizadas.
+    info_pericias { id: 'arte_da_fuga' pontos: 6 }
+    info_pericias { id: 'acrobacias' pontos: 6 }
+    info_pericias { id: 'esconderse' pontos: 6 }
+    info_pericias { id: 'blefar' pontos: 6 }
+    info_pericias { id: 'ouvir' pontos: 6 }
+    info_pericias { id: 'furtividade' pontos: 6 }
+    info_pericias { id: 'procurar' pontos: 5 }
+    info_pericias { id: 'observar' pontos: 5 }
+    info_pericias { id: 'operar_mecanismo' pontos: 6 }
+    info_pericias { id: 'equilibrio' pontos: 4 }
+    info_pericias { id: 'abrir_fechaduras' pontos: 6 }
+    info_pericias { id: 'saltar' pontos: 4 }
+    tesouro {
+      pocoes { id: 'armadura_arcana' }
+      armas { id: 'adaga' id_tabela: 'adaga' }
+      armas { id: 'arco_curto_op' id_tabela: 'arco_curto' obra_prima: true }
+      armaduras { id: 'couro batido OP' id_tabela: 'couro_batido' obra_prima: true em_uso: true }
+      escudos { id: 'broquel OP' id_tabela: 'broquel' obra_prima: true em_uso: true }
+      itens_mundanos { id: 'ferramentas_ladino_op' }
+      itens_mundanos { id: 'bolsa_cola' }
+
+      moedas { po: 8 pp: 30 }
+      valor_esperado_po: 2500
+    }
+    atributos {
+      # Usa o array elite 15, 14, 13, 12, 10, 8.
+      forca { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 12 } } }
+      destreza { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 15 } } }
+      constituicao { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 13 } } }
+      inteligencia { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 14 } } }
+      sabedoria { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 10 } } }
+      carisma { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 8 } } }
+    }
+  }
+}
+modelo {
+  id: 'Humano Ladino 4 Elite'
+  entidade {
+    raca: 'humano'
+    tendencia { simples: TD_NORMALMENTE_CAOTICO_NEUTRO }
+    info_classes { id: 'ladino' nivel: 4 }
+    dados_vida: '6+3d6+4' dados_vida_elite: true
+    cor { r: 0.250 g: 0.250 b: 0.250 }
+    info_textura { id: 'rogue3.png' translacao_x: 0.25 largura: 0.5 }
+    rotulo: 'Humano Ladino 4 Elite'
+    dados_ataque { tipo_ataque: 'Ataque Corpo a Corpo' id_arma_tesouro: 'sabre_op' }
+    dados_ataque { tipo_ataque: 'Ataque a Distância' id_arma_tesouro: 'arco_curto_op' } 
+    tesouro {
+      pocoes { id: 'armadura_arcana' }
+      pocoes { id: 'pele_arvore_2' }
+      pocoes { id: 'curar_ferimentos_moderados' }
+      pocoes { id: 'escudo_fe_3' }
+      pocoes { id: 'veneno_escorpiao_grande' }
+      pocoes { id: 'neutralizar_venenos' }
+      armas { id: 'sabre_op' id_tabela: 'sabre' obra_prima: true }
+      armas { id: 'adaga' id_tabela: 'adaga' }
+      armas { id: 'arco_curto_op' id_tabela: 'arco_curto' obra_prima: true }
+      armaduras { id: 'couro batido OP' id_tabela: 'couro_batido' obra_prima: true em_uso: true }
+      escudos { id: 'broquel OP' id_tabela: 'broquel' obra_prima: true em_uso: true }
+      itens_mundanos { id: 'ferramentas_ladino_op' }
+      itens_mundanos { id: 'bolsa_cola' }
+      itens_mundanos { id: 'bolsa_cola' }
+      itens_mundanos { id: 'acido' }
+      itens_mundanos { id: 'acido' }
+      itens_mundanos { id: 'fogo_alquimico' }
+      itens_mundanos { id: 'fogo_alquimico' }
+      itens_mundanos { id: 'fogo_alquimico' }
+      itens_mundanos { id: 'tocha_chama_eterna' }
+
+      moedas { po: 18 pp: 30 }
+      valor_esperado_po: 3300
+    }
+    info_talentos {
+      gerais { id: 'iniciativa_aprimorada' }
+      gerais { id: 'usar_escudo' }
+      outros { id: 'vitalidade' origem: 'humano' }
+    }
+    # Ladino 8, humano 1, int 2 total 11 pericias pericias maximizadas.
+    info_pericias { id: 'arte_da_fuga' pontos: 7 }
+    info_pericias { id: 'acrobacias' pontos: 7 }
+    info_pericias { id: 'esconderse' pontos: 7 }
+    info_pericias { id: 'blefar' pontos: 7 }
+    info_pericias { id: 'ouvir' pontos: 7 }
+    info_pericias { id: 'furtividade' pontos: 7 }
+    info_pericias { id: 'procurar' pontos: 6 }
+    info_pericias { id: 'observar' pontos: 6 }
+    info_pericias { id: 'operar_mecanismo' pontos: 7 }
+    info_pericias { id: 'equilibrio' pontos: 4 }
+    info_pericias { id: 'abrir_fechaduras' pontos: 7 }
+    info_pericias { id: 'saltar' pontos: 5 }
     atributos {
       # Usa o array elite 15, 14, 13, 12, 10, 8.
       forca { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 12 } } }
@@ -10553,14 +10829,15 @@ modelo {
   }
 }
 modelo {
-  id: 'Humano Ladino 5'
+  id: 'Humano Ladino 5 Elite'
   entidade {
+    raca: 'humano'
     tendencia { simples: TD_NORMALMENTE_CAOTICO_NEUTRO }
     rotulo: 'Humano Ladino 5'
     info_classes { id: 'ladino' nivel: 5 }
-    dados_vida: '4d6+14' cor { r: 0.250 g: 0.250 b: 0.250 }
+    dados_vida: '4d6+14' dados_vida_elite: true
+    cor { r: 0.250 g: 0.250 b: 0.250 }
     info_textura { id: 'rogue3.png' translacao_x: 0.25 largura: 0.5 }
-    raca: 'humano'
     dados_ataque { grupo: 'sabre' tipo_ataque: 'Ataque Corpo a Corpo' id_arma_tesouro: 'sabre OP' empunhadura: EA_ARMA_ESCUDO }
     dados_ataque { grupo: 'adaga' tipo_ataque: 'Ataque Corpo a Corpo' id_arma_tesouro: 'adaga' empunhadura: EA_ARMA_ESCUDO }
     dados_ataque { grupo: 'arco' tipo_ataque: 'Ataque a Distância' id_arma_tesouro: 'arco curto OP' empunhadura: EA_ARMA_APENAS municao: 20 }
@@ -10600,7 +10877,6 @@ modelo {
     info_pericias { id: 'operar_mecanismo' pontos: 8 }
     info_pericias { id: 'equilibrio' pontos: 5 }
     info_pericias { id: 'abrir_fechaduras' pontos: 8 }
-
     info_pericias { id: 'saltar' pontos: 5 }
 
     atributos {
@@ -10623,7 +10899,7 @@ modelo {
 modelo {
   id: 'Humano Ladino 7 Elite'
   entidade {
-    rotulo: 'ladino 7'
+    rotulo: 'ladino 7 elite'
     dados_vida_automatico: true dados_vida_elite: true
     info_classes { id: 'ladino' nivel: 7 }
     cor { r: 0.250 g: 0.250 b: 0.250 }
@@ -10650,7 +10926,7 @@ modelo {
     }
     info_pericias { id: 'arte_da_fuga' pontos: 8 }
     info_pericias { id: 'acrobacias' pontos: 8 }
-    info_pericias { id: 'equilibrio' pontos: 5 }
+    info_pericias { id: 'equilibrio' pontos: 6 }
     info_pericias { id: 'esconderse' pontos: 8 }
     info_pericias { id: 'blefar' pontos: 7 }
     info_pericias { id: 'saltar' pontos: 5 }
@@ -10695,7 +10971,7 @@ modelo {
   }
 }
 modelo {
-  id: 'Humano Bardo 4'
+  id: 'Humano Bardo 4 Elite'
   entidade {
     dados_vida: '3d6+9' raca: 'humano'
     info_textura { id: 'human_bard.png'  largura: 0.6 translacao_x: 0.2 } cor { r: 0.150 g: 0.150 b: 0.150 }
@@ -10742,16 +11018,16 @@ modelo {
       gerais { id: 'iniciativa_aprimorada' }
       outros { id: 'mobilidade' }
     }
-    info_pericias { id: 'arte_da_fuga' pontos: 6 }
-    info_pericias { id: 'acrobacias' pontos: 3 }
-    info_pericias { id: 'blefar' pontos: 5 }
-    info_pericias { id: 'sentir_motivacao' pontos: 6 }
-    info_pericias { id: 'usar_instrumento_magico' pontos: 5 }
-    info_pericias { id: 'atuacao' pontos: 6 }
-    info_pericias { id: 'obter_informacao' pontos: 5 }
-    info_pericias { id: 'intimidacao' pontos: 6 }
-    info_pericias { id: 'decifrar_escrita' pontos: 5 }
-    info_pericias { id: 'identificar_magia' pontos: 3 }
+    info_pericias { id: 'arte_da_fuga' pontos: 7 }
+    info_pericias { id: 'acrobacias' pontos: 7 }
+    info_pericias { id: 'blefar' pontos: 6 }
+    info_pericias { id: 'sentir_motivacao' pontos: 7 }
+    info_pericias { id: 'usar_instrumento_magico' pontos: 6 }
+    info_pericias { id: 'atuacao' pontos: 7 }
+    info_pericias { id: 'obter_informacao' pontos: 6 }
+    info_pericias { id: 'intimidacao' pontos: 7 }
+    info_pericias { id: 'decifrar_escrita' pontos: 6 }
+    info_pericias { id: 'identificar_magia' pontos: 4 }
     tesouro {
       amuletos { id: 'amuleto_armadura_natural_1' em_uso: true }
       pocoes { id: 'escudo_fe_2' }
@@ -10868,9 +11144,9 @@ modelo {
 }
 
 modelo {
-  id: 'Humano Bardo 5'
+  id: 'Humano Bardo 5 Elite'
   entidade {
-    dados_vida: '4d6+10'
+    dados_vida: '6+4d6+4' dados_vida_elite: true
     raca: 'humano'
     info_textura { id: 'human_bard.png'  largura: 0.6 translacao_x: 0.2 } cor { r: 0.150 g: 0.150 b: 0.150 }
     info_classes { id: 'bardo' nivel: 5 }
@@ -10919,16 +11195,16 @@ modelo {
       gerais { id: 'iniciativa_aprimorada' }
       outros { id: 'mobilidade' }
     }
-    info_pericias { id: 'arte_da_fuga' pontos: 6 }
-    info_pericias { id: 'acrobacias' pontos: 3 }
-    info_pericias { id: 'blefar' pontos: 5 }
-    info_pericias { id: 'sentir_motivacao' pontos: 6 }
+    info_pericias { id: 'arte_da_fuga' pontos: 8 }
+    info_pericias { id: 'acrobacias' pontos: 6 }
+    info_pericias { id: 'blefar' pontos: 8 }
+    info_pericias { id: 'sentir_motivacao' pontos: 8 }
     info_pericias { id: 'usar_instrumento_magico' pontos: 5 }
-    info_pericias { id: 'atuacao' pontos: 6 }
-    info_pericias { id: 'obter_informacao' pontos: 5 }
-    info_pericias { id: 'intimidacao' pontos: 6 }
-    info_pericias { id: 'decifrar_escrita' pontos: 5 }
-    info_pericias { id: 'identificar_magia' pontos: 3 }
+    info_pericias { id: 'atuacao' pontos: 7 }
+    info_pericias { id: 'obter_informacao' pontos: 8 }
+    info_pericias { id: 'intimidacao' pontos: 8 }
+    info_pericias { id: 'decifrar_escrita' pontos: 8 }
+    info_pericias { id: 'identificar_magia' pontos: 6 }
     tesouro {
       amuletos { id: 'amuleto_armadura_natural_1' em_uso: true }
       mantos { id: 'manto_resistencia_1' em_uso: true }
@@ -11250,7 +11526,7 @@ modelo {
     info_pericias { id: 'conhecimento_historia' pontos: 7 }
     info_pericias { id: 'ouvir' pontos: 1 }
     info_pericias { id: 'procurar' pontos: 3 }
-    info_pericias { id: 'observar' pontos: 1 }
+    info_pericias { id: 'observar' pontos: 3 }
     info_pericias { id: 'identificar_magia' pontos: 7 }
     tesouro {
       # A tabela do DMG ta errada, ta faltando 1000 PO. Coloquei no manto.
@@ -11520,15 +11796,15 @@ modelo {
       gerais { id: 'criar_item_maravilhoso' }
       gerais { id: 'maximizar_magia' }
     }
-    info_pericias { id: 'arte_da_fuga' pontos: 20 }
-    info_pericias { id: 'oficios' pontos: 10 }
+    info_pericias { id: 'arte_da_fuga' pontos: 21 }
+    info_pericias { id: 'oficios' pontos: 21 }
     info_pericias { id: 'concentracao' pontos: 21 }
-    info_pericias { id: 'conhecimento_arcano' pontos: 19 }
-    info_pericias { id: 'conhecimento_masmorras' pontos: 10 }
-    info_pericias { id: 'conhecimento_historia' pontos: 18 }
-    info_pericias { id: 'ouvir' pontos: 2 }
-    info_pericias { id: 'procurar' pontos: 4 }
-    info_pericias { id: 'observar' pontos: 2 }
+    info_pericias { id: 'conhecimento_arcano' pontos: 21 }
+    info_pericias { id: 'conhecimento_masmorras' pontos: 21 }
+    info_pericias { id: 'conhecimento_historia' pontos: 21 }
+    info_pericias { id: 'ouvir' pontos: 21 }
+    info_pericias { id: 'procurar' pontos: 21 }
+    info_pericias { id: 'observar' pontos: 21 }
     info_pericias { id: 'identificar_magia' pontos: 21 }
 
     feiticos_classes {
@@ -11670,12 +11946,12 @@ modelo {
   }
 }
 modelo {
-  id: 'Humano Monge 1'
+  id: 'Humano Monge 1 Elite'
   id_entidade_base: 'Monge Base'
   entidade {
     raca: 'humano'
-    rotulo_especial: 'monge 1'
-    dados_vida: '9'
+    rotulo_especial: 'monge 1 elite'
+    dados_vida: '9' dados_vida_elite: true
     info_classes { id: 'monge' nivel: 1 }
     cor { r: 0.15 g: 0.05 b: 0.05 }
     info_textura { id: 'monk.png' translacao_x: 0.25 largura: 0.5 }
@@ -11720,11 +11996,11 @@ modelo {
       outros { id: 'ataque_atordoante' origem: 'monge' }
       outros { id: 'vitalidade' origem: 'humano' }
     }
-    info_pericias { id: 'equilibrio' pontos: 2 }
-    info_pericias { id: 'escalar' pontos: 2 }
-    info_pericias { id: 'esconderse' pontos: 2 }
-    info_pericias { id: 'saltar' pontos: 2 }
-    info_pericias { id: 'acrobacias' pontos: 2 }
+    info_pericias { id: 'equilibrio' pontos: 4 }
+    info_pericias { id: 'escalar' pontos: 4 }
+    info_pericias { id: 'esconderse' pontos: 4 }
+    info_pericias { id: 'saltar' pontos: 4 }
+    info_pericias { id: 'acrobacias' pontos: 4 }
     tesouro {
       pocoes { id: 'curar_ferimentos_leves' nivel_uso: NU_USAR_SE_FERIDO }
       pocoes { id: 'curar_ferimentos_leves' }
@@ -11786,11 +12062,11 @@ modelo {
       outros { id: 'desviar_objetos' origem: 'monge' }
       outros { id: 'vitalidade' origem: 'humano' }
     }
-    info_pericias { id: 'equilibrio' pontos: 3 }
-    info_pericias { id: 'escalar' pontos: 3 }
-    info_pericias { id: 'esconderse' pontos: 3 }
-    info_pericias { id: 'saltar' pontos: 3 }
-    info_pericias { id: 'acrobacias' pontos: 3 }
+    info_pericias { id: 'equilibrio' pontos: 5 }
+    info_pericias { id: 'escalar' pontos: 5 }
+    info_pericias { id: 'esconderse' pontos: 5 }
+    info_pericias { id: 'saltar' pontos: 5 }
+    info_pericias { id: 'acrobacias' pontos: 5 }
     tesouro {
       mantos { id: 'manto_resistencia_1' em_uso: true }
       pocoes { id: 'curar_ferimentos_leves' nivel_uso: NU_USAR_SE_FERIDO }
@@ -11809,10 +12085,10 @@ modelo {
 }
 
 modelo {
-  id: 'Humano Monge 3'
+  id: 'Humano Monge 3 Elite'
   entidade {
     # Elite.
-    dados_vida: '2d8+11'
+    dados_vida: '2d8+11' dados_vida_elite: true
     rotulo_especial: 'monge 3'
     raca: 'humano'
     info_textura { id: 'monk_with_kama.png' translacao_x: 0.25 largura: 0.5 } cor { r: 1 g: 0.8 b: 0.6 }
@@ -11859,11 +12135,11 @@ modelo {
       outros { id: 'ataque_atordoante' origem: 'monge' }
       outros { id: 'desviar_objetos' origem: 'monge' }
     }
-    info_pericias { id: 'equilibrio' pontos: 4 }
-    info_pericias { id: 'escalar' pontos: 4 }
-    info_pericias { id: 'esconderse' pontos: 4 }
-    info_pericias { id: 'saltar' pontos: 4 }
-    info_pericias { id: 'acrobacias' pontos: 4 }
+    info_pericias { id: 'equilibrio' pontos: 6 }
+    info_pericias { id: 'escalar' pontos: 6 }
+    info_pericias { id: 'esconderse' pontos: 6 }
+    info_pericias { id: 'saltar' pontos: 6 }
+    info_pericias { id: 'acrobacias' pontos: 6 }
     tesouro {
       pocoes { id: 'curar_ferimentos_leves' }
       armas { id: 'kama+1' bonus_magico: 1 id_tabela: 'kama' }
@@ -11933,7 +12209,7 @@ modelo {
       outros { id: 'ataque_atordoante' }
       outros { id: 'desviar_objetos' }
     }
-    info_pericias { id: 'equilibrio' pontos: 6 }
+    info_pericias { id: 'equilibrio' pontos: 8 }
     info_pericias { id: 'escalar' pontos: 6 }
     info_pericias { id: 'esconderse' pontos: 6 }
     info_pericias { id: 'saltar' pontos: 6 }
@@ -12024,11 +12300,11 @@ modelo {
       outros { id: 'ataque_atordoante' }
       outros { id: 'desviar_objetos' }
     }
-    info_pericias { id: 'equilibrio' pontos: 6 }
-    info_pericias { id: 'escalar' pontos: 6 }
-    info_pericias { id: 'esconderse' pontos: 6 }
-    info_pericias { id: 'saltar' pontos: 6 }
-    info_pericias { id: 'acrobacias' pontos: 6 }
+    info_pericias { id: 'equilibrio' pontos: 8 }
+    info_pericias { id: 'escalar' pontos: 8 }
+    info_pericias { id: 'esconderse' pontos: 8 }
+    info_pericias { id: 'saltar' pontos: 8 }
+    info_pericias { id: 'acrobacias' pontos: 8 }
     tesouro {
       mantos { id: 'manto_resistencia_1' em_uso: true }
       pocoes { id: 'agilidade_gato' }
@@ -12182,10 +12458,10 @@ modelo {
 
     info_pericias { id: 'adestrar_animais' pontos: 2 }
     info_pericias { id: 'esconderse' pontos: 2 }
-    info_pericias { id: 'ouvir' pontos: 1 }
+    info_pericias { id: 'ouvir' pontos: 2 }
     info_pericias { id: 'furtividade' pontos: 2 }
-    info_pericias { id: 'observar' pontos: 1 }
-    info_pericias { id: 'sobrevivencia' pontos: 1 }
+    info_pericias { id: 'observar' pontos: 2 }
+    info_pericias { id: 'sobrevivencia' pontos: 2 }
 
     atributos {
       forca { bonus_individual { tipo: TB_BASE por_origem { origem: 'base' valor: 15 } } }
@@ -12852,7 +13128,7 @@ modelo {
     }
     info_pericias { id: 'blefar' pontos: 9 }
     info_pericias { id: 'concentracao' pontos: 9 }
-    info_pericias { id: 'diplomacia' pontos: 2 }
+    info_pericias { id: 'diplomacia' pontos: 5 }
     info_pericias { id: 'disfarces' pontos: 7 }
     info_pericias { id: 'arte_da_fuga' pontos: 9 }
     info_pericias { id: 'esconderse' pontos: 9 }
