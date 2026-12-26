@@ -234,6 +234,8 @@ type_set [] = {
   {GL_FLOAT_MAT4,                                "mat4" },
   {GL_SAMPLER_2D,                                "sampler2D" },
   {GL_SAMPLER_CUBE,                              "samplerCube" },
+  {GL_SAMPLER_2D_SHADOW,                         "sampler2Dshadow" },
+  {GL_SAMPLER_CUBE_SHADOW,                       "samplerCubeshadow" },
 };
 
 namespace {
@@ -267,7 +269,7 @@ void ImprimeExtensoes() {
   }
 }
 
-void print_uniforms(GLuint program) {
+void ImprimeUniformes(GLuint program) {
   GLint uniform_count;
   ProgramaLeParam(program, GL_ACTIVE_UNIFORMS, &uniform_count);
   GLchar name [256];
@@ -278,21 +280,29 @@ void print_uniforms(GLuint program) {
 
     LeUniformeAtivo(program, i, 255, NULL, &size, &type, name);
     GLint location = LocalUniforme(program, name);
-    for (unsigned int j = 0; j < sizeof (type_set) / sizeof (glsl_type_set); j++) {
-      if (type_set [j].type != type)
+    bool imprimiu = false;
+    for (unsigned int j = 0; j < sizeof(type_set) / sizeof(glsl_type_set); j++) {
+      if (type_set[j].type != type) {
         continue;
-
-      const char* type_name = type_set [j].name;
-
+      }
+      const char* type_name = type_set[j].name;
       if (size > 1) {
         printf ("Uniform %d (loc=%d):\t%20s %-20s <Size: %d>\n", i, location, type_name, name, size );
       } else {
         printf("Uniform %d (loc=%d):\t%20s %-20s\n", i, location, type_name, name );
       }
+      imprimiu = true;
       break;
     }
+    if (!imprimiu) {
+      if (size > 1) {
+        printf ("Uniform %d (loc=%d):\t%20s %-20s <Size: %d>\n", i, location, "?type?", name, size );
+      } else {
+        printf("Uniform %d (loc=%d):\t%20s %-20s\n", i, location, "?type?", name);
+      }
+    }
     if (i == (uniform_count - 1)) {
-      printf ("\n");
+      printf("\n");
     }
   }
 }
@@ -388,7 +398,7 @@ bool IniciaVariaveis(VarShader* shader) {
   };
   // Forca as variaveis para indices > 0 (driver da ATI nao curte).
   // No caso da apple, tem que começar com vertice no indice 0... vai entender.
-  constexpr int ii =
+  constexpr int endereco_inicial =
 #if __APPLE__
     0
 #else
@@ -396,13 +406,13 @@ bool IniciaVariaveis(VarShader* shader) {
 #endif
   ;
   std::vector<DadosAtributo> datribs {
-          {{"gltab_vertice", &shader->atr_gltab_vertice}, ii + 0},
-          {{"gltab_normal", &shader->atr_gltab_normal}, ii + 1},
-          {{"gltab_cor", &shader->atr_gltab_cor}, ii + 2},
-          {{"gltab_texel", &shader->atr_gltab_texel}, ii + 3},
-          {{"gltab_tangent", &shader->atr_gltab_tangente}, ii + 4},
-          {{"gltab_model_i", &shader->atr_gltab_matriz_modelagem}, ii + 5},  // 4 dimensoes.
-          {{"gltab_nm_i", &shader->atr_gltab_matriz_normal}, ii + 9},  // 3 dimensoes
+          {{"gltab_vertice", &shader->atr_gltab_vertice}, endereco_inicial + 0},
+          {{"gltab_normal", &shader->atr_gltab_normal}, endereco_inicial + 1},
+          {{"gltab_cor", &shader->atr_gltab_cor}, endereco_inicial + 2},
+          {{"gltab_texel", &shader->atr_gltab_texel}, endereco_inicial + 3},
+          {{"gltab_tangent", &shader->atr_gltab_tangente}, endereco_inicial + 4},
+          {{"gltab_model_i", &shader->atr_gltab_matriz_modelagem}, endereco_inicial + 5},  // 4 dimensoes.
+          {{"gltab_nm_i", &shader->atr_gltab_matriz_normal}, endereco_inicial + 9},  // 3 dimensoes
   };
 
   for (auto& [dv, indice_forcado] : datribs) {
@@ -436,8 +446,8 @@ bool IniciaVariaveis(VarShader* shader) {
       VLOG(1) << "Atributo " << dv.nome << " na posicao " << *dv.var;
     }
   }
-  if (!ABSL_VLOG_IS_ON(1)) {
-    LOG(INFO) << "Shader '" << shader->nome << "' nao possui atributos: " << absl::StrJoin(atributos_nao_achados, ",");
+  if (!ABSL_VLOG_IS_ON(1) && !atributos_nao_achados.empty()) {
+    LOG(INFO) << "Shader '" << shader->nome << "' nao possui atributos: " << absl::StrJoin(atributos_nao_achados, ", ");
   }
 
   // Variaveis uniformes.
@@ -485,8 +495,8 @@ bool IniciaVariaveis(VarShader* shader) {
       VLOG(1) << "Uniforme " << nome << " na posicao " << *p_local_atributo;
     }
   }
-  if (!ABSL_VLOG_IS_ON(1)) {
-    LOG(INFO) << "Shader '" << shader->nome << "' não possui uniformes: " << absl::StrJoin(uniformes_nao_achados, ",");
+  if (!ABSL_VLOG_IS_ON(1) && !uniformes_nao_achados.empty()) {
+    LOG(INFO) << "Shader '" << shader->nome << "' não possui uniformes: " << absl::StrJoin(uniformes_nao_achados, ", ");
   }
   // Uniforms array.
   std::vector<std::string> uniform_arrays_nao_achados;
@@ -504,8 +514,8 @@ bool IniciaVariaveis(VarShader* shader) {
       ++j;
     }
   }
-  if (!ABSL_VLOG_IS_ON(1)) {
-    LOG(INFO) << "Shader '" << shader->nome << "' não possui uniform array: " << absl::StrJoin(uniform_arrays_nao_achados, ",");
+  if (!ABSL_VLOG_IS_ON(1) && !uniform_arrays_nao_achados.empty()) {
+    LOG(INFO) << "Shader '" << shader->nome << "' não possui uniform array: " << absl::StrJoin(uniform_arrays_nao_achados, ", ");
   }
 
   return true;
@@ -554,10 +564,11 @@ void IniciaShaders(TipoLuz tipo_luz, interno::Contexto* contexto) {
       LOG(ERROR) << "Erro carregando variaveis do programa " << ds.nome_programa.c_str();
       continue;
     }
-    print_uniforms(ds.shader->programa);
+    ImprimeUniformes(ds.shader->programa);
     LOG(INFO) << "Programa shaders '" << ds.nome_programa.c_str() << "' iniciado com sucesso, id: " << ds.shader->programa;
     LOG(INFO) << "---------------------------------------------------------------------------";
   }
+
   UsaShader(TSH_LUZ);
   V_ERRO("usando programa shader luz");
 }
