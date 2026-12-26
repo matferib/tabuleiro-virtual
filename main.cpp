@@ -17,6 +17,7 @@
 #include <boost/dll.hpp>
 #include <boost/filesystem.hpp>
 
+#include "absl/flags/flag.h"
 #include "absl/strings/match.h"
 #include "absl/strings/str_cat.h"
 #include "absl/strings/str_format.h"
@@ -35,6 +36,8 @@
 #include "log/log.h"
 #include "som/som.h"
 #include "tex/texturas.h"
+
+ABSL_FLAG(bool, debug_opengl, false, "Se verdadeiro, cria o debugger de OpenGL.");
 
 using namespace std;
 
@@ -67,7 +70,7 @@ void CarregaConfiguracoes(ent::OpcoesProto* proto) {
   if (!proto->has_iluminacao_por_pixel()) {
     proto->set_iluminacao_por_pixel(true);
   }
-  LOG(INFO) << "Opcoes inciais: " << proto->ShortDebugString();
+  LOG(INFO) << "Opcoes iniciais: " << proto->ShortDebugString();
 }
 
 QSurfaceFormat Formato(int amostras) {
@@ -85,6 +88,10 @@ QSurfaceFormat Formato(int amostras) {
   //formato.setStencilBufferSize(1);
   formato.setRenderableType(QSurfaceFormat::OpenGL);
   formato.setSamples(amostras);
+  if (absl::GetFlag(FLAGS_debug_opengl)) {
+    formato.setOption(QSurfaceFormat::DebugContext); // Essencial!
+  }
+  formato.setProfile(QSurfaceFormat::NoProfile);
   return formato;
 }
 

@@ -19,7 +19,6 @@
 #include <stdexcept>
 #include <string>
 
-#include "absl/flags/flag.h"
 #include "arq/arquivo.h"
 #include "ent/constantes.h"
 #include "ent/recomputa.h"
@@ -57,8 +56,6 @@
 #define EVENT_GLOBAL_X(event) event->globalPosition().toPoint().x()
 #define EVENT_GLOBAL_Y(event) event->globalPosition().toPoint().y()
 #endif
-
-ABSL_FLAG(bool, debug_opengl, false, "Se verdadeiro, cria o debugger de OpenGL.");
 
 namespace ifg {
 namespace qt {
@@ -145,9 +142,12 @@ void Visualizador3d::initializeGL() {
           : QGuiApplication::primaryScreen()->devicePixelRatio();
     gl::IniciaGl(static_cast<gl::TipoLuz>(tipo_iluminacao_), escala_fonte);
     tabuleiro_->IniciaGL();
-    LOG(INFO) << "GL iniciado";
+    //LOG(INFO) << "GL iniciado";
+    qWarning()/*LOG(INFO)*/ << "GL iniciado, profile: " << context()->format().profile()
+              << ", versao: " << context()->format().version();
 
-    if (context()->hasExtension(QByteArrayLiteral("GL_KHR_debug")) && absl::GetFlag(FLAGS_debug_opengl)) {
+    if (context()->hasExtension(QByteArrayLiteral("GL_KHR_debug")) &&
+        ((context()->format().options() & QSurfaceFormat::DebugContext) != 0)) {
       logger_ = new QOpenGLDebugLogger(this);
       if (logger_->initialize()) {
         connect(logger_, &QOpenGLDebugLogger::messageLogged, this, [](const QOpenGLDebugMessage &msg) {
