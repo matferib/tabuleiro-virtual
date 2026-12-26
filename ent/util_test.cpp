@@ -2189,15 +2189,15 @@ TEST(TesteTalentoPericias, TesteMobilidade) {
   auto druida = NovaEntidadeParaTestes(modelo_druida.entidade(), TabelasCriando());
   // 10 acerta na pinta.
   g_dados_teste.push(10);
-  ResultadoAtaqueVsDefesa resultado = AtaqueVsDefesa(0.0f, DadosAtaquePorGrupo("ataque_total_machado", orc->Proto()).acao(), *orc, *druida, Posicao::default_instance(), /*ataque_oportunidade=*/false);
+  ResultadoAtaqueVsDefesa resultado = AtaqueVsDefesa(0.0f, DadosAtaquePorGrupo("ataque_total_machado", orc->Proto()).acao(), *orc, *druida, Posicao::default_instance(), /*luminancia=*/1.0f, /*luzes_pontuais=*/{}, /*ataque_oportunidade=*/false);
   EXPECT_TRUE(resultado.Sucesso()) << resultado.texto;
   // 9 ja erra.
   g_dados_teste.push(9);
-  resultado = AtaqueVsDefesa(0.0f, DadosAtaquePorGrupo("ataque_total_machado", orc->Proto()).acao(), *orc, *druida, Posicao::default_instance(), /*ataque_oportunidade=*/false);
+  resultado = AtaqueVsDefesa(0.0f, DadosAtaquePorGrupo("ataque_total_machado", orc->Proto()).acao(), *orc, *druida, Posicao::default_instance(), /*luminancia=*/1.0f, /*luzes_pontuais=*/{}, /*ataque_oportunidade=*/false);
   EXPECT_FALSE(resultado.Sucesso()) << resultado.texto;
   // Com mobilidade, 10 erra (+4 na CA).
   g_dados_teste.push(10);
-  resultado = AtaqueVsDefesa(0.0f, DadosAtaquePorGrupo("ataque_total_machado", orc->Proto()).acao(), *orc, *druida, Posicao::default_instance(), /*ataque_oportunidade=*/true);
+  resultado = AtaqueVsDefesa(0.0f, DadosAtaquePorGrupo("ataque_total_machado", orc->Proto()).acao(), *orc, *druida, Posicao::default_instance(), /*luminancia=*/1.0f, /*luzes_pontuais=*/{}, /*ataque_oportunidade=*/true);
   EXPECT_FALSE(resultado.Sucesso()) << resultado.texto;
   // Caido, ganha +4 e perde mobilidade.
   {
@@ -2206,7 +2206,7 @@ TEST(TesteTalentoPericias, TesteMobilidade) {
     druida->AtualizaParcial(atu);
   }
   g_dados_teste.push(6);
-  resultado = AtaqueVsDefesa(0.0f, DadosAtaquePorGrupo("ataque_total_machado", orc->Proto()).acao(), *orc, *druida, Posicao::default_instance(), /*ataque_oportunidade=*/true);
+  resultado = AtaqueVsDefesa(0.0f, DadosAtaquePorGrupo("ataque_total_machado", orc->Proto()).acao(), *orc, *druida, Posicao::default_instance(), /*luminancia=*/1.0f, /*luzes_pontuais=*/{}, /*ataque_oportunidade=*/true);
   EXPECT_TRUE(resultado.Sucesso()) << resultado.texto;
 }
 
@@ -2615,7 +2615,7 @@ TEST(TesteFormaAlternativa, TesteFormaAlternativa) {
 }
 
 TEST(TesteFormaAlternativa, TesteFormaAlternativa2) {
-  const auto& modelo = TabelasCriando().ModeloEntidade("Humano Druida 5");
+  const auto& modelo = TabelasCriando().ModeloEntidade("Humano Druida 5 Elite");
   EntidadeProto proto = modelo.entidade();
   auto* anel = proto.mutable_tesouro()->add_aneis();
   anel->set_em_uso(true);
@@ -3948,7 +3948,7 @@ TEST(TesteEfeitos, BeberPocaoDesfazInconscienteEAfins) {
 }
 
 TEST(TesteEfeitos, TesteArmaEnvenenada) {
-  auto proto = TabelasCriando().ModeloEntidade("Humana Ranger 9 Duas Armas").entidade();
+  auto proto = TabelasCriando().ModeloEntidade("Humana Ranger 9 Duas Armas Elite").entidade();
   {
     auto* evento = proto.add_evento();
     evento->set_id_efeito(EFEITO_ARMA_ENVENENADA);
@@ -3970,7 +3970,7 @@ TEST(TesteEfeitos, TesteArmaEnvenenada) {
 }
 
 TEST(TesteEfeitos, TesteAbencoarArma) {
-  auto proto = TabelasCriando().ModeloEntidade("Humana Ranger 9 Duas Armas").entidade();
+  auto proto = TabelasCriando().ModeloEntidade("Humana Ranger 9 Duas Armas Elite").entidade();
   {
     auto* evento = proto.add_evento();
     evento->set_id_efeito(EFEITO_ABENCOAR_ARMA);
@@ -5788,7 +5788,7 @@ TEST(TesteModelo, TesteLadino7) {
   EXPECT_EQ(ladino->Proto().dados_ataque_global().dano_furtivo(), "4d6");
 
   EXPECT_EQ(ValorFinalPericia("arte_da_fuga", ladino->Proto()), 10) << Pericia("arte_da_fuga", ladino->Proto()).DebugString();
-  EXPECT_EQ(ValorFinalPericia("equilibrio", ladino->Proto()), 9) << Pericia("equilibrio", ladino->Proto()).DebugString();
+  EXPECT_EQ(ValorFinalPericia("equilibrio", ladino->Proto()), 10) << Pericia("equilibrio", ladino->Proto()).DebugString();
   EXPECT_EQ(ValorFinalPericia("esconderse", ladino->Proto()), 10) << Pericia("esconderse", ladino->Proto()).DebugString();;
   EXPECT_EQ(ValorFinalPericia("blefar", ladino->Proto()), 6) << Pericia("blefar", ladino->Proto()).DebugString();;
   EXPECT_EQ(ValorFinalPericia("saltar", ladino->Proto()), 7) << Pericia("saltar", ladino->Proto()).DebugString();;
@@ -6089,7 +6089,7 @@ TEST(TesteModelo, TesteCaoInfernal) {
 }
 
 TEST(TesteModelo, TesteDruida5) {
-  const auto& modelo = TabelasCriando().ModeloEntidade("Humano Druida 5");
+  const auto& modelo = TabelasCriando().ModeloEntidade("Humano Druida 5 Elite");
   auto druida = NovaEntidadeParaTestes(modelo.entidade(), TabelasCriando());
   ASSERT_EQ(druida->NivelClasse("druida"), 5);
   // Sabedoria 15+1 = 16. Da 0111 de bonus de feiticos.
@@ -6104,7 +6104,7 @@ TEST(TesteModelo, TesteDruida5) {
 TEST(TesteModelo, TesteRanger9) {
   // Forca 16, +3.
   // Destreza 12, +1.
-  auto modelo = TabelasCriando().ModeloEntidade("Humana Ranger 9 Duas Armas");
+  auto modelo = TabelasCriando().ModeloEntidade("Humana Ranger 9 Duas Armas Elite");
   auto ranger = NovaEntidadeParaTestes(modelo.entidade(), TabelasCriando());
   ASSERT_EQ(ranger->NivelClasse("ranger"), 9);
   EXPECT_EQ(FeiticosNivel("ranger", 1, ranger->Proto()).conhecidos().size(), 1);
@@ -6878,7 +6878,7 @@ TEST(TesteComposicaoEntidade, TesteClerigo5Adepto1) {
 }
 
 TEST(TesteComposicaoEntidade, TesteMonge3) {
-  const auto& modelo_m5 = TabelasCriando().ModeloEntidade("Humano Monge 3");
+  const auto& modelo_m5 = TabelasCriando().ModeloEntidade("Humano Monge 3 Elite");
   EntidadeProto proto = modelo_m5.entidade();
   RecomputaDependencias(TabelasCriando(), TT_NENHUM, &proto);
 
@@ -8416,7 +8416,7 @@ TEST(TesteAtaqueVsDefesa, TesteCritico) {
   {
     g_dados_teste.push(20);
     ResultadoAtaqueVsDefesa resultado =
-        AtaqueVsDefesa(0.0f, DadosAtaquePorGrupo("ataque_total_machado", orc->Proto()).acao(), *orc, *orc, Posicao::default_instance(), /*ataque_oportunidade=*/false);
+        AtaqueVsDefesa(0.0f, DadosAtaquePorGrupo("ataque_total_machado", orc->Proto()).acao(), *orc, *orc, Posicao::default_instance(), /*luminancia=*/1.0f, /*luzes_pontuais=*/{}, /*ataque_oportunidade=*/false);
     EXPECT_TRUE(resultado.Sucesso()) << resultado.texto;
     EXPECT_EQ(resultado.vezes, 3) << resultado.texto;
   }
@@ -8426,7 +8426,7 @@ TEST(TesteAtaqueVsDefesa, TesteCritico) {
     g_dados_teste.push(20);
     g_dados_teste.push(1);
     ResultadoAtaqueVsDefesa resultado =
-        AtaqueVsDefesa(0.0f, DadosAtaquePorGrupo("ataque_total_machado", orc->Proto()).acao(), *orc, *aguia_celestial, Posicao::default_instance(), /*ataque_oportunidade=*/false);
+        AtaqueVsDefesa(0.0f, DadosAtaquePorGrupo("ataque_total_machado", orc->Proto()).acao(), *orc, *aguia_celestial, Posicao::default_instance(), /*luminancia=*/1.0f, /*luzes_pontuais=*/{}, /*ataque_oportunidade=*/false);
     EXPECT_TRUE(resultado.Sucesso()) << resultado.texto;
     EXPECT_EQ(resultado.vezes, 1) << resultado.texto;
   }
@@ -8478,7 +8478,7 @@ TEST(TesteAtaqueVsDefesa, TesteDesarmar) {
     g_dados_teste.push(10);
     g_dados_teste.push(10);
     ResultadoAtaqueVsDefesa resultado =
-        AtaqueVsDefesa(0.0f, DadosAtaquePorGrupo("ataque_total_machado", orca->Proto()).acao(), *orca, *orcd, Posicao::default_instance(), /*ataque_oportunidade=*/false);
+        AtaqueVsDefesa(0.0f, DadosAtaquePorGrupo("ataque_total_machado", orca->Proto()).acao(), *orca, *orcd, Posicao::default_instance(), /*luminancia=*/1.0f, /*luzes_pontuais=*/{}, /*ataque_oportunidade=*/false);
     EXPECT_FALSE(resultado.Sucesso()) << resultado.texto;
   }
   {
@@ -8486,7 +8486,7 @@ TEST(TesteAtaqueVsDefesa, TesteDesarmar) {
     g_dados_teste.push(9);
     g_dados_teste.push(10);
     ResultadoAtaqueVsDefesa resultado =
-        AtaqueVsDefesa(0.0f, DadosAtaquePorGrupo("ataque_total_machado", orca->Proto()).acao(), *orca, *orcd, Posicao::default_instance(), /*ataque_oportunidade=*/false);
+        AtaqueVsDefesa(0.0f, DadosAtaquePorGrupo("ataque_total_machado", orca->Proto()).acao(), *orca, *orcd, Posicao::default_instance(), /*luminancia=*/1.0f, /*luzes_pontuais=*/{}, /*ataque_oportunidade=*/false);
     EXPECT_TRUE(resultado.Sucesso()) << resultado.texto;
   }
 }
@@ -8515,14 +8515,14 @@ TEST(TesteAtaqueVsDefesa, TesteDesarmar2) {
     g_dados_teste.push(14);  // um a mais por causa do desempate.
     g_dados_teste.push(10);
     ResultadoAtaqueVsDefesa resultado =
-        AtaqueVsDefesa(0.0f, DadosAtaquePorGrupo("ataque_total_machado", orca->Proto()).acao(), *orca, *orcd, Posicao::default_instance(), /*ataque_oportunidade=*/false);
+        AtaqueVsDefesa(0.0f, DadosAtaquePorGrupo("ataque_total_machado", orca->Proto()).acao(), *orca, *orcd, Posicao::default_instance(), /*luminancia=*/1.0f, /*luzes_pontuais=*/{}, /*ataque_oportunidade=*/false);
     EXPECT_FALSE(resultado.Sucesso()) << resultado.texto;
   }
   {
     g_dados_teste.push(10);
     g_dados_teste.push(14);
     ResultadoAtaqueVsDefesa resultado =
-        AtaqueVsDefesa(0.0f, DadosAtaquePorGrupo("ataque_total_machado", orca->Proto()).acao(), *orca, *orcd, Posicao::default_instance(), /*ataque_oportunidade=*/false);
+        AtaqueVsDefesa(0.0f, DadosAtaquePorGrupo("ataque_total_machado", orca->Proto()).acao(), *orca, *orcd, Posicao::default_instance(), /*luminancia=*/1.0f, /*luzes_pontuais=*/{}, /*ataque_oportunidade=*/false);
     EXPECT_TRUE(resultado.Sucesso()) << resultado.texto;
   }
 }
@@ -8541,7 +8541,7 @@ TEST(TesteAtaqueVsDefesa, TesteDesarmarContraAtaque) {
     g_dados_teste.push(10);
     g_dados_teste.push(11);
     ResultadoAtaqueVsDefesa resultado =
-        AtaqueVsDefesa(0.0f, DadosAtaquePorGrupo("ataque_total_machado", orca->Proto()).acao(), *orca, *orcd, Posicao::default_instance(), /*ataque_oportunidade=*/false);
+        AtaqueVsDefesa(0.0f, DadosAtaquePorGrupo("ataque_total_machado", orca->Proto()).acao(), *orca, *orcd, Posicao::default_instance(), /*luminancia=*/1.0f, /*luzes_pontuais=*/{}, /*ataque_oportunidade=*/false);
     EXPECT_FALSE(resultado.Sucesso()) << resultado.texto;
     EXPECT_EQ(resultado.resultado, RA_FALHA_CONTRA_ATAQUE);
   }
@@ -8678,20 +8678,20 @@ TEST(TesteAtaqueVsDefesa, AfetaApenasSubTipoDnD) {
   LOG(INFO) << "da: " << da.ShortDebugString();
   {
     ResultadoAtaqueVsDefesa resultado =
-       AtaqueVsDefesa(0.0f, DadosAtaquePorGrupo("despedacar", clerigoa->Proto()).acao(), *clerigoa, da, *clerigod, Posicao::default_instance(), /*ataque_oportunidade=*/false);
+       AtaqueVsDefesa(0.0f, DadosAtaquePorGrupo("despedacar", clerigoa->Proto()).acao(), *clerigoa, da, *clerigod, Posicao::default_instance(), /*luminancia=*/1.0f, /*luzes_pontuais=*/{}, /*ataque_oportunidade=*/false);
     EXPECT_FALSE(resultado.Sucesso()) << resultado.texto;
   }
   {
     g_dados_teste.push(1);
     ResultadoAtaqueVsDefesa resultado =
-      AtaqueVsDefesa(0.0f, DadosAtaquePorGrupo("despedacar", clerigoa->Proto()).acao(), *clerigoa, da, *golem_rubi, Posicao::default_instance(), /*ataque_oportunidade=*/false);
+      AtaqueVsDefesa(0.0f, DadosAtaquePorGrupo("despedacar", clerigoa->Proto()).acao(), *clerigoa, da, *golem_rubi, Posicao::default_instance(), /*luminancia=*/1.0f, /*luzes_pontuais=*/{}, /*ataque_oportunidade=*/false);
     EXPECT_TRUE(resultado.Sucesso()) << resultado.texto;
   }
 }
 
 TEST(TesteTendenciaAleatoria, QualquerLeal) {
   for (int i = 0; i < 10; ++i) {
-    auto monge_proto = TabelasCriando().ModeloEntidade("Humano Monge 1").entidade();
+    auto monge_proto = TabelasCriando().ModeloEntidade("Humano Monge 1 Elite").entidade();
     auto monge = NovaEntidadeParaTestes(monge_proto, TabelasCriando());
     EXPECT_EQ(monge->Proto().tendencia().eixo_ordem_caos(), 1.0f);
   }
@@ -8802,7 +8802,7 @@ TEST(TesteJson, TesteJsonRanger) {
   EXPECT_EQ(Trim(Grep(json, "bloqueio_ambidestro")), "{ chave: 'bloqueio_ambidestro',  },");
   EXPECT_EQ(Trim(Grep(json, "combater_duas_armas")), "ranger: [ { chave: 'combater_duas_armas',  },");
   // Armaduras.
-  EXPECT_EQ(Trim(Grep(json, "armaduras")), "armaduras: [ {chave: 'couro_batido', nome_gerado: 'Couro Batido OP', material: 'nenhum', obra_prima: true, bonus: 0, em_uso: true},");
+  EXPECT_EQ(Trim(Grep(json, "armaduras")), "armaduras: [ {chave: 'couro_batido', nome_gerado: 'Corselete de Couro Batido OP', material: 'nenhum', obra_prima: true, bonus: 0, em_uso: true},");
 }
 
 TEST(TesteJson, TesteJsonGuerreiro) {
@@ -8826,7 +8826,7 @@ TEST(TesteJson, TesteJsonGuerreiro) {
 }
 
 TEST(TesteJson, TesteJsonMonge) {
-  auto proto = TabelasCriando().ModeloEntidade("Humano Monge 1").entidade();
+  auto proto = TabelasCriando().ModeloEntidade("Humano Monge 1 Elite").entidade();
   auto entidade = NovaEntidadeParaTestes(proto, TabelasCriando());
   std::string json = entidade->ExportaJson();
   EXPECT_EQ(Trim(Grep(json, "raca: ", /*menos_v=*/"canimal")), "raca: 'humano',");
@@ -8837,11 +8837,11 @@ TEST(TesteJson, TesteJsonMonge) {
   EXPECT_EQ(Trim(Grep(json, "armadura_arcana")), "{chave: 'armadura_arcana'},");
   EXPECT_EQ(Trim(Grep(json, "alinhamento")), "alinhamento: 'n',");  // Não tem alinhamento definido.
   // Pericias.
-  EXPECT_EQ(Trim(Grep(json, "equilibrio")), "pericias: [ { chave: 'equilibrio', pontos: 2,  },");
-  EXPECT_EQ(Trim(Grep(json, "escalar")), "{ chave: 'escalar', pontos: 2,  },");
-  EXPECT_EQ(Trim(Grep(json, "esconderse")), "{ chave: 'esconderse', pontos: 2,  },");
-  EXPECT_EQ(Trim(Grep(json, "saltar")), "{ chave: 'saltar', pontos: 2,  },");
-  EXPECT_EQ(Trim(Grep(json, "acrobacias")), "{ chave: 'acrobacias', pontos: 2,  },");
+  EXPECT_EQ(Trim(Grep(json, "equilibrio")), "pericias: [ { chave: 'equilibrio', pontos: 4,  },");
+  EXPECT_EQ(Trim(Grep(json, "escalar")), "{ chave: 'escalar', pontos: 4,  },");
+  EXPECT_EQ(Trim(Grep(json, "esconderse")), "{ chave: 'esconderse', pontos: 4,  },");
+  EXPECT_EQ(Trim(Grep(json, "saltar")), "{ chave: 'saltar', pontos: 4,  },");
+  EXPECT_EQ(Trim(Grep(json, "acrobacias")), "{ chave: 'acrobacias', pontos: 4,  },");
   // Talentos.
   EXPECT_EQ(Trim(Grep(json, "esquiva")), "gerais: [ { chave: 'esquiva',  },");
   EXPECT_EQ(Trim(Grep(json, "ataque_atordoante")), "monge: [ { chave: 'ataque_atordoante',  },");
