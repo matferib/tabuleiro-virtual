@@ -194,7 +194,7 @@ class Terreno {
   // Retorna a normal na quina passada.
   Vector3 Normal(int x_quad, int y_quad, int num_x_quad) {
     int indice = IndicePontoTabuleiro(x_quad, y_quad, num_x_quad);
-    if (indice >=  pontos_.size()) return  Vector3(0.f, 0.f, 1.0f);
+    if (indice >= static_cast<int>(pontos_.size())) return  Vector3(0.f, 0.f, 1.0f);
     const auto& dp = *pontos_[indice];
     return Vector3(dp.nx, dp.ny, dp.nz);
   }
