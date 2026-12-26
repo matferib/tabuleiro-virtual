@@ -37,7 +37,7 @@
 #include "som/som.h"
 #include "tex/texturas.h"
 
-ABSL_FLAG(bool, debug_opengl, false, "Se verdadeiro, cria o debugger de OpenGL.");
+ABSL_FLAG(bool, debug_opengl, false, "Se verdadeiro, cria o debugger de OpenGL. Necessario para renderdoc.");
 
 using namespace std;
 
