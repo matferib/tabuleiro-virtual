@@ -1121,6 +1121,9 @@ class Tabuleiro : public ntf::Receptor {
 
   // Retorna o cenario que contem as informacoes de iluminacao direcional e ambiente para o sub cenario.
   const TabuleiroProto& CenarioIluminacao(const TabuleiroProto& sub_cenario) const;
+  // Retorna a luminancia ambiente do cenario passado. Se null, retorna 1.0f.
+  float Luminancia(const TabuleiroProto* sub_cenario) const;
+  std::vector<LuzPontual> LuzesPontuais() const { return luzes_pontuais_; }
 
   // Retorna o cenario que contem as informacoes de nevoa para o sub cenario.
   const TabuleiroProto& CenarioNevoa(const TabuleiroProto& sub_cenario) const;
@@ -1639,10 +1642,6 @@ class Tabuleiro : public ntf::Receptor {
   ntf::Notificacao notificacao_pericia_;
 
   // Posicao das luzes, para mapeamento de luzes. Apenas a primeira é usada por enquanto.
-  struct LuzPontual {
-    unsigned int id;
-    Posicao pos;
-  };
   std::vector<LuzPontual> luzes_pontuais_;
 
   // Usado para recuperacao de contexto IOS e android.

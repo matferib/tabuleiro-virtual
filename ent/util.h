@@ -35,6 +35,12 @@ class Tabelas;
 
 using net::Cronometro;
 
+struct LuzPontual {
+  unsigned int id;  // entidade dona da luz.
+  Posicao pos;      // posicao da luz.
+  float raio_m;     // Raio da luz.
+};
+
 // Intervalo [min, max).
 struct Intervalo {
   Intervalo(float min, float max) : min(min), max(max) {}
@@ -413,10 +419,10 @@ struct ResultadoAtaqueVsDefesa {
 // Caso haja falha critica, retorna vezes = -1;
 // Posicao ataque eh para calculo de distancia.
 ResultadoAtaqueVsDefesa AtaqueVsDefesa(
-    float distancia_m, const AcaoProto& ap, const Entidade& ea, const Entidade& ed, const Posicao& pos_alvo, bool ataque_oportunidade = false);
+    float distancia_m, const AcaoProto& ap, const Entidade& ea, const Entidade& ed, const Posicao& pos_alvo, float luminancia_ambiente, std::span<const LuzPontual> luzes_pontuais, bool ataque_oportunidade = false);
 ResultadoAtaqueVsDefesa AtaqueVsDefesa(
     float distancia_m, const AcaoProto& ap, const Entidade& ea, const DadosAtaque& da,
-    const Entidade& ed, const Posicao& pos_alvo, bool ataque_oportunidade = false);
+    const Entidade& ed, const Posicao& pos_alvo, float luminancia_ambiente, std::span<const LuzPontual> luzes_pontuais, bool ataque_oportunidade = false);
 
 // Rola o dado de ataque da manobra de derrubar (forca vs (destreza ou forca))
 ResultadoAtaqueVsDefesa AtaqueVsDefesaDerrubar(const Entidade& ea, const Entidade& ed, bool permite_contra_ataque = true);

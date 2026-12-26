@@ -7708,6 +7708,14 @@ const TabuleiroProto& Tabuleiro::CenarioIluminacao(const TabuleiroProto& sub_cen
   return sub_cenario.has_herdar_iluminacao_de() ? ent::BuscaSubCenario(sub_cenario.herdar_iluminacao_de(), proto_) : sub_cenario;
 }
 
+float Tabuleiro::Luminancia(const TabuleiroProto* sub_cenario) const {
+  if (sub_cenario == nullptr) return 1.0f;
+  const TabuleiroProto& cenario = CenarioIluminacao(*sub_cenario);
+  // Aqui usamos o valor default do proto, pq nao é uma questão de opção. Valor é 10% a mais.
+  // Na regra não diz nada sobre iluminação ambiente, então estou extrapolando.
+  return CorParaHSV(cenario.luz_ambiente()).z * OpcoesProto::default_instance().multiplicador_penumbra();
+}
+
 const TabuleiroProto& Tabuleiro::CenarioNevoa(const TabuleiroProto& sub_cenario) const {
   return sub_cenario.has_herdar_nevoa_de() ? ent::BuscaSubCenario(sub_cenario.herdar_nevoa_de(), proto_) : sub_cenario;
 }
@@ -7877,6 +7885,7 @@ void Tabuleiro::AtualizaLuzesPontuais() {
   for (unsigned int i = 0; i < num; ++i) {
     luzes_pontuais_[i].id = entidades_com_luz[i]->Id();
     if (atualizar_mapa || i > 0) {
+      luzes_pontuais_[i].raio_m = entidades_com_luz[i]->RaioLuzMetros();
       luzes_pontuais_[i].pos = entidades_com_luz[i]->PosicaoLuz(nullptr);
     }
   }

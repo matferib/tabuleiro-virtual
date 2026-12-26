@@ -1490,22 +1490,59 @@ Entidade::TipoCA CATipoAtaque(const DadosAtaque& da) {
 
 // Retorna true se o ataque for bem sucedido, false com string caso contrario.
 std::tuple<std::string, bool> AtaqueVsChanceFalha(
-    NivelIluminacao nivel_iluminacao, const DadosAtaque& da, const Entidade& ea, const Entidade& ed) {
+    NivelIluminacao nivel_iluminacao, const DadosAtaque& da, const Entidade& ea, const Entidade& ed, float luminancia_ambiente, std::span<const LuzPontual> luzes_pontuais) {
   if (ea.IgnoraChanceFalha() || da.id_arma() == "missil_magico") {
     VLOG(1) << "ataque ignorando chance de falha";
     return std::make_pair("", true);
   }
   VLOG(1) << "chance falha ataque: " << ea.ChanceFalhaAtaque();
   VLOG(1) << "chance falha defesa: " << ea.ChanceFalhaDefesa();
-  const int chance_falha = std::max(ea.ChanceFalhaAtaque(), ed.ChanceFalhaDefesa(da));
-  if (chance_falha > 0) {
-    const int d100 = RolaDado(100);
-    VLOG(1) << "Chance de falha: " << chance_falha << ", tirou: " << d100;
-    if (d100 < chance_falha) {
-      return std::make_tuple(absl::StrFormat("Falhou, chance %d, tirou %d", chance_falha, d100), false);
+  int chance_falha = std::max(ea.ChanceFalhaAtaque(), ed.ChanceFalhaDefesa(da));
+  std::string razao;
+  // Confere iluminação.
+  int chance_falha_escuridao = 0;
+  std::string razao_escuridao;
+  float fator = ea.PossuiVisaoBaixaLuminosidade() ? 2.0f : 1.0f;
+  const float kLimiarEscuridao = 0.3f;
+  const float kLimiarPenumbra = 0.5f;
+  if (!ea.PossuiVisaoEscuro() || DistanciaAbsoluta(ea.Pos(), ed.Pos()) > ea.Proto().alcance_visao_m()) {
+    if (luminancia_ambiente < kLimiarEscuridao) {
+      chance_falha_escuridao = 50;
+      razao_escuridao = ", escuridão";
+    } else if (luminancia_ambiente < kLimiarPenumbra) {
+      chance_falha_escuridao = 20;
+      razao_escuridao = ", penumbra";
     }
   }
-  return std::make_pair("", true);
+  // Ve se tem alguma luz perto do alvo.
+  if (chance_falha_escuridao > 0) {
+    for (const auto& [id, pos, raio_m] : luzes_pontuais) {
+      float distancia_m = DistanciaAbsoluta(pos, ed.Pos());
+      if (distancia_m < raio_m * fator) {
+        chance_falha_escuridao = 0;
+        razao_escuridao = "";
+        break;
+      } else if (distancia_m < 2.0f * raio_m) {
+        chance_falha_escuridao = 20;
+        razao_escuridao = ", penumbra";
+      }
+    }
+    if (chance_falha_escuridao > chance_falha) {
+      chance_falha = chance_falha_escuridao;
+      razao = razao_escuridao;
+    }
+  }
+
+  if (chance_falha > 0) {
+    const int d100 = RolaDado(100);
+    VLOG(1) << "Chance de falha: " << chance_falha << ", tirou: " << d100 << razao;
+    if (d100 < chance_falha) {
+      return std::make_tuple(absl::StrFormat("Falhou, chance %d, tirou %d%s", chance_falha, d100, razao), false);
+    } else {
+      return std::make_tuple(absl::StrFormat("Passou, chance %d, tirou %d%s", chance_falha, d100, razao), true);
+    }
+  }
+  return std::make_pair(razao, true);
 }
 
 // Retorna o texto sinalizado para o modificador se diferente de zero, ou "".
@@ -1661,9 +1698,9 @@ std::tuple<std::string, resultado_ataque_reflexos> AtaqueToqueReflexos(
 }  // namespace
 
 ResultadoAtaqueVsDefesa AtaqueVsDefesa(
-    float distancia_m, const AcaoProto& ap, const Entidade& ea, const Entidade& ed, const Posicao& pos_alvo, bool ataque_oportunidade) {
+    float distancia_m, const AcaoProto& ap, const Entidade& ea, const Entidade& ed, const Posicao& pos_alvo, float luminancia_ambiente, std::span<const LuzPontual> luzes_pontuais, bool ataque_oportunidade) {
   const auto& da = ea.DadoCorrenteNaoNull();
-  return AtaqueVsDefesa(distancia_m, ap, ea, da, ed, pos_alvo, ataque_oportunidade);
+  return AtaqueVsDefesa(distancia_m, ap, ea, da, ed, pos_alvo, luminancia_ambiente, luzes_pontuais, ataque_oportunidade);
 }
 
 // Retorna o d20 da defesa e os modificadores, incluindo o bonus de ataque.
@@ -1697,7 +1734,7 @@ std::string StringValorDestino(TipoAtaque tipo_ataque, int d20_defesa, int valor
 
 ResultadoAtaqueVsDefesa AtaqueVsDefesa(
     float distancia_m, const AcaoProto& ap, const Entidade& ea, const DadosAtaque& da,
-    const Entidade& ed, const Posicao& pos_alvo, bool ataque_oportunidade) {
+    const Entidade& ed, const Posicao& pos_alvo, float luminancia_ambiente, std::span<const LuzPontual> luzes_pontuais, bool ataque_oportunidade) {
   ResultadoAtaqueVsDefesa resultado;
   if (EmDefesaTotal(ea.Proto())) {
     VLOG(1) << "Ignorando ataque vs defesa por causa de defesa total.";
@@ -1812,7 +1849,7 @@ ResultadoAtaqueVsDefesa AtaqueVsDefesa(
   // Chance de falha.
   if (ea.Id() != ed.Id()) {
     bool passou_falha;
-    std::tie(resultado.texto, passou_falha) = AtaqueVsChanceFalha(NI_NORMAL, da, ea, ed);
+    std::tie(resultado.texto, passou_falha) = AtaqueVsChanceFalha(NI_NORMAL, da, ea, ed, luminancia_ambiente, luzes_pontuais);
     if (!passou_falha) {
       resultado.resultado = RA_FALHA_CHANCE_FALHA;
       return resultado;
@@ -1822,7 +1859,8 @@ ResultadoAtaqueVsDefesa AtaqueVsDefesa(
   // Imunidade: nao testa resistencia porque aqui eh so pra ver se acertou e como..
   if (EntidadeImuneElemento(ed.Proto(), ap.elemento())) {
     resultado.resultado = RA_FALHA_IMUNE;
-    resultado.texto = absl::StrFormat("defensor imune a %s", TextoDescritor(ap.elemento()));
+    resultado.texto = absl::StrFormat("%sDefensor imune a %s",
+        resultado.texto.empty() ? "" : absl::StrCat(resultado.texto, ", "), TextoDescritor(ap.elemento()));
     return resultado;
   }
 
@@ -1845,12 +1883,13 @@ ResultadoAtaqueVsDefesa AtaqueVsDefesa(
 
   if (ap.permite_ataque_vs_defesa()) {
     resultado.texto =
-        absl::StrFormat("acertou: %d+%d%s%s= %d%s vs %s%s",
+        absl::StrFormat("%sacertou: %d+%d%s%s= %d%s vs %s%s",
+             resultado.texto.empty() ? "" : absl::StrCat(resultado.texto, ", "),
              d20, bonus_ataque, TextoOuNada(modificador_incrementos).c_str(), TextoOuNada(modificadores_ataque).c_str(), total,
              texto_critico.c_str(), StringValorDestino(DaParaTipoAtaque(da), d20_defesa, modificadores_defesa).c_str(),
              TextoOuNada(texto_toque_agarrar).c_str());
   } else {
-    resultado.texto = "acertou (automático)";
+    resultado.texto = absl::StrFormat("%sacertou (automático)", resultado.texto.empty() ? "" : absl::StrCat(resultado.texto, ", "));
   }
   VLOG(1) << "Resultado ataque vs defesa: " << resultado.texto << ", vezes: " << resultado.vezes;
   return resultado;

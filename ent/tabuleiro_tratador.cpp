@@ -1951,8 +1951,9 @@ float Tabuleiro::TrataAcaoIndividual(
       VLOG(1) << "--------------------------";
       VLOG(1) << "iniciando ataque vs defesa";
       const bool ataque_oportunidade = entidade_origem->TemIniciativa() && IdIniciativaCorrente() != entidade_origem->Id();
-      resultado =
-          AtaqueVsDefesa(distancia_m, *acao_proto, *entidade_origem, *entidade_destino, pos_alvo, ataque_oportunidade);
+      resultado = AtaqueVsDefesa(
+          distancia_m, *acao_proto, *entidade_origem, *entidade_destino, pos_alvo,
+          Luminancia(BuscaSubCenario(entidade_origem->IdCenario())), LuzesPontuais(), ataque_oportunidade);
       VLOG(1) << "--------------------------";
       AdicionaLogEvento(entidade_origem->Id(), resultado.texto);
       por_entidade->set_texto(resultado.texto);
@@ -3993,7 +3994,8 @@ void Tabuleiro::DesagarraEntidadesSelecionadasNotificando() {
         AcaoProto acao_proto;
         acao_proto.set_id("Agarrar");
         acao_proto.set_tipo(ACAO_AGARRAR);
-        resultado = AtaqueVsDefesa(0.1f/*distancia*/, acao_proto, *e, *e->DadoAgarrar(), *ealvo, ealvo->Pos());
+        resultado = AtaqueVsDefesa(
+            0.1f/*distancia*/, acao_proto, *e, *e->DadoAgarrar(), *ealvo, ealvo->Pos(), Luminancia(BuscaSubCenario(e->IdCenario())), LuzesPontuais());
         resultado.texto = "desagarrar: " + resultado.texto;
         AdicionaAcaoTextoLogado(e->Id(), resultado.texto, 0.0f  /*atraso*/);
         if (!resultado.Sucesso()) continue;
