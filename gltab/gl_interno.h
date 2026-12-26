@@ -137,23 +137,12 @@ class Contexto {
   unsigned int bit_pilha = 0;
   GLuint tam_buffer = 0;
 
-  inline bool SelecaoPorCorHabilitada() const {
-    return selecao_por_cor_habilitada_;
-  }
-  // So alterna se nao houver OpenGL ES, pois este nao tem as funcoes de selecao.
-  inline void AlternaSelecaoPorCor() {
-#if !USAR_OPENGL_ES
-    selecao_por_cor_habilitada_ = !selecao_por_cor_habilitada_;
-#endif
-  }
   inline bool UsarSelecaoPorCor() const {
-    return selecao_por_cor_habilitada_ && (modo_renderizacao == MR_SELECT || depurar_selecao_por_cor);
+    return (modo_renderizacao == MR_SELECT || depurar_selecao_por_cor);
   }
 
  private:
   Contexto();
-  // Selecao por cor.
-  bool selecao_por_cor_habilitada_ = true;
 };
 Contexto* BuscaContexto();
 inline const VarShader& BuscaShader(TipoShader ts) { return BuscaContexto()->shaders[ts]; }

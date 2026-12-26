@@ -649,9 +649,6 @@ inline void OperacaoStencil(GLenum falha_stencil, GLenum falha_profundidade, GLe
   glStencilOp(falha_stencil, falha_profundidade, sucesso);
 }
 
-/** Retorna true se a selecao por cor estiver sendo usada. */
-bool SelecaoPorCor();
-
 constexpr unsigned int BitsPilha() { return 3; }
 constexpr unsigned int MaiorBitPilha() { return (1 << BitsPilha()) - 1; }
 // Tem que ser 16 ou 8. Ver o mapeamento inverso de cores em gl_comum.cc:

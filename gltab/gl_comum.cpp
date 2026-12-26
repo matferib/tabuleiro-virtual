@@ -1592,8 +1592,6 @@ bool PosicaoRaster(GLint x, GLint y) {
 void AlternaModoDebug() {
   auto* c = interno::BuscaContexto();
   c->depurar_selecao_por_cor = !c->depurar_selecao_por_cor;
-  //c->AlternaSelecaoPorCor();
-  //LOG(INFO) << "selecao por cor: " << c->SelecaoPorCorHabilitada();
 }
 
 void CarregaNome(GLuint id) {
@@ -1607,21 +1605,11 @@ void CarregaNome(GLuint id) {
     if (interno::BuscaShader().atr_gltab_cor != -1) {
       AtributoVertice(interno::BuscaShader().atr_gltab_cor, rgb[0] / 255.0f, rgb[1] / 255.0f, rgb[2] / 255.0f, 1.0f);
     }
-  } else {
-#if !USAR_OPENGL_ES
-    glLoadName(id);
-#endif
   }
 }
 
 // Nomes
 void IniciaNomes() {
-#if !USAR_OPENGL_ES
-  auto* c = interno::BuscaContexto();
-  if (!c->UsarSelecaoPorCor()) {
-    glInitNames();
-  }
-#endif
 }
 
 void EmpilhaNome(GLuint id) {
@@ -1633,10 +1621,6 @@ void EmpilhaNome(GLuint id) {
     }
     c->bit_pilha = id;
     VLOG(1) << "Empilhando tipo: " << c->bit_pilha;
-  } else {
-#if !USAR_OPENGL_ES
-    glPushName(id);
-#endif
   }
 }
 
@@ -1650,107 +1634,88 @@ void DesempilhaNome() {
     }
     VLOG(1) << "Desempilhando bit pilha: " << c->bit_pilha;
     c->bit_pilha = 0;
-  } else {
-#if !USAR_OPENGL_ES
-    glPopName();
-#endif
   }
 }
 
 void BufferSelecao(GLsizei tam_buffer, GLuint* buffer) {
   auto* c = interno::BuscaContexto();
-  if (c->SelecaoPorCorHabilitada()) {
-    c->buffer_selecao = buffer;
-    c->tam_buffer = tam_buffer;
-  } else {
-#if !USAR_OPENGL_ES
-    glSelectBuffer(tam_buffer, buffer);
-#endif
-  }
+  c->buffer_selecao = buffer;
+  c->tam_buffer = tam_buffer;
 }
 
 GLint ModoRenderizacao(modo_renderizacao_e modo) {
   auto* c = interno::BuscaContexto();
   // Esta verificacao esta certa. Pois esta funcao eh chamada para entrar no modo de selecao,
   // durante o qual UsarSelecaoPorCor retornaria false.
-  if (c->SelecaoPorCorHabilitada()) {
-    if (c->modo_renderizacao == modo) {
-      VLOG(1) << "Nao houve mudanca no modo de renderizacao";
+  if (c->modo_renderizacao == modo) {
+    VLOG(1) << "Nao houve mudanca no modo de renderizacao";
+    return 0;
+  }
+  c->modo_renderizacao = modo;
+  switch (modo) {
+    case MR_SELECT:
       return 0;
-    }
-    c->modo_renderizacao = modo;
-    switch (modo) {
-      case MR_SELECT:
-        return 0;
-      case MR_RENDER: {
-        //glFlush();
-        //glFinish();
-        glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-        GLubyte pixel[4] = { 0 };
-        glReadPixels(0, 0, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, pixel);
+    case MR_RENDER: {
+      //glFlush();
+      //glFinish();
+      glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+      GLubyte pixel[4] = { 0 };
+      glReadPixels(0, 0, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, pixel);
 
-        int erro = glGetError();
-        if (erro != 0) {
-          VLOG(1) << "Erro pos glReadPixels: " << erro;
-        }
-        // Usar void* para imprimir em hexa.
+      int erro = glGetError();
+      if (erro != 0) {
+        VLOG(1) << "Erro pos glReadPixels: " << erro;
+      }
+      // Usar void* para imprimir em hexa.
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wint-to-pointer-cast"
-        VLOG(2) << "Pixel: " << (void*)pixel[0] << " " << (void*)pixel[1] << " " << (void*)pixel[2] << " " << (void*)pixel[3];
-        unsigned int id_mapeado = pixel[0] | (pixel[1] << 8);
-        if (BitsProfundidade() == 8) {
-          id_mapeado |= (pixel[2] << 16);
-        }
-        VLOG(1) << "Id mapeado: " << (void*)id_mapeado;
-        unsigned int tipo_objeto = id_mapeado >> (32 - BitsProfundidade() - BitsPilha());
-        VLOG(1) << "Tipo objeto: " << tipo_objeto;
-        if (tipo_objeto > MaiorBitPilha()) {
-          LOG(ERROR) << "Tipo objeto invalido: " << tipo_objeto;
-          return 0;
-        }
-        auto it = c->ids.find(id_mapeado);
-        if (it == c->ids.end()) {
-          // Em detecao de colisao, eh comum acontecer.
-          VLOG(1) << "Id nao mapeado, tipo: " << tipo_objeto
-                  << ", identificador: " << (id_mapeado & 0xFFFF)
-                  << ", tudo: " << (void*)id_mapeado;
-          return 0;
-        }
-        unsigned int id_original = it->second;
-        VLOG(1) << "Id original: " << id_original;
-        GLuint* ptr = c->buffer_selecao;
-        ptr[0] = 2;  // Sempre 2: 1 para tipo, outro para id.
-        //GLuint from_depth;
-        //glReadPixels(0, 0, 1, 1, GL_DEPTH_COMPONENT, GL_UNSIGNED_INT, &from_depth);
-        // Converte a profundidade para 32 bits.
-        if (BitsProfundidade() == 8) {
-          ptr[1] = static_cast<GLuint>((pixel[3] / static_cast<float>(0xFF)) * static_cast<double>(0xFFFFFFFF));  // zmin.
-        } else {
-          float prof = (pixel[2] / static_cast<float>(0xFF)) + ((pixel[3] / static_cast<float>(0xFF)) / 256.0);
-          //float teste = ((pixel[2] << 8) | pixel[3]) / static_cast<float>(0x10000);
-          //LOG(INFO) << "from_depth: " << (void*)from_depth
-          //          << ", teste: " << (void*)static_cast<GLuint>(teste * 0xFFFFFFFF)
-          //          << ", prof: " << (void*)static_cast<GLuint>(prof * 0xFFFFFFFF);
-          ptr[1] = static_cast<GLuint>(prof * static_cast<double>(0xFFFFFFFF));
-        }
-#pragma GCC diagnostic pop
-        ptr[2] = ptr[1];  // zmax
-        ptr[3] = tipo_objeto;
-        ptr[4] = id_original;
-        c->buffer_selecao = nullptr;
-        c->tam_buffer = 0;
-        return 1;  // Numero de hits: so pode ser 0 ou 1.
+      VLOG(2) << "Pixel: " << (void*)pixel[0] << " " << (void*)pixel[1] << " " << (void*)pixel[2] << " " << (void*)pixel[3];
+      unsigned int id_mapeado = pixel[0] | (pixel[1] << 8);
+      if (BitsProfundidade() == 8) {
+        id_mapeado |= (pixel[2] << 16);
       }
-      default:
+      VLOG(1) << "Id mapeado: " << (void*)id_mapeado;
+      unsigned int tipo_objeto = id_mapeado >> (32 - BitsProfundidade() - BitsPilha());
+      VLOG(1) << "Tipo objeto: " << tipo_objeto;
+      if (tipo_objeto > MaiorBitPilha()) {
+        LOG(ERROR) << "Tipo objeto invalido: " << tipo_objeto;
         return 0;
+      }
+      auto it = c->ids.find(id_mapeado);
+      if (it == c->ids.end()) {
+        // Em detecao de colisao, eh comum acontecer.
+        VLOG(1) << "Id nao mapeado, tipo: " << tipo_objeto
+                << ", identificador: " << (id_mapeado & 0xFFFF)
+                << ", tudo: " << (void*)id_mapeado;
+        return 0;
+      }
+      unsigned int id_original = it->second;
+      VLOG(1) << "Id original: " << id_original;
+      GLuint* ptr = c->buffer_selecao;
+      ptr[0] = 2;  // Sempre 2: 1 para tipo, outro para id.
+      //GLuint from_depth;
+      //glReadPixels(0, 0, 1, 1, GL_DEPTH_COMPONENT, GL_UNSIGNED_INT, &from_depth);
+      // Converte a profundidade para 32 bits.
+      if (BitsProfundidade() == 8) {
+        ptr[1] = static_cast<GLuint>((pixel[3] / static_cast<float>(0xFF)) * static_cast<double>(0xFFFFFFFF));  // zmin.
+      } else {
+        float prof = (pixel[2] / static_cast<float>(0xFF)) + ((pixel[3] / static_cast<float>(0xFF)) / 256.0);
+        //float teste = ((pixel[2] << 8) | pixel[3]) / static_cast<float>(0x10000);
+        //LOG(INFO) << "from_depth: " << (void*)from_depth
+        //          << ", teste: " << (void*)static_cast<GLuint>(teste * 0xFFFFFFFF)
+        //          << ", prof: " << (void*)static_cast<GLuint>(prof * 0xFFFFFFFF);
+        ptr[1] = static_cast<GLuint>(prof * static_cast<double>(0xFFFFFFFF));
+      }
+#pragma GCC diagnostic pop
+      ptr[2] = ptr[1];  // zmax
+      ptr[3] = tipo_objeto;
+      ptr[4] = id_original;
+      c->buffer_selecao = nullptr;
+      c->tam_buffer = 0;
+      return 1;  // Numero de hits: so pode ser 0 ou 1.
     }
-  } else {
-#if !USAR_OPENGL_ES
-    return glRenderMode(modo);
-#else
-    LOG(ERROR) << "NUNCA";
-    return 0;  // compilador feliz, nunca vai ser alcancado.
-#endif
+    default:
+      return 0;
   }
 }
 
@@ -1855,10 +1820,6 @@ void FinalizaGl() {
   interno::FinalizaShaders(interno::BuscaContexto()->shaders[TSH_PICKING]);
   interno::FinalizaShaders(interno::BuscaContexto()->shaders[TSH_CAIXA_CEU]);
   interno::FinalizaShaders(interno::BuscaContexto()->shaders[TSH_TESTE]);
-}
-
-bool SelecaoPorCor() {
-  return interno::BuscaContexto()->SelecaoPorCorHabilitada();
 }
 
 }  // namespace gl
