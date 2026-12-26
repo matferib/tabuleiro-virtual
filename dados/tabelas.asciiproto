@@ -2947,6 +2947,11 @@ tabela_itens_mundanos {
     custo { pc: 1 }
   }
   itens {
+    id: 'bastao_solar'
+    nome: 'bastão solar'
+    custo { po: 2 }
+  }
+  itens {
     id: 'tocha_chama_eterna'
     nome: 'tocha da chama eterna'
     custo { po: 110 }
