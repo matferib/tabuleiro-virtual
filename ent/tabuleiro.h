@@ -1169,6 +1169,7 @@ class Tabuleiro : public ntf::Receptor {
   // Auxiliares de DesenhaInfoGeral.
   void DesenhaIdAcaoEntidade();
   void DesenhaCoordenadas();
+  void DesenhaDescricaoComGrauIluminacao();
   /** Desenha informacoes gerais: zoom, id acao, coordenadas etc. */
   void DesenhaInfoGeral();
 

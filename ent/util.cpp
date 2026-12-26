@@ -1502,19 +1502,19 @@ std::tuple<std::string, bool> AtaqueVsChanceFalha(
   // Confere iluminação.
   int chance_falha_escuridao = 0;
   std::string razao_escuridao;
-  float fator = ea.PossuiVisaoBaixaLuminosidade() ? 2.0f : 1.0f;
-  const float kLimiarEscuridao = 0.3f;
-  const float kLimiarPenumbra = 0.5f;
+  // Aqui usamos um fator de 10% (default do proto), ja que não tem como a regra estabelecer isso. 2x é muito para ambiente.
+  const float fator_ambiente = ea.PossuiVisaoBaixaLuminosidade() ? OpcoesProto::default_instance().multiplicador_penumbra() : 1.0;
   if (!ea.PossuiVisaoEscuro() || DistanciaAbsoluta(ea.Pos(), ed.Pos()) > ea.Proto().alcance_visao_m()) {
-    if (luminancia_ambiente < kLimiarEscuridao) {
+    if (luminancia_ambiente * fator_ambiente < kLimiarEscuridao) {
       chance_falha_escuridao = 50;
       razao_escuridao = ", escuridão";
-    } else if (luminancia_ambiente < kLimiarPenumbra) {
+    } else if (luminancia_ambiente * fator_ambiente < kLimiarPenumbra) {
       chance_falha_escuridao = 20;
       razao_escuridao = ", penumbra";
     }
   }
-  // Ve se tem alguma luz perto do alvo.
+  // Ve se tem alguma luz perto do alvo. Segundo a regra, visao na penumbra dobra o raio.
+  const float fator = ea.PossuiVisaoBaixaLuminosidade() ? 2.0f : 1.0f;
   if (chance_falha_escuridao > 0) {
     for (const auto& [id, pos, raio_m] : luzes_pontuais) {
       float distancia_m = DistanciaAbsoluta(pos, ed.Pos());

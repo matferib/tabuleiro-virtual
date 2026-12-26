@@ -2226,7 +2226,7 @@ TEST(TesteTalentoPericias, TesteIluminacaoPenumbra) {
   g_dados_forcados[20].push(10);
   // Falha na iluminacao 
   g_dados_forcados[100].push(19);
-  ResultadoAtaqueVsDefesa resultado = AtaqueVsDefesa(0.0f, DadosAtaquePorGrupo("ataque_total_machado", orc->Proto()).acao(), *orc, *druida, Posicao::default_instance(), /*luminancia=*/0.4f, /*luzes_pontuais=*/{}, /*ataque_oportunidade=*/false);
+  ResultadoAtaqueVsDefesa resultado = AtaqueVsDefesa(0.0f, DadosAtaquePorGrupo("ataque_total_machado", orc->Proto()).acao(), *orc, *druida, Posicao::default_instance(), /*luminancia=*/kLimiarPenumbra - 0.01f, /*luzes_pontuais=*/{}, /*ataque_oportunidade=*/false);
   EXPECT_FALSE(resultado.Sucesso()) << resultado.texto;
 }
  

@@ -7711,9 +7711,9 @@ const TabuleiroProto& Tabuleiro::CenarioIluminacao(const TabuleiroProto& sub_cen
 float Tabuleiro::Luminancia(const TabuleiroProto* sub_cenario) const {
   if (sub_cenario == nullptr) return 1.0f;
   const TabuleiroProto& cenario = CenarioIluminacao(*sub_cenario);
-  // Aqui usamos o valor default do proto, pq nao é uma questão de opção. Valor é 10% a mais.
-  // Na regra não diz nada sobre iluminação ambiente, então estou extrapolando.
-  return CorParaHSV(cenario.luz_ambiente()).z * OpcoesProto::default_instance().multiplicador_penumbra();
+  Cor cor = cenario.luz_ambiente();
+  CombinaCor(cenario.luz_direcional().cor(), &cor);
+  return (CorParaHSV(cor).z);
 }
 
 const TabuleiroProto& Tabuleiro::CenarioNevoa(const TabuleiroProto& sub_cenario) const {
@@ -8391,19 +8391,42 @@ void Tabuleiro::DesenhaIdAcaoEntidade() {
   gl::DesenhaString(id_acao);
 }
 
+namespace {
+std::string StringLuminancia(float l) {
+  if (l >= kLimiarPenumbra) return "normal";
+  if (l >= kLimiarEscuridao) return "penumbra";
+  return "escuridao";
+}
+}  // namespace
+
+void Tabuleiro::DesenhaDescricaoComGrauIluminacao() {
+  if (!VisaoMestre()) {
+    return;
+  }
+  std::string descricao;
+  if (!proto_corrente_->descricao_cenario().empty()) {
+    descricao = absl::StrFormat(" (%s)", proto_corrente_->descricao_cenario().c_str());
+  }
+  std::string coordenadas = absl::StrFormat(
+      "cenario: %d%s, iluminacao: %s",
+      proto_corrente_->id_cenario(), descricao, StringLuminancia(Luminancia(proto_corrente_)));
+  gl::DesenhaString(coordenadas.substr(0, 100));
+}
+
+
 void Tabuleiro::DesenhaCoordenadas() {
   if (!VisaoMestre()) {
     return;
   }
-  char coordenadas[101] = { '\0' };
   float x, y, z;
   CoordenadaQuadrado(quadrado_selecionado_, &x, &y, &z);
-  char descricao[51] = { '\0' };
+  std::string descricao;
   if (!proto_corrente_->descricao_cenario().empty()) {
-    snprintf(descricao, 50, " (%s)", proto_corrente_->descricao_cenario().c_str());
+    descricao = absl::StrFormat(" (%s)", proto_corrente_->descricao_cenario().c_str());
   }
-  snprintf(coordenadas, 100, "cenario: %d%s, x: %.1f, y: %.1f, z: %.1f", proto_corrente_->id_cenario(), descricao, x, y, z);
-
+  std::string coordenadas = absl::StrFormat(
+      "cenario: %d%s, iluminacao: %s, x: %.1f, y: %.1f, z: %.1f",
+      proto_corrente_->id_cenario(), descricao, StringLuminancia(Luminancia(proto_corrente_)), x, y, z);
   gl::DesenhaString(coordenadas);
 }
 
@@ -8430,6 +8453,9 @@ void Tabuleiro::DesenhaInfoGeral() {
   switch (estado_) {
     case ETAB_ENTS_SELECIONADAS:
       DesenhaIdAcaoEntidade();
+      break;
+    case ETAB_OCIOSO:
+      DesenhaDescricaoComGrauIluminacao();
       break;
     case ETAB_QUAD_PRESSIONADO:
     case ETAB_QUAD_SELECIONADO:

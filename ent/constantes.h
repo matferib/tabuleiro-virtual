@@ -140,6 +140,9 @@ constexpr int HORAS_EM_RODADAS = 60 * MINUTOS_EM_RODADAS;
 constexpr int DIA_EM_RODADAS = HORAS_EM_RODADAS * 24;
 
 constexpr float DISTANCIA_LUZ_DIRECIONAL_METROS = 150.0f;
+// Para considerar penumbra ou escuridao.
+constexpr float kLimiarEscuridao = 0.3f;
+constexpr float kLimiarPenumbra = 0.5f;
 
 }  // namespace ent
 
