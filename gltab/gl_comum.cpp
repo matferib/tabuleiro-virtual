@@ -16,6 +16,7 @@
 #endif
 
 #include "absl/strings/str_format.h"
+#include "absl/strings/str_join.h"
 //#define VLOG_NIVEL 2
 #include "log/log.h"
 
@@ -259,10 +260,10 @@ void CarregaExtensoes() {
 
 void ImprimeExtensoes() {
   // Usa VLOG ao inves de info pra imprimir no android sempre.
-  VLOG(0) << "Extensoes:";
+  VLOG(1) << "Extensoes:";
   auto* contexto = BuscaContexto();
   for (const auto& e : contexto->extensoes) {
-    VLOG(0) << e;
+    VLOG(1) << e;
   }
 }
 
@@ -331,7 +332,7 @@ void PreprocessaFonte(const std::string& nome, const VarShader& shader, std::str
     if (pos == std::string::npos) {
       continue;
     }
-    LOG(INFO) << "Substituindo no shader " << nome << ": '" << par.first << "' -> '" << par.second << "'";
+    VLOG(1) << "Substituindo no shader " << nome << ": '" << par.first << "' -> '" << par.second << "'";
     fonte->replace(pos, par.first.size(), par.second);
   }
   //LOG(INFO) << "Fonte: " << *fonte;
@@ -407,7 +408,7 @@ bool IniciaVariaveis(VarShader* shader) {
   for (auto& [dv, indice_forcado] : datribs) {
     LocalAtributo(shader->programa, indice_forcado, dv.nome);
     V_ERRO_RET(absl::StrFormat("shader: %s atribuindo local de atributo %s", shader->nome.c_str(), dv.nome).c_str());
-    LOG(INFO) << "Tentando atribuir" << dv.nome << " na posicao " << *dv.var;
+    VLOG(1) << "Tentando atribuir" << dv.nome << " na posicao " << *dv.var;
   }
 
   // Variaveis de software, otimizacoes.
@@ -422,19 +423,25 @@ bool IniciaVariaveis(VarShader* shader) {
   LOG(INFO) << "LINKADO!";
 
   // Confere os atributos apos linkagem.
+  std::vector<std::string> atributos_nao_achados;
   for (const auto& [dv, indice_forcado] : datribs) {
     // OpenGL do mac nao curte atribuir o local do atributo.
     *dv.var = LeLocalAtributo(shader->programa, dv.nome);
     if (*dv.var == -1) {
-      LOG(INFO) << "Shader '" << shader->nome << "' nao possui atributo " << dv.nome;
-    } else if (*dv.var == indice_forcado) {
+      atributos_nao_achados.push_back(dv.nome);
+      VLOG(1) << "Shader '" << shader->nome << "' nao possui atributo " << dv.nome;
+    } else if (*dv.var != indice_forcado) {
       LOG(WARNING) << "Shader '" << shader->nome << "' tentou colocar " << dv.nome << " na posicao " << indice_forcado << " mas pos na " << *dv.var;
     } else {
-      LOG(INFO) << "Atributo " << dv.nome << " na posicao " << *dv.var;
+      VLOG(1) << "Atributo " << dv.nome << " na posicao " << *dv.var;
     }
+  }
+  if (!ABSL_VLOG_IS_ON(1)) {
+    LOG(INFO) << "Shader '" << shader->nome << "' nao possui atributos: " << absl::StrJoin(atributos_nao_achados, ",");
   }
 
   // Variaveis uniformes.
+  std::vector<std::string> uniformes_nao_achados;
   for (auto& [nome, p_local_atributo] : std::vector<DadosVariavel> {
           {"gltab_luz_ambiente", &shader->uni_gltab_luz_ambiente_cor },
           {"gltab_cor_mistura_pre_nevoa", &shader->uni_gltab_cor_mistura_pre_nevoa },
@@ -472,12 +479,17 @@ bool IniciaVariaveis(VarShader* shader) {
   }) {
     *p_local_atributo = LocalUniforme(shader->programa, nome);
     if (*p_local_atributo == -1) {
-      LOG(INFO) << "Shader nao possui uniforme " << nome;
+      VLOG(1) << "Shader nao possui uniforme " << nome;
+      uniformes_nao_achados.push_back(nome);
     } else {
-      LOG(INFO) << "Uniforme " << nome << " na posicao " << *p_local_atributo;
+      VLOG(1) << "Uniforme " << nome << " na posicao " << *p_local_atributo;
     }
   }
-  // Uniformes array.
+  if (!ABSL_VLOG_IS_ON(1)) {
+    LOG(INFO) << "Shader '" << shader->nome << "' não possui uniformes: " << absl::StrJoin(uniformes_nao_achados, ",");
+  }
+  // Uniforms array.
+  std::vector<std::string> uniform_arrays_nao_achados;
   for (int i = 0; i < 7; ++i) {
     int j = 0;
     for (const char* sub_var : std::vector<const char*>{"pos", "cor", "atributos"}) {
@@ -486,10 +498,14 @@ bool IniciaVariaveis(VarShader* shader) {
       snprintf(nome_var, sizeof(nome_var), "gltab_luzes[%d].%s", i, sub_var);
       shader->uni_gltab_luzes[pos] = LocalUniforme(shader->programa, nome_var);
       if (shader->uni_gltab_luzes[pos] == -1) {
-        LOG(INFO) << "Shader '" << shader->nome << "' nao possui uniforme array " << nome_var;
+        uniform_arrays_nao_achados.push_back(nome_var);
+        VLOG(1) << "Shader '" << shader->nome << "' nao possui uniforme array " << nome_var;
       }
       ++j;
     }
+  }
+  if (!ABSL_VLOG_IS_ON(1)) {
+    LOG(INFO) << "Shader '" << shader->nome << "' não possui uniform array: " << absl::StrJoin(uniform_arrays_nao_achados, ",");
   }
 
   return true;
@@ -1567,7 +1583,6 @@ void AlternaModoDebug() {
   c->depurar_selecao_por_cor = !c->depurar_selecao_por_cor;
   //c->AlternaSelecaoPorCor();
   //LOG(INFO) << "selecao por cor: " << c->SelecaoPorCorHabilitada();
-  LOG(INFO) << "selecao por cor: " << c->depurar_selecao_por_cor;
 }
 
 void CarregaNome(GLuint id) {
