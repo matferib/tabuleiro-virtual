@@ -8,6 +8,7 @@
 #include <QtGui/QTouchEvent>
 #include <QtWidgets/QOpenGLWidget>
 #else
+#include <QtOpenGL/QOpenGLDebugLogger>
 #include <QtOpenGL/QOpenGLFramebufferObject>
 #include <QtOpenGLWidgets/QOpenGLWidget>
 #endif
@@ -128,6 +129,7 @@ class Visualizador3d :
   bool processando_gesto_ = false;
   bool dois_ou_mais_dedos_ = false;
   quint64 tap_timestamp_ = 0;
+  QOpenGLDebugLogger* logger_ = nullptr;  // not owned.
 };
 
 }  // namespace qt
