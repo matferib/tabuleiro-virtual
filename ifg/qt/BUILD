@@ -37,6 +37,7 @@ qt_cc_library(
     "visualizador3d.h",
   ],
   deps = [
+    "@abseil-cpp//absl/flags:flag",
     "@abseil-cpp//absl/strings",
     "@abseil-cpp//absl/strings:str_format",
     "@qt//:qt_core",
