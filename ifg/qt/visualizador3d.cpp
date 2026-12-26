@@ -1,5 +1,13 @@
 #include "ifg/qt/visualizador3d.h"
 
+#if USAR_QT5
+#include <QtWidgets/QOpenGLWidget>
+#else
+#include <QtCore/QDebug>
+#include <QtOpenGL/QOpenGLDebugLogger>
+#include <QtOpenGLWidgets/QOpenGLWidget>
+#endif
+
 #include <QtCore/QDebug>
 #include <QtGui/QMouseEvent>
 #include <QtGui/QOpenGLContext>
@@ -11,6 +19,7 @@
 #include <stdexcept>
 #include <string>
 
+#include "absl/flags/flag.h"
 #include "arq/arquivo.h"
 #include "ent/constantes.h"
 #include "ent/recomputa.h"
@@ -48,6 +57,8 @@
 #define EVENT_GLOBAL_X(event) event->globalPosition().toPoint().x()
 #define EVENT_GLOBAL_Y(event) event->globalPosition().toPoint().y()
 #endif
+
+ABSL_FLAG(bool, debug_opengl, false, "Se verdadeiro, cria o debugger de OpenGL.");
 
 namespace ifg {
 namespace qt {
@@ -135,11 +146,35 @@ void Visualizador3d::initializeGL() {
     gl::IniciaGl(static_cast<gl::TipoLuz>(tipo_iluminacao_), escala_fonte);
     tabuleiro_->IniciaGL();
     LOG(INFO) << "GL iniciado";
+
+    if (context()->hasExtension(QByteArrayLiteral("GL_KHR_debug")) && absl::GetFlag(FLAGS_debug_opengl)) {
+      logger_ = new QOpenGLDebugLogger(this);
+      if (logger_->initialize()) {
+        connect(logger_, &QOpenGLDebugLogger::messageLogged, this, [](const QOpenGLDebugMessage &msg) {
+            if (msg.severity() == QOpenGLDebugMessage::NotificationSeverity) return; // filtra notificações informativas
+            //qWarning() << "[GL]" << msg.severity() << msg.type() << msg.message();
+            GLint prog = 0;
+            glGetIntegerv(GL_CURRENT_PROGRAM, &prog);
+            GLint activeUnit = 0, boundTex = 0;
+            glGetIntegerv(GL_ACTIVE_TEXTURE, &activeUnit);
+            glActiveTexture(GL_TEXTURE0); // teste a unidade retornada no passo 1
+            glGetIntegerv(GL_TEXTURE_BINDING_2D, &boundTex); // será 7!
+            LOG(WARNING)
+                << "[GL]" << msg.message().toStdString()
+                << ", prog: " << prog << ", activeUnit: " << activeUnit << ", boundTex: " << boundTex;
+        });
+        // SynchronousLogging equivale ao GL_DEBUG_OUTPUT_SYNCHRONOUS
+        logger_->startLogging(QOpenGLDebugLogger::SynchronousLogging);
+      }
+    }
+
   } catch (const std::logic_error& erro) {
     // Este log de erro eh pro caso da aplicacao morrer e nao conseguir mostrar a mensagem.
     LOG(ERROR) << "Erro na inicializacao GL " << erro.what();
     central_->AdicionaNotificacao(ntf::NovaNotificacaoErro(erro.what()));
   }
+  // Devolve o shader padrao do QT.
+  gl::UsaPrograma(0);
 }
 
 void Visualizador3d::resizeGL(int w, int h) {
@@ -171,6 +206,8 @@ void Visualizador3d::paintGL() {
   skip_ = std::min(passou_ms * (static_cast<unsigned long>(tabuleiro_->Opcoes().fps())) / 1000ULL, 10ULL);
   tabuleiro_->Desenha();
   glFlush();
+  // Devolve o shader padrao do QT.
+  gl::UsaPrograma(0);
 }
 
 void Visualizador3d::PegaContexto() {
