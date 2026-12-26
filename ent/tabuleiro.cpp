@@ -873,8 +873,6 @@ void Tabuleiro::DesenhaMapaNeve() {
   } else {
     gl::UsaShader(gl::TSH_PROFUNDIDADE);
   }
-  gl::UnidadeTextura(gl::UNITEX_NEVE);
-  gl::LigacaoComTextura(GL_TEXTURE_2D, 0);
   gl::UnidadeTextura(gl::UNITEX_TEX);
   gl::LigacaoComTextura(GL_TEXTURE_2D, 0);
   gl::Viewport(0, 0, opcoes_.tamanho_framebuffer_texturas_mapeamento() * 2, opcoes_.tamanho_framebuffer_texturas_mapeamento() * 2);
@@ -929,8 +927,6 @@ void Tabuleiro::DesenhaMapaSombraLuzDirecional() {
   } else {
     gl::UsaShader(gl::TSH_PROFUNDIDADE);
   }
-  gl::UnidadeTextura(gl::UNITEX_SOMBRA_DIRECIONAL);
-  gl::LigacaoComTextura(GL_TEXTURE_2D, 0);
   gl::UnidadeTextura(gl::UNITEX_TEX);
   gl::LigacaoComTextura(GL_TEXTURE_2D, 0);
   gl::Viewport(0, 0, opcoes_.tamanho_framebuffer_texturas_mapeamento() * 2, opcoes_.tamanho_framebuffer_texturas_mapeamento() * 2);
@@ -1155,7 +1151,11 @@ int Tabuleiro::Desenha() {
     parametros_desenho_ = salva_pd;
   } else {
     gl::UnidadeTextura(gl::UNITEX_SOMBRA_DIRECIONAL);
-    gl::LigacaoComTextura(GL_TEXTURE_2D, texturas_->Textura("white.png"));
+    // Deve-se sempre deixar a textura de profundidade ligada para evitar warning de openGL.
+    // Program undefined behavior warning: The current GL state uses a sampler (0) that has depth
+    // comparisons disabled, with a texture object (0) with a non-depth format, by a shader that
+    // samples it with a shadow sampler. Using this state to sample would result in undefined behavior.
+    gl::LigacaoComTextura(GL_TEXTURE_2D, dfb_luz_direcional_.textura);
     gl::UsaShader(tipo_shader);
     gl::UnidadeTextura(gl::UNITEX_TEX);
   }
@@ -1191,7 +1191,11 @@ int Tabuleiro::Desenha() {
   } else {
     gl::UsaShader(tipo_shader);
     gl::UnidadeTextura(gl::UNITEX_NEVE);
-    gl::LigacaoComTextura(GL_TEXTURE_2D, texturas_->Textura("white.png"));
+    // Deve-se sempre deixar a textura de profundidade ligada para evitar warning de openGL.
+    // Program undefined behavior warning: The current GL state uses a sampler (0) that has depth
+    // comparisons disabled, with a texture object (0) with a non-depth format, by a shader that
+    // samples it with a shadow sampler. Using this state to sample would result in undefined behavior.
+    gl::LigacaoComTextura(GL_TEXTURE_2D, dfb_neve_.textura);
     gl::UnidadeTextura(gl::UNITEX_TEX);
   }
 
