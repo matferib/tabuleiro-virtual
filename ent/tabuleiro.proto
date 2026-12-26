@@ -70,7 +70,7 @@ message OpcoesProto {
   float expessura_grade_m = 30 [default=0.1];
   // Se verdadeiro, usara a detecao de gestos do QT.
   bool usar_gestos_nativos = 31;
-  // Quanto o personagem com visao na penumbra ve mais.
+  // Quanto o personagem com visao na penumbra ve mais iluminacao ambiente.
   float multiplicador_penumbra = 32 [default=1.1];
   bool desenha_raio_acao_corrente = 35 [default=true];
   // O cosseno minimo ao desenhar a textura da entidade, para elas sofrerem menos a iluminacao direcional.
