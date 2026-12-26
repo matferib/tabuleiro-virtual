@@ -555,7 +555,7 @@ void IniciaShaders(TipoLuz tipo_luz, interno::Contexto* contexto) {
       continue;
     }
     print_uniforms(ds.shader->programa);
-    LOG(INFO) << "Programa shaders '" << ds.nome_programa.c_str() << "' iniciado com sucesso";
+    LOG(INFO) << "Programa shaders '" << ds.nome_programa.c_str() << "' iniciado com sucesso, id: " << ds.shader->programa;
     LOG(INFO) << "---------------------------------------------------------------------------";
   }
   UsaShader(TSH_LUZ);
