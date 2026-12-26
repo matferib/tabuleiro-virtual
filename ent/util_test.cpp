@@ -2210,6 +2210,108 @@ TEST(TesteTalentoPericias, TesteMobilidade) {
   EXPECT_TRUE(resultado.Sucesso()) << resultado.texto;
 }
 
+TEST(TesteTalentoPericias, TesteIluminacaoPenumbra) {
+  DadosAtaque da_ataque;
+  da_ataque.set_bonus_ataque_final(12);
+  auto modelo_orc = TabelasCriando().ModeloEntidade("Orc Capitão Elite");
+  modelo_orc.mutable_entidade()->set_id(1);
+  modelo_orc.mutable_entidade()->set_tipo_visao(VISAO_NORMAL);
+  auto orc = NovaEntidadeParaTestes(modelo_orc.entidade(), TabelasCriando());
+  ASSERT_FALSE(orc->PossuiVisaoEscuro());
+  auto modelo_druida = TabelasCriando().ModeloEntidade("Halfling Druida 10");
+  modelo_druida.mutable_entidade()->set_id(2);
+  modelo_druida.mutable_entidade()->mutable_info_talentos()->add_outros()->set_id("mobilidade");
+  auto druida = NovaEntidadeParaTestes(modelo_druida.entidade(), TabelasCriando());
+  // 10 acerta na pinta.
+  g_dados_forcados[20].push(10);
+  // Falha na iluminacao 
+  g_dados_forcados[100].push(19);
+  ResultadoAtaqueVsDefesa resultado = AtaqueVsDefesa(0.0f, DadosAtaquePorGrupo("ataque_total_machado", orc->Proto()).acao(), *orc, *druida, Posicao::default_instance(), /*luminancia=*/0.4f, /*luzes_pontuais=*/{}, /*ataque_oportunidade=*/false);
+  EXPECT_FALSE(resultado.Sucesso()) << resultado.texto;
+}
+ 
+TEST(TesteTalentoPericias, TesteIluminacaoEscuridao) {
+  DadosAtaque da_ataque;
+  da_ataque.set_bonus_ataque_final(12);
+  auto modelo_orc = TabelasCriando().ModeloEntidade("Orc Capitão Elite");
+  modelo_orc.mutable_entidade()->set_id(1);
+  modelo_orc.mutable_entidade()->set_tipo_visao(VISAO_NORMAL);
+  auto orc = NovaEntidadeParaTestes(modelo_orc.entidade(), TabelasCriando());
+  ASSERT_FALSE(orc->PossuiVisaoEscuro());
+  auto modelo_druida = TabelasCriando().ModeloEntidade("Halfling Druida 10");
+  modelo_druida.mutable_entidade()->set_id(2);
+  modelo_druida.mutable_entidade()->mutable_info_talentos()->add_outros()->set_id("mobilidade");
+  auto druida = NovaEntidadeParaTestes(modelo_druida.entidade(), TabelasCriando());
+  // 10 acerta na pinta.
+  g_dados_forcados[20].push(10);
+  // Falha na iluminacao 
+  g_dados_forcados[100].push(49);
+  ResultadoAtaqueVsDefesa resultado = AtaqueVsDefesa(0.0f, DadosAtaquePorGrupo("ataque_total_machado", orc->Proto()).acao(), *orc, *druida, Posicao::default_instance(), /*luminancia=*/0.2f, /*luzes_pontuais=*/{}, /*ataque_oportunidade=*/false);
+  EXPECT_FALSE(resultado.Sucesso()) << resultado.texto;
+}
+
+TEST(TesteTalentoPericias, TesteIluminacaoVisaoEscuroComLuzPontual) {
+  DadosAtaque da_ataque;
+  da_ataque.set_bonus_ataque_final(12);
+  auto modelo_orc = TabelasCriando().ModeloEntidade("Orc Capitão Elite");
+  modelo_orc.mutable_entidade()->set_id(1);
+  modelo_orc.mutable_entidade()->set_tipo_visao(VISAO_ESCURO);
+  auto orc = NovaEntidadeParaTestes(modelo_orc.entidade(), TabelasCriando());
+  ASSERT_TRUE(orc->PossuiVisaoEscuro());
+  auto modelo_druida = TabelasCriando().ModeloEntidade("Halfling Druida 10");
+  modelo_druida.mutable_entidade()->set_id(2);
+  modelo_druida.mutable_entidade()->mutable_info_talentos()->add_outros()->set_id("mobilidade");
+  // Entidade fora do alcance da visao no escuro.
+  modelo_druida.mutable_entidade()->mutable_pos()->set_x(13 * TAMANHO_LADO_QUADRADO);
+  auto druida = NovaEntidadeParaTestes(modelo_druida.entidade(), TabelasCriando());
+  // 10 acerta na pinta.
+  g_dados_forcados[20].push(10);
+  Posicao pos;
+  pos.set_x(10.0f * TAMANHO_LADO_QUADRADO);
+  std::vector<LuzPontual> luzes_pontuais = {{0, pos, 3.1f * TAMANHO_LADO_QUADRADO}};
+  ResultadoAtaqueVsDefesa resultado = AtaqueVsDefesa(0.0f, DadosAtaquePorGrupo("ataque_total_arco", orc->Proto()).acao(), *orc, *druida, Posicao::default_instance(), /*luminancia=*/0.0f, luzes_pontuais, /*ataque_oportunidade=*/false);
+  EXPECT_TRUE(resultado.Sucesso()) << resultado.texto;
+}
+
+TEST(TesteTalentoPericias, TesteIluminacaoVisaoEscuroIgnoraPenumbra) {
+  DadosAtaque da_ataque;
+  da_ataque.set_bonus_ataque_final(12);
+  auto modelo_orc = TabelasCriando().ModeloEntidade("Orc Capitão Elite");
+  modelo_orc.mutable_entidade()->set_id(1);
+  modelo_orc.mutable_entidade()->set_tipo_visao(VISAO_ESCURO);
+  auto orc = NovaEntidadeParaTestes(modelo_orc.entidade(), TabelasCriando());
+  ASSERT_TRUE(orc->PossuiVisaoEscuro());
+  auto modelo_druida = TabelasCriando().ModeloEntidade("Halfling Druida 10");
+  modelo_druida.mutable_entidade()->set_id(2);
+  modelo_druida.mutable_entidade()->mutable_info_talentos()->add_outros()->set_id("mobilidade");
+  auto druida = NovaEntidadeParaTestes(modelo_druida.entidade(), TabelasCriando());
+  // 10 acerta na pinta.
+  g_dados_forcados[20].push(10);
+  ResultadoAtaqueVsDefesa resultado = AtaqueVsDefesa(0.0f, DadosAtaquePorGrupo("ataque_total_machado", orc->Proto()).acao(), *orc, *druida, Posicao::default_instance(), /*luminancia=*/0.0f, /*luzes_pontuais=*/{}, /*ataque_oportunidade=*/false);
+  EXPECT_TRUE(resultado.Sucesso()) << resultado.texto;
+}
+
+TEST(TesteTalentoPericias, TesteIluminacaoVisaoEscuroForaAlcance) {
+  DadosAtaque da_ataque;
+  da_ataque.set_bonus_ataque_final(12);
+  auto modelo_orc = TabelasCriando().ModeloEntidade("Orc Capitão Elite");
+  modelo_orc.mutable_entidade()->set_id(1);
+  modelo_orc.mutable_entidade()->set_tipo_visao(VISAO_ESCURO);
+  auto orc = NovaEntidadeParaTestes(modelo_orc.entidade(), TabelasCriando());
+  ASSERT_TRUE(orc->PossuiVisaoEscuro());
+  auto modelo_druida = TabelasCriando().ModeloEntidade("Halfling Druida 10");
+  modelo_druida.mutable_entidade()->set_id(2);
+  modelo_druida.mutable_entidade()->mutable_info_talentos()->add_outros()->set_id("mobilidade");
+  modelo_druida.mutable_entidade()->mutable_pos()->set_x(13 * TAMANHO_LADO_QUADRADO);
+  auto druida = NovaEntidadeParaTestes(modelo_druida.entidade(), TabelasCriando());
+  // 10 acerta na pinta.
+  g_dados_forcados[20].push(10);
+  // Falha na iluminacao 
+  g_dados_forcados[100].push(49);
+  ResultadoAtaqueVsDefesa resultado = AtaqueVsDefesa(0.0f, DadosAtaquePorGrupo("ataque_total_arco", orc->Proto()).acao(), *orc, *druida, Posicao::default_instance(), /*luminancia=*/0.0f, /*luzes_pontuais=*/{}, /*ataque_oportunidade=*/false);
+  EXPECT_FALSE(resultado.Sucesso()) << resultado.texto;
+}
+
 TEST(TesteTalentoPericias, TestePotencializarInvocacao) {
   EntidadeProto proto;
   proto.set_gerar_agarrar(false);
