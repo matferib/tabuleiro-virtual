@@ -1212,10 +1212,10 @@ class Tabuleiro : public ntf::Receptor {
       const Entidade* entidade);
   /** Retorna a textura correspondente a um botao (para botoes com texturas variaveis). */
   struct WrapperTexturaBotao {
+    ~WrapperTexturaBotao();  // se liberar_apos_uso_ e a textura nao for invalida, libera a textura.
     unsigned int id_textura = GL_INVALID_VALUE;
     // Indica que a textura foi gerada para este uso e deve ser liberada.
-    bool liberar_apos_uso = false;
-    ~WrapperTexturaBotao();
+    bool liberar_apos_uso_ = false;
   };
   WrapperTexturaBotao TexturaBotao(const DadosBotao& db, const Entidade* entidade) const;
   /** Alguns botoes podem ter logica complexa de geracao da textura. Essa funcao apenas verifica se ha textura e é mais barata. */

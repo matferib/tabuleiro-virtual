@@ -705,6 +705,8 @@ bool Tabuleiro::TrataMovimentoMouse(int x, int y) {
         ultimo_x_ = x;
         ultimo_y_ = y;
       } else {
+        // Como é chamada entre desenhos, tem que setar o shader de novo.
+        gl::UsaShader(gl::TSH_PICKING);
         // Como pode ser chamado entre atualizacoes, atualiza a MODELVIEW.
         //gl::ModoMatriz(gl::MATRIZ_MODELAGEM);
         parametros_desenho_.set_offset_terreno(primeiro_z_3d_);
@@ -719,7 +721,6 @@ bool Tabuleiro::TrataMovimentoMouse(int x, int y) {
         if (!MousePara3dParaleloZero(x, y, &nx, &ny, &nz)) {
           return false;
         }
-
         float delta_x = nx - ultimo_x_3d_;
         float delta_y = ny - ultimo_y_3d_;
         // Dependendo da posicao da pinca, os deltas podem se tornar muito grandes. Tentar manter o olho no tabuleiro.

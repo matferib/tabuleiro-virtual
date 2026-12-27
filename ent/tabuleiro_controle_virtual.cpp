@@ -1258,12 +1258,12 @@ QrMatrix BuildQrMatrix(const std::string &url, int border = 0) {
   return out;
 }
 
-unsigned int TexturaQrCode(const QrMatrix& m) {
+unsigned int TexturaQrCode(const QrMatrix& qr_matrix) {
   GLuint tex = 0;
   gl::GeraTexturas(1, &tex);
   GLenum err = glGetError();
   if (err != GL_NO_ERROR) {
-    LOG(ERROR) << "GL error: " << err << '\n';
+    LOG(ERROR) << "GL error: " << err;
     return GL_INVALID_VALUE;
   }
 
@@ -1277,8 +1277,8 @@ unsigned int TexturaQrCode(const QrMatrix& m) {
   }
 
   //glPixelStorei(GL_UNPACK_ALIGNMENT, 1); // Rows aren't guaranteed to be 4-byte aligned
-  gl::ImagemTextura2d(GL_TEXTURE_2D, 0, GL_R8, m.size, m.size, 0,
-                      GL_RED, GL_UNSIGNED_BYTE, m.pixels.data());
+  gl::ImagemTextura2d(GL_TEXTURE_2D, 0, GL_R8, qr_matrix.size, qr_matrix.size, 0,
+                      GL_RED, GL_UNSIGNED_BYTE, qr_matrix.pixels.data());
   // Broadcast channel 0 (red) to R, G, and B; keep alpha as 1
   GLint swizzleMask[] = {GL_RED, GL_RED, GL_RED, GL_ONE};
   gl::ParametroTexturaV(GL_TEXTURE_2D, GL_TEXTURE_SWIZZLE_RGBA, swizzleMask);
@@ -1318,7 +1318,7 @@ Tabuleiro::WrapperTexturaBotao Tabuleiro::TexturaBotao(const DadosBotao& db, con
   }
   switch (db.id()) {
     case CONTROLE_QR_CODE: {
-      if (entidade != nullptr && !entidade->Proto().rotulo().empty()) {
+      if (parametros_desenho_.desenha_texturas() && entidade != nullptr && !entidade->Proto().rotulo().empty()) {
         return {
             TexturaQrCode(BuildQrMatrix(UrlPlanilhaEntidade(entidade->Proto()))),
             true
@@ -1350,7 +1350,7 @@ Tabuleiro::WrapperTexturaBotao Tabuleiro::TexturaBotao(const DadosBotao& db, con
 }
 
 Tabuleiro::WrapperTexturaBotao::~WrapperTexturaBotao() {
-  if (liberar_apos_uso && id_textura != GL_INVALID_VALUE) {
+  if (liberar_apos_uso_ && id_textura != GL_INVALID_VALUE) {
     gl::ApagaTexturas(1, &id_textura);
   }
 }
