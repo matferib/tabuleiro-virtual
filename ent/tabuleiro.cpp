@@ -8367,8 +8367,28 @@ void Tabuleiro::DesenhaLogEventos() {
                        OBJ_CONTROLE_VIRTUAL, lista, COR_PRETA, COR_BRANCA, [](int) { return CONTROLE_PAGINACAO_DUMMY; });
 }
 
-void Tabuleiro::DesenhaIdAcaoEntidade() {
+namespace {
+std::string StringLuminancia(float l, const Entidade* e = nullptr) {
+  if (e != nullptr && e->PossuiVisaoBaixaLuminosidade()) {
+    l *= OpcoesProto::default_instance().multiplicador_penumbra();
+  }
+  if (l >= kLimiarPenumbra) return "visibilidade: normal";
+  if (l >= kLimiarEscuridao) {
+    if (e != nullptr && e->PossuiVisaoEscuro()) {
+      return "visão no escuro em uso";
+    }
+    return "visibilidade: penumbra";
+  }
+  if (e != nullptr && e->PossuiVisaoEscuro()) {
+    return "visibilidade: visão no escuro em uso";
+  }
+  return "visibilidade: escuridão";
+}
+}  // namespace
+
+void Tabuleiro::DesenhaIdAcaoEntidadeComGrauIluminacao() {
   std::string id_acao;
+  std::string visibilidade;
   bool achou = false;
   for (const auto& id_entidade : ids_entidades_selecionadas_) {
     const Entidade* entidade = BuscaEntidade(id_entidade);
@@ -8376,32 +8396,28 @@ void Tabuleiro::DesenhaIdAcaoEntidade() {
       continue;
     }
     if (!achou) {
-      id_acao.assign(entidade->Acao().id());
+      id_acao = entidade->Acao().id();
+      visibilidade = StringLuminancia(Luminancia(proto_corrente_), entidade);
       achou = true;
-    } else if (id_acao != entidade->Acao().id()) {
-      id_acao.assign("acoes diferem");
-      break;
+    } else {
+      if (id_acao != entidade->Acao().id()) {
+        id_acao = "ações diferem";
+      }
+      if (std::string v = StringLuminancia(Luminancia(proto_corrente_), entidade);
+          v != visibilidade) {
+        visibilidade = "visibilidades diferem";
+      }
     }
   }
   if (!achou) {
+    gl::DesenhaString(StringSemUtf8(absl::StrCat("Sem ação; ", StringLuminancia(Luminancia(proto_corrente_)))));
     return;
   }
   if (id_acao.empty()) {
-    id_acao.assign(ID_ACAO_ATAQUE_CORPO_A_CORPO);
+    id_acao = ID_ACAO_ATAQUE_CORPO_A_CORPO;
   }
-  id_acao = "Ação: " + id_acao;
-  id_acao = StringSemUtf8(id_acao);
-
-  gl::DesenhaString(id_acao);
+  gl::DesenhaString(StringSemUtf8(absl::StrCat("Ação: ", id_acao, "; ", visibilidade)));
 }
-
-namespace {
-std::string StringLuminancia(float l) {
-  if (l >= kLimiarPenumbra) return "normal";
-  if (l >= kLimiarEscuridao) return "penumbra";
-  return "escuridao";
-}
-}  // namespace
 
 void Tabuleiro::DesenhaDescricaoComGrauIluminacao() {
   if (!VisaoMestre()) {
@@ -8413,12 +8429,12 @@ void Tabuleiro::DesenhaDescricaoComGrauIluminacao() {
   }
   std::string coordenadas = absl::StrFormat(
       "cenario: %d%s, iluminacao: %s",
-      proto_corrente_->id_cenario(), descricao, StringLuminancia(Luminancia(proto_corrente_)));
+      proto_corrente_->id_cenario(), descricao, StringSemUtf8(StringLuminancia(Luminancia(proto_corrente_))));
   gl::DesenhaString(coordenadas.substr(0, 100));
 }
 
 
-void Tabuleiro::DesenhaCoordenadas() {
+void Tabuleiro::DesenhaCoordenadasComGrauIluminacao() {
   if (!VisaoMestre()) {
     return;
   }
@@ -8430,7 +8446,7 @@ void Tabuleiro::DesenhaCoordenadas() {
   }
   std::string coordenadas = absl::StrFormat(
       "cenario: %d%s, iluminacao: %s, x: %.1f, y: %.1f, z: %.1f",
-      proto_corrente_->id_cenario(), descricao, StringLuminancia(Luminancia(proto_corrente_)), x, y, z);
+      proto_corrente_->id_cenario(), descricao, StringSemUtf8(StringLuminancia(Luminancia(proto_corrente_))), x, y, z);
   gl::DesenhaString(coordenadas);
 }
 
@@ -8456,14 +8472,14 @@ void Tabuleiro::DesenhaInfoGeral() {
   }
   switch (estado_) {
     case ETAB_ENTS_SELECIONADAS:
-      DesenhaIdAcaoEntidade();
+      DesenhaIdAcaoEntidadeComGrauIluminacao();
       break;
     case ETAB_OCIOSO:
       DesenhaDescricaoComGrauIluminacao();
       break;
     case ETAB_QUAD_PRESSIONADO:
     case ETAB_QUAD_SELECIONADO:
-      DesenhaCoordenadas();
+      DesenhaCoordenadasComGrauIluminacao();
       break;
     default:
       ;

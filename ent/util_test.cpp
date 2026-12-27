@@ -2230,6 +2230,23 @@ TEST(TesteTalentoPericias, TesteIluminacaoPenumbra) {
   EXPECT_FALSE(resultado.Sucesso()) << resultado.texto;
 }
  
+TEST(TesteTalentoPericias, TesteIluminacaoPenumbraComVisaoEscuro) {
+  DadosAtaque da_ataque;
+  da_ataque.set_bonus_ataque_final(12);
+  auto modelo_orc = TabelasCriando().ModeloEntidade("Orc Capitão Elite");
+  modelo_orc.mutable_entidade()->set_id(1);
+  auto orc = NovaEntidadeParaTestes(modelo_orc.entidade(), TabelasCriando());
+  ASSERT_TRUE(orc->PossuiVisaoEscuro());
+  auto modelo_druida = TabelasCriando().ModeloEntidade("Halfling Druida 10");
+  modelo_druida.mutable_entidade()->set_id(2);
+  modelo_druida.mutable_entidade()->mutable_info_talentos()->add_outros()->set_id("mobilidade");
+  auto druida = NovaEntidadeParaTestes(modelo_druida.entidade(), TabelasCriando());
+  // 10 acerta na pinta.
+  g_dados_forcados[20].push(10);
+  ResultadoAtaqueVsDefesa resultado = AtaqueVsDefesa(0.0f, DadosAtaquePorGrupo("ataque_total_machado", orc->Proto()).acao(), *orc, *druida, Posicao::default_instance(), /*luminancia=*/kLimiarPenumbra - 0.01f, /*luzes_pontuais=*/{}, /*ataque_oportunidade=*/false);
+  EXPECT_TRUE(resultado.Sucesso()) << resultado.texto;
+}
+
 TEST(TesteTalentoPericias, TesteIluminacaoEscuridao) {
   DadosAtaque da_ataque;
   da_ataque.set_bonus_ataque_final(12);
