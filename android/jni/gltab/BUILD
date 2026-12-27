@@ -10,7 +10,6 @@ cc_library(
     "glues.h",
     "gl_vbo.h",
   ],
-  defines = ["GL_GLEXT_PROTOTYPES=1", "USAR_OPENGL_ES=1"],
   deps = [
   ],
   cxxopts = [
@@ -33,8 +32,8 @@ cc_library(
       "gl_vbo.cpp",
       "glues.cpp",
   ],
-  defines = ["GL_GLEXT_PROTOTYPES=1", "USAR_OPENGL_ES=1"],
   deps = [
+      "@abseil-cpp//absl/log:absl_vlog_is_on",
       "@abseil-cpp//absl/strings",
       "@abseil-cpp//absl/strings:str_format",
       "//jni/arq",

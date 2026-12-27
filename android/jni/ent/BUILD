@@ -47,6 +47,7 @@ proto_library(
         ":acoes_proto",
         ":comum_proto",
         ":entidade_proto",
+        ":tabuleiro_proto",
     ],
     strip_import_prefix = "/jni",
 )
@@ -121,6 +122,7 @@ cc_library(
         "util.h",
         "watchdog.h",
     ],
+    defines = ["GL_GLEXT_PROTOTYPES=1", "USAR_OPENGL_ES=1"],
     deps = [
         "@abseil-cpp//absl/log",
         "@abseil-cpp//absl/strings",
@@ -136,6 +138,7 @@ cc_library(
         "//jni/gltab:gltab_headers",
         "//jni/ifg:ifg_headers",
         "//jni/matrix",
+        "//jni/net:util",
         "//jni/ntf:ntf_headers",
         "//jni/tex:tex_headers",
     ],
@@ -173,6 +176,7 @@ cc_library(
         "util.h",
         "watchdog.h",
     ],
+    defines = ["GL_GLEXT_PROTOTYPES=1", "USAR_OPENGL_ES=1"],
     deps = [
         ":acoes_cc_proto",
         ":controle_virtual_cc_proto",
@@ -186,6 +190,7 @@ cc_library(
         "//jni/m3d",
         "//jni/matrix",
         "//jni/net",
+        "//jni/net:util",
         "//jni/ntf",
         "//jni/som",
         "//jni/tex",
@@ -195,6 +200,7 @@ cc_library(
         "@boost//:filesystem",
         "@boost//:system",
         "@boost//:date_time",
+        "@qr-code-generator//:qrcode",
     ],
     copts = ["-Ijni"],
 )

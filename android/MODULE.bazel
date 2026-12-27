@@ -13,6 +13,8 @@ use_repo(android_ndk_repository_extension, "androidndk")
 register_toolchains("@androidndk//:all")
 
 bazel_dep(name = "rules_android", version = "0.7.3")
+# QR code.
+bazel_dep(name = "qr-code-generator", version = "1.8.0")
 
 register_toolchains(
     "@rules_android//toolchains/android:android_default_toolchain",
