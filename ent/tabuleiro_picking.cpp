@@ -143,7 +143,7 @@ Tabuleiro::Hit Tabuleiro::EncontraHit(int x, int y) {
     ++ptr_hits;
     if (pos_pilha_corrente != 2) {
       LOG(ERROR) << "Tamanho da pilha diferente de 2: " << pos_pilha_corrente;
-      return {false, id_menor, tipo_objeto_menor, menor_z};
+      return {false, id_menor, tipo_objeto_menor, std::numeric_limits<float>::max()};
     }
     menor_z = *ptr_hits;
     ptr_hits += 2;  // pula maximo.
@@ -157,11 +157,10 @@ Tabuleiro::Hit Tabuleiro::EncontraHit(int x, int y) {
             << ", z: " << menor_z
             << ", id: " << id_menor;
   }
-  float menor_profundidade = 0.0f;
   // Converte profundidade de inteiro para float.
   // No OpenGL ES a profundidade retornada vai ser sempre zero. Se nao houver hit, menor_z vai ser 0xFFFFFFFF
   // e a profundidade maxima sera retornada.
-  menor_profundidade = static_cast<float>(menor_z) / static_cast<float>(0xFFFFFFFF);
+  float menor_profundidade = static_cast<float>(menor_z) / static_cast<float>(0xFFFFFFFF);
   VLOG(1) << "Retornando menor profundidade: " << menor_profundidade
           << ", tipo_objeto: " << tipo_objeto_menor
           << ", id: " << id_menor;
