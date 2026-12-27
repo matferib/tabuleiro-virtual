@@ -71,6 +71,7 @@ message OpcoesProto {
   // Se verdadeiro, usara a detecao de gestos do QT.
   bool usar_gestos_nativos = 31;
   // Quanto o personagem com visao na penumbra ve mais iluminacao ambiente.
+  // O valor default é importante pq é o usado na regra implementada. O valor variavel so é visual.
   float multiplicador_penumbra = 32 [default=1.1];
   bool desenha_raio_acao_corrente = 35 [default=true];
   // O cosseno minimo ao desenhar a textura da entidade, para elas sofrerem menos a iluminacao direcional.
