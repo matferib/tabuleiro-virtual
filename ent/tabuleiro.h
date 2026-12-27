@@ -923,7 +923,13 @@ class Tabuleiro : public ntf::Receptor {
   * as entidades e tabuleiros a serem pegos. Para desabilitar entidades, basta desliga-la antes da chamada
   * desta funcao.
   */
-  void EncontraHits(int x, int y, unsigned int* numero_hits, unsigned int* buffer_hits);
+  struct Hit {
+    bool hit = false;
+    unsigned int id = 0;
+    unsigned int tipo = 0;
+    float profundidade = 0.0f;
+  };
+  Hit EncontraHit(int x, int y);
 
   /** Busca informacoes sobre o hit mais proximo de uma coordenada de mouse X Y (openGL). */
   void BuscaHitMaisProximo(

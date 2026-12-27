@@ -32,7 +32,7 @@ namespace ent {
 // ou entao aqui http://gpwiki.org/index.php/OpenGL:Tutorials:Picking
 // basicamente, entra-se em um modo de desenho onde o buffer apenas recebe o identificador e a
 // profundidade de quem o acertou.
-void Tabuleiro::EncontraHits(int x, int y, unsigned int* numero_hits, unsigned int* buffer_hits) {
+Tabuleiro::Hit Tabuleiro::EncontraHit(int x, int y) {
 #if !USAR_OPENGL_ES
   if (opcoes_.anti_aliasing()) {
     // Se estiver ligado, desliga aqui para desenhar mapas.
@@ -46,6 +46,7 @@ void Tabuleiro::EncontraHits(int x, int y, unsigned int* numero_hits, unsigned i
   gl::UsaShader(gl::TSH_PICKING);
   //gl::Viewport(0, 0, (GLint)1, (GLint)1);
   // inicia o buffer de picking (selecao)
+  GLuint buffer_hits[100] = {0};
   gl::BufferSelecao(100, buffer_hits);
   // entra no modo de selecao e limpa a pilha de nomes e inicia com 0
   gl::ModoRenderizacao(gl::MR_SELECT);
@@ -103,7 +104,7 @@ void Tabuleiro::EncontraHits(int x, int y, unsigned int* numero_hits, unsigned i
   DesenhaCena();
 
   // Volta pro modo de desenho, retornando quanto pegou no SELECT.
-  *numero_hits = gl::ModoRenderizacao(gl::MR_RENDER);
+  int numero_hits = gl::ModoRenderizacao(gl::MR_RENDER);
   //gl::Viewport(0, 0, (GLint)largura_, (GLint)altura_);
   //auto e = glGetError();
   //if (e != GL_NO_ERROR) {
@@ -121,22 +122,7 @@ void Tabuleiro::EncontraHits(int x, int y, unsigned int* numero_hits, unsigned i
     gl::Habilita(GL_MULTISAMPLE);
   }
 #endif
-}
-
-// Operacoes de picking neste modulo.
-void Tabuleiro::BuscaHitMaisProximo(
-    int x, int y, unsigned int* id, unsigned int* tipo_objeto, float* profundidade) {
-  GLuint buffer_hits[100] = {0};
-  GLuint numero_hits = 0;
-  EncontraHits(x, y, &numero_hits, buffer_hits);
-  // Cada hit ocupa pelo menos 4 inteiros do buffer. Na pratica, por causa da pilha vao ocupar ate mais.
-  if (numero_hits > 25) {
-    LOG(WARNING) << "Muitos hits para a posicao: " << numero_hits << ", tamanho de buffer de selecao invalido.";
-    *tipo_objeto = 0;
-    *id = 0;
-    return;
-  }
-
+  bool hit = numero_hits > 0;
   // Busca o hit mais próximo em buffer_hits. Cada posicao do buffer (hit record):
   // - 0: tipo_objeto de nomes (numero de nomes empilhados);
   // - 1: profundidade minima.
@@ -144,58 +130,53 @@ void Tabuleiro::BuscaHitMaisProximo(
   // - 3: nomes empilhados (1 para cada pos pilha).
   // Dado o hit mais proximo, retorna o identificador, a posicao da pilha e a
   // profundidade do objeto (normalizado 0..1.0).
-  VLOG(2) << "numero de hits no buffer de picking: " << numero_hits;
-  GLuint* ptr_hits = buffer_hits;
+  VLOG(2) << "Hit no buffer de picking: " << hit;
+  const GLuint* ptr_hits = buffer_hits;
   // valores do hit mais proximo.
   GLuint menor_z = 0xFFFFFFFF;
   GLuint tipo_objeto_menor = 0;
   GLuint id_menor = 0;
 
   // Busca o hit mais proximo.
-  for (GLuint i = 0; i < numero_hits; ++i) {
+  if (hit) {
     GLuint pos_pilha_corrente = *ptr_hits;
     ++ptr_hits;
     if (pos_pilha_corrente != 2) {
       LOG(ERROR) << "Tamanho da pilha diferente de 2: " << pos_pilha_corrente;
-      *tipo_objeto = 0;
-      *id = 0;
-      return;
+      return {false, id_menor, tipo_objeto_menor, menor_z};
     }
-    GLuint z_corrente = *ptr_hits;
+    menor_z = *ptr_hits;
     ptr_hits += 2;  // pula maximo.
     // Tipo do objeto do hit.
-    GLuint tipo_corrente = *ptr_hits;
+    tipo_objeto_menor = *ptr_hits;
     ++ptr_hits;
     // Id do objeto.
-    GLuint id_corrente = *ptr_hits;
+    id_menor = *ptr_hits;
     ++ptr_hits;
-
-    if (z_corrente <= menor_z) {
-      VLOG(3) << "tipo_corrente: " << tipo_corrente
-              << ", z_corrente: " << z_corrente
-              << ", id_corrente: " << id_corrente;
-      menor_z = z_corrente;
-      tipo_objeto_menor = tipo_corrente;
-      id_menor = id_corrente;
-    } else {
-      VLOG(3) << "Pulando objeto, tipo_corrente: " << tipo_corrente
-              << ", z_corrente: " << z_corrente
-              << ", id_corrente: " << id_corrente;
-    }
+    VLOG(3) << "tipo: " << tipo_objeto_menor
+            << ", z: " << menor_z
+            << ", id: " << id_menor;
   }
-  *tipo_objeto = tipo_objeto_menor;
-  *id = id_menor;
   float menor_profundidade = 0.0f;
   // Converte profundidade de inteiro para float.
   // No OpenGL ES a profundidade retornada vai ser sempre zero. Se nao houver hit, menor_z vai ser 0xFFFFFFFF
   // e a profundidade maxima sera retornada.
   menor_profundidade = static_cast<float>(menor_z) / static_cast<float>(0xFFFFFFFF);
-  if (profundidade != nullptr) {
-    *profundidade = menor_profundidade;
-  }
   VLOG(1) << "Retornando menor profundidade: " << menor_profundidade
           << ", tipo_objeto: " << tipo_objeto_menor
           << ", id: " << id_menor;
+  return Hit{.hit=numero_hits > 0, .id=id_menor, .tipo=tipo_objeto_menor, .profundidade=menor_profundidade};
+}
+
+// Operacoes de picking neste modulo.
+void Tabuleiro::BuscaHitMaisProximo(
+    int x, int y, unsigned int* id, unsigned int* tipo_objeto, float* profundidade) {
+  const auto& [hit, id_hit, tipo_hit, profundidade_hit] = EncontraHit(x, y);
+  *id = id_hit;
+  *tipo_objeto = tipo_hit;
+  if (profundidade != nullptr) {
+    *profundidade = profundidade_hit;
+  }
 }
 
 bool Tabuleiro::MousePara3d(int x, int y, float* x3d, float* y3d, float* z3d) {
