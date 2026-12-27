@@ -1693,8 +1693,8 @@ GLint ModoRenderizacao(modo_renderizacao_e modo) {
       VLOG(1) << "Id original: " << id_original;
       GLuint* ptr = c->buffer_selecao;
       ptr[0] = 2;  // Sempre 2: 1 para tipo, outro para id.
-      //GLuint from_depth;
-      //glReadPixels(0, 0, 1, 1, GL_DEPTH_COMPONENT, GL_UNSIGNED_INT, &from_depth);
+#if USAR_OPENGL_ES
+      // Acho que consigo me livrar disso com a extensao GL_OES_depth_texture.
       // Converte a profundidade para 32 bits.
       if (BitsProfundidade() == 8) {
         ptr[1] = static_cast<GLuint>((pixel[3] / static_cast<float>(0xFF)) * static_cast<double>(0xFFFFFFFF));  // zmin.
@@ -1706,6 +1706,15 @@ GLint ModoRenderizacao(modo_renderizacao_e modo) {
         //          << ", prof: " << (void*)static_cast<GLuint>(prof * 0xFFFFFFFF);
         ptr[1] = static_cast<GLuint>(prof * static_cast<double>(0xFFFFFFFF));
       }
+#else
+      GLuint from_depth;
+      glReadPixels(0, 0, 1, 1, GL_DEPTH_COMPONENT, GL_UNSIGNED_INT, &from_depth);
+      if (int erro = glGetError(); erro != 0) {
+        LOG(ERROR) << "Erro pos glReadPixels depth: " << erro;
+      }
+      ptr[1] = from_depth;
+#endif
+
 #pragma GCC diagnostic pop
       ptr[2] = ptr[1];  // zmax
       ptr[3] = tipo_objeto;
