@@ -1,8 +1,10 @@
-Enviar camera não muda o modo de camera (perspectiva, isometrica) para poder manter um tabuleiro deitado.
+Exp fracionario (para talentos metamegicos).
 
-Exportar estilos de luta.
-Exportar json outros tipos de tesouro.
+Fazer o teste TesteDadosVida.TesteDadosVida passar.
+
 Entender pq talento de mago ilusionista não está aparecendo na planilha exportada.
+
+Enviar camera não muda o modo de camera (perspectiva, isometrica) para poder manter um tabuleiro deitado.
 
 Exportar json familiar (tem que fazer UI do jogador).
 
