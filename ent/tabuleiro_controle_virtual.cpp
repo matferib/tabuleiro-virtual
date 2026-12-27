@@ -1280,8 +1280,15 @@ unsigned int TexturaQrCode(const QrMatrix& qr_matrix) {
   gl::ImagemTextura2d(GL_TEXTURE_2D, 0, GL_R8, qr_matrix.size, qr_matrix.size, 0,
                       GL_RED, GL_UNSIGNED_BYTE, qr_matrix.pixels.data());
   // Broadcast channel 0 (red) to R, G, and B; keep alpha as 1
+#if USAR_OPENGL_ES
+  gl::ParametroTextura(GL_TEXTURE_2D, GL_TEXTURE_SWIZZLE_R, GL_RED);
+  gl::ParametroTextura(GL_TEXTURE_2D, GL_TEXTURE_SWIZZLE_G, GL_RED);
+  gl::ParametroTextura(GL_TEXTURE_2D, GL_TEXTURE_SWIZZLE_B, GL_RED);
+  gl::ParametroTextura(GL_TEXTURE_2D, GL_TEXTURE_SWIZZLE_A, GL_ONE);
+#else
   GLint swizzleMask[] = {GL_RED, GL_RED, GL_RED, GL_ONE};
   gl::ParametroTexturaV(GL_TEXTURE_2D, GL_TEXTURE_SWIZZLE_RGBA, swizzleMask);
+#endif
 
   gl::ParametroTextura(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
   gl::ParametroTextura(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
