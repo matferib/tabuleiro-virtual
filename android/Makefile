@@ -1,7 +1,10 @@
-.PHONY: jni build install install_debug install_debugger
+.PHONY: jni build install install_debug install_debugger clean
 
 build:
 	bazel build --config=android //src/com/matferib/Tabuleiro:tabvirt --define=DEBUG=0 --verbose_failures
+
+clean:
+	bazel clean --config=android
 
 install:
 	bazel build --config=android //src/com/matferib/Tabuleiro:tabvirt --define=DEBUG=0 --verbose_failures
