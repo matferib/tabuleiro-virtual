@@ -8,6 +8,7 @@ cc_binary(
       "-Wno-deprecated-declarations",
     ],
     deps = [
+      "@abseil-cpp//absl/flags:flag",
       "@abseil-cpp//absl/strings",
       "@boost//:chrono",
       "@boost//:dll",
@@ -32,6 +33,7 @@ cc_binary(
       "@platforms//os:linux": [
         "-lGLU",
         "-lGL",
+        #"-rdynamic",  // para stack traces de QT.
         #"-lGLESv2",
       ],
       "//conditions:default": [],
