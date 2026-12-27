@@ -195,9 +195,10 @@ unsigned long TempoMs(const boost::timer::cpu_timer& timer) {
 void Visualizador3d::paintGL() {
   if (tabuleiro_->Opcoes().pular_frames() && skip_-- > 0) {
     timer_.stop();
-    LOG(INFO) << "skipping: one frame, still " << skip_ << " left";
+    LOG_EVERY_N(INFO, 10) << "skipping: one frame, still " << skip_ << " left";
     return;
   }
+  PegaContexto();
   glFinish();
   timer_.stop();
   unsigned long passou_ms = TempoMs(timer_);
@@ -208,6 +209,7 @@ void Visualizador3d::paintGL() {
   glFlush();
   // Devolve o shader padrao do QT.
   gl::UsaPrograma(0);
+  LiberaContexto();
 }
 
 void Visualizador3d::PegaContexto() {
