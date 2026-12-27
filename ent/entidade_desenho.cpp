@@ -138,6 +138,9 @@ void Entidade::DesenhaObjetoProto(const EntidadeProto& proto, const VariaveisDer
       DesenhaObjetoCompostoProto(proto, vd, pd);
       return;
     }
+    case TipoEntidade_INT_MIN_SENTINEL_DO_NOT_USE_:
+    case TipoEntidade_INT_MAX_SENTINEL_DO_NOT_USE_:
+      LOG(ERROR) << "Compilador feliz Entidade::DesenhaObjetoProto: " << proto.tipo();
     return;
   }
 }
