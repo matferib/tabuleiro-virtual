@@ -15,6 +15,7 @@
   #endif
 #endif
 
+#include "absl/log/vlog_is_on.h"
 #include "absl/strings/str_format.h"
 #include "absl/strings/str_join.h"
 //#define VLOG_NIVEL 2

@@ -38,6 +38,7 @@ cc_library(
   defines = ["GL_GLEXT_PROTOTYPES=1", "USAR_FREETYPE=1"],
   includes = ["ext"],
   deps = [
+      "@abseil-cpp//absl/log:absl_vlog_is_on",
       "@abseil-cpp//absl/strings",
       "@abseil-cpp//absl/strings:str_format",
       "@freetype",
