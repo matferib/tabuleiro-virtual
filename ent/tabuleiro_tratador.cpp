@@ -603,9 +603,12 @@ bool Tabuleiro::TrataMovimentoMouse(int x, int y) {
       AtualizaOlho(0, true  /*forcar*/);
       return false;
 #else
-      // A rotacao nao altera o cursor, portanto nao deve atualizar o ultimo_xy.
-      //ultimo_x_ = x;
-      //ultimo_y_ = y;
+      if (opcoes_.nao_fixar_cursor_em_rotacoes()) {
+        ultimo_x_ = x;
+        ultimo_y_ = y;
+        AtualizaOlho(0, true  /*forcar*/);
+	return false;
+      }
       AtualizaOlho(0, true  /*forcar*/);
       return true;
 #endif
