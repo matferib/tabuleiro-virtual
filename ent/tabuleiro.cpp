@@ -5341,11 +5341,13 @@ void Tabuleiro::DesenhaQuadradoSelecionado() {
       indices[4] = 2;
       indices[5] = 3;
     }
-    gl::VboNaoGravado vbo;
-    vbo.AtribuiCoordenadas(3, coordenadas, 12);
-    vbo.AtribuiIndices(indices, 6);
-    vbo.Nomeia("triangulo_quadrado_selecionado");
-    gl::DesenhaVboNaoGravado(vbo);
+    gl::VboNaoGravado vbo_ng;
+    vbo_ng.AtribuiCoordenadas(3, coordenadas, 12);
+    vbo_ng.AtribuiIndices(indices, 6);
+    vbo_ng.Nomeia("triangulo_quadrado_selecionado");
+    gl::VboGravado vbo;
+    vbo.Grava(GL_TRIANGLES, vbo_ng);
+    gl::DesenhaVboGravado(vbo);
   }
 }
 
@@ -5595,7 +5597,9 @@ void Tabuleiro::DesenhaFormaSelecionada() {
   gl::HabilitaEscopo habilita_blend(GL_BLEND);
   parametros_desenho_.set_alfa_translucidos(0.5);
   AlteraBlendEscopo blend_escopo(&parametros_desenho_, forma_proto_.cor());
-  Entidade::ExtraiVbo(forma_proto_, &parametros_desenho_, true  /*mundo*/).Desenha();
+  gl::VbosGravados vbo;
+  vbo.Grava(Entidade::ExtraiVbo(forma_proto_, &parametros_desenho_, true  /*mundo*/));
+  vbo.Desenha();
   parametros_desenho_.clear_alfa_translucidos();
 }
 
