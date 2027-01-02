@@ -463,29 +463,29 @@ void DesenhaLinha3d(const RepeatedPtrField<Posicao>& pontos, float largura) {
   DesenhaLinha3dBase(pontos, largura);
 }
 
-void LimitesLinha3d(const RepeatedPtrField<Posicao>& pontos, float largura, float* xi, float* yi, float *xs, float *ys) {
+void LimitesLinha3d(const RepeatedPtrField<Posicao>& pontos, float largura, float* xi, float* yi, float *xf, float *yf) {
   *xi = std::numeric_limits<float>::max();
-  *xs = std::numeric_limits<float>::lowest();
+  *xf = std::numeric_limits<float>::lowest();
   *yi = std::numeric_limits<float>::max();
-  *ys = std::numeric_limits<float>::lowest();
+  *yf = std::numeric_limits<float>::lowest();
   for (const auto& p : pontos) {
     if (p.x() < *xi) {
       *xi = p.x();
     }
-    if (p.x() > *xs) {
-      *xs = p.x();
+    if (p.x() > *xf) {
+      *xf = p.x();
     }
     if (p.y() < *yi) {
       *yi = p.y();
     }
-    if (p.y() > *ys) {
-      *ys = p.y();
+    if (p.y() > *yf) {
+      *yf = p.y();
     }
   }
   *xi -= largura;
-  *xs += largura;
+  *xf += largura;
   *yi -= largura;
-  *ys += largura;
+  *yf += largura;
 }
 
 void LigaStencil() {
@@ -546,7 +546,7 @@ void DesenhaStencil3d(float tam_x, float tam_y, const float* cor) {
   DesenhaStencil3d(-tam_x_2, -tam_y_2, tam_x_2, tam_y_2, cor);
 }
 
-void DesenhaStencil3d(float xi, float yi, float xs, float ys, const float* cor) {
+void DesenhaStencil3d(float xi, float yi, float xf, float yf, const float* cor) {
   // Neste ponto, os pixels desenhados tem 0xFF no stencil. Reabilita o desenho.
   gl::MascaraCor(true);
   gl::FuncaoStencil(GL_EQUAL, 0xFF, 0xFF);  // So passara no teste quem tiver 0xFF.
@@ -558,7 +558,7 @@ void DesenhaStencil3d(float xi, float yi, float xs, float ys, const float* cor) 
     }
     gl::DesabilitaEscopo profundidade_escopo(GL_DEPTH_TEST);
     gl::DesligaEscritaProfundidadeEscopo desliga_teste_profundidade_escopo;
-    gl::Retangulo(xi, yi, xs, ys);
+    gl::Retangulo(xi, yi, xf, yf);
   }
   // Desliga stencil.
   gl::Desabilita(GL_STENCIL_TEST);
