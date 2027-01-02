@@ -390,10 +390,10 @@ void Entidade::DesenhaObjetoFormaProto(const EntidadeProto& proto,
       //vd.vbos_nao_gravados.Desenha();
       vd.vbos_gravados.Desenha();
       if (usar_stencil) {
-        float xi, yi, xs, ys;
-        LimitesLinha3d(proto.ponto(), TAMANHO_LADO_QUADRADO * proto.escala().z(), &xi, &yi, &xs, &ys);
-        //LOG_EVERY_N(INFO, 100) << "Limites: xi: " << xi << ", yi: " << yi << ", xs: " << xs << ", ys: " << ys;
-        DesenhaStencil3d(xi, yi, xs, ys);
+        float xi, yi, xf, yf;
+        LimitesLinha3d(proto.ponto(), TAMANHO_LADO_QUADRADO * proto.escala().z(), &xi, &yi, &xf, &yf);
+        //LOG_EVERY_N(INFO, 100) << "Limites: xi: " << xi << ", yi: " << yi << ", xf: " << xf << ", yf: " << yf;
+        DesenhaStencil3d(xi, yi, xf, yf);
       }
     }
     break;
