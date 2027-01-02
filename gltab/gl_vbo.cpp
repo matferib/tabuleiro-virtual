@@ -250,7 +250,6 @@ void VbosNaoGravados::Concatena(VbosNaoGravados* rhs) {
 }
 
 void VbosNaoGravados::Desenha(GLenum modo) const {
-  return;  // nao permitido pelo core profile.
   AtualizaMatrizes();
   for (const auto& vbo : vbos_) {
     DesenhaVboNaoGravado(vbo, modo, /*atualiza_matrizes=*/false);
@@ -2308,8 +2307,9 @@ void DesenhaVboGravado(const VboGravado& vbo, bool atualiza_matrizes) {
   }
 }
 
-void DesenhaVboNaoGravado(const VboNaoGravado& vbo, GLenum modo, bool atualiza_matrizes) {
-  return;  // Nao permitido pelo core profile.
+// Nao permitido pelo core profile.
+#if 0
+void DesenhaVboNaoGravado(const VboNaoGravado& vbo_ng, GLenum modo, bool atualiza_matrizes) {
   LigacaoComObjetoVertices(0);
   DesenhaElementosComAtributos(
       modo, vbo.NumVertices(), vbo.NumDimensoes(), vbo.indices().data(), vbo.coordenadas().data(),
@@ -2321,5 +2321,6 @@ void DesenhaVboNaoGravado(const VboNaoGravado& vbo, GLenum modo, bool atualiza_m
       false, nullptr, 0,   // matriz normal.
       atualiza_matrizes);
 }
+#endif
 
 }  // namespace gl
