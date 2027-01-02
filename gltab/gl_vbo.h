@@ -288,9 +288,12 @@ class VbosGravados {
 // Desenha o vbo, assumindo que ele ja tenha sido gravado.
 void DesenhaVboGravado(
     const VboGravado& vbo, bool atualiza_matrizes = true);
-// Desenha o vbo, assumindo que ele nao tenha sido gravado.
-void DesenhaVboNaoGravado(
-    const VboNaoGravado& vbo, GLenum modo = GL_TRIANGLES, bool atualiza_matrizes = true);
+inline void DesenhaVboNaoGravado(
+    const VboNaoGravado& vbo_ng, GLenum modo = GL_TRIANGLES, bool atualiza_matrizes = true) {
+  VboGravado vbo;
+  vbo.Grava(modo, vbo_ng);
+  DesenhaVboGravado(vbo, atualiza_matrizes);
+}
 
 //---------------------------------------------------------------------------
 // Todos VBOs retornados serao em modo triangulo, para permitir concatenacao.
