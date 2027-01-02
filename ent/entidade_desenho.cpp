@@ -360,7 +360,8 @@ void Entidade::DesenhaDecoracoes(ParametrosDesenho* pd) {
     matriz_disco.rotateZ(vd_.angulo_disco_selecao_graus);
     matriz_disco = vd_.matriz_modelagem_tijolo_base * matriz_disco;
     gl::MultiplicaMatriz(matriz_disco.get());
-    gl::Disco(TAMANHO_LADO_QUADRADO_2, 6);
+    gl::Escala(TAMANHO_LADO_QUADRADO, TAMANHO_LADO_QUADRADO, 1.0f);
+    gl::HexagonoUnitario();
   }
 
   // Desenha a barra de vida.
