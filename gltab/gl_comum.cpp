@@ -192,7 +192,9 @@ void DesenhaStringAlinhado(const std::string& str, int alinhamento, bool inverte
     }
   }
   VbosNaoGravados vbos_ng(std::move(vbos));
-  vbos_ng.Desenha(GL_POINTS);
+  VbosGravados vbos;
+  vbos.Grava(vbos_ng);
+  vbos.Desenha(GL_POINTS);
 #endif  // else do USAR_FREETYPE
 }
 

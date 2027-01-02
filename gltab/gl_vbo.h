@@ -356,6 +356,9 @@ inline void Disco(GLfloat raio, GLint num_faces) {
 // Disco de raio 0,5 (1 diametro) com 12 lados. Eficiente, usa VBO gravado.
 void DiscoUnitario();
 
+// Disco de raio 0,5 (1 diametro) com 6 lados. Eficiente, usa VBO gravado.
+void HexagonoUnitario();
+
 // Triangulo equilatero, pico para eixo y com a base no y=0.
 VboNaoGravado VboTriangulo(float lado);
 inline void Triangulo(GLfloat lado) {

@@ -57,6 +57,7 @@ enum Vbos {
   VBO_PIRAMIDE,
   VBO_CILINDRO,
   VBO_DISCO,
+  VBO_HEXAGONO,
   VBO_RETANGULO,
   VBO_TRIANGULO,
   VBO_CONE,
@@ -128,6 +129,13 @@ void IniciaVbos() {
     auto& vbo = vbos_nao_gravados[VBO_DISCO];
     vbo = gl::VboDisco(0.5f  /*raio*/, 12);
     vbo.Nomeia("Disco");
+  }
+
+  // Hexagono.
+  {
+    auto& vbo = vbos_nao_gravados[VBO_HEXAGONO];
+    vbo = gl::VboDisco(0.5f  /*raio*/, 6);
+    vbo.Nomeia("Hexagono");
   }
 
   // Retangulo.
@@ -242,6 +250,7 @@ void VbosNaoGravados::Concatena(VbosNaoGravados* rhs) {
 }
 
 void VbosNaoGravados::Desenha(GLenum modo) const {
+  return;  // nao permitido pelo core profile.
   AtualizaMatrizes();
   for (const auto& vbo : vbos_) {
     DesenhaVboNaoGravado(vbo, modo, /*atualiza_matrizes=*/false);
@@ -2167,8 +2176,13 @@ VboNaoGravado VboDisco(GLfloat raio, GLint num_faces) {
   vbo.Nomeia("disco");
   return vbo;
 }
+
 void DiscoUnitario() {
   DesenhaVboGravado(g_vbos[VBO_DISCO]);
+}
+
+void HexagonoUnitario() {
+  DesenhaVboGravado(g_vbos[VBO_HEXAGONO]);
 }
 
 VboNaoGravado VboTriangulo(GLfloat lado) {
@@ -2286,6 +2300,7 @@ void DesenhaVboGravado(const VboGravado& vbo, bool atualiza_matrizes) {
 }
 
 void DesenhaVboNaoGravado(const VboNaoGravado& vbo, GLenum modo, bool atualiza_matrizes) {
+  return;  // Nao permitido pelo core profile.
   LigacaoComObjetoVertices(0);
   DesenhaElementosComAtributos(
       modo, vbo.NumVertices(), vbo.NumDimensoes(), vbo.indices().data(), vbo.coordenadas().data(),
