@@ -22,7 +22,7 @@ message Olho {
 }
 
 // Opcoes pessoais.
-// Next id: 38
+// Next id: 39
 message OpcoesProto {
   bool mostra_fps = 1 [default=false];
   bool texturas_sempre_de_frente = 2 [default=true];
@@ -76,8 +76,9 @@ message OpcoesProto {
   bool desenha_raio_acao_corrente = 35 [default=true];
   // O cosseno minimo ao desenhar a textura da entidade, para elas sofrerem menos a iluminacao direcional.
   float min_cos_textura_entidade = 36 [default=0.3];
-  // Se verdadeiro, a rota√√o n√o deixara o cursor fixo no lugar.
+  // Se verdadeiro, a rota√√£o √£o deixara o cursor fixo no lugar.
   bool nao_fixar_cursor_em_rotacoes = 37;
+  bool desenha_rastro_movimento = 38 [default=true];
 }
 
 // Mensagem enviada para os clientes de um jogo.

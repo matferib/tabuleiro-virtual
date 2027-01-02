@@ -1230,6 +1230,7 @@ int Tabuleiro::Desenha() {
   ConfiguraProjecao();
 
   parametros_desenho_.set_desenha_clima(true);
+  parametros_desenho_.set_desenha_rastro_movimento(opcoes_.desenha_rastro_movimento());
   if (opcoes_.renderizacao_em_framebuffer_fixo()) {
     ParametrosDesenho salva_pd(parametros_desenho_);
     DesenhaFramebufferPrincipal();
