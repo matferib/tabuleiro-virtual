@@ -335,19 +335,17 @@ inline void PiramideSolida(GLfloat tam_lado, GLfloat altura) {
 // Retangulo cercando a origem.
 VboNaoGravado VboRetangulo(GLfloat tam_x, GLfloat tam_y);
 inline VboNaoGravado VboRetangulo(GLfloat tam_lado) { return VboRetangulo(tam_lado, tam_lado); }
+void Retangulo(GLfloat x1, GLfloat y1, GLfloat x2, GLfloat y2);
 inline void Retangulo(GLfloat tam_x, GLfloat tam_y) {
-  DesenhaVboNaoGravado(VboRetangulo(tam_x, tam_y));
+  Retangulo(-tam_x / 2.0f, -tam_y / 2.0f, tam_x / 2.0f, tam_y / 2.0f);
 }
 inline void Retangulo(GLfloat tam) {
-  DesenhaVboNaoGravado(VboRetangulo(tam, tam));
+  Retangulo(tam, tam);
 }
 // Eficiente, usa VBO gravado.
 void RetanguloUnitario();
 
 VboNaoGravado VboRetangulo(GLfloat x1, GLfloat y1, GLfloat x2, GLfloat y2);
-inline void Retangulo(GLfloat x1, GLfloat y1, GLfloat x2, GLfloat y2) {
-  DesenhaVboNaoGravado(VboRetangulo(x1, y1, x2, y2));
-}
 
 VboNaoGravado VboDisco(GLfloat raio, GLint num_faces);
 inline void Disco(GLfloat raio, GLint num_faces) {

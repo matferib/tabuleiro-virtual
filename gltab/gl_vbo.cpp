@@ -2069,6 +2069,15 @@ VboNaoGravado VboRetangulo(GLfloat tam_x, GLfloat tam_y) {
   return VboRetangulo(-x, -y, x, y);
 }
 
+void Retangulo(GLfloat x1, GLfloat y1, GLfloat x2, GLfloat y2) {
+  gl::MatrizEscopo salva_matriz_mv(gl::MATRIZ_MODELAGEM);
+  float tam_x = x2 - x1, tam_y = y2 - y1;
+  gl::Translada(x1, y1, 0.0f);
+  gl::Escala(tam_x, tam_y, 1.0f);
+  gl::Translada(0.5f, 0.5f, 0.0f);
+  gl::RetanguloUnitario();
+}
+
 void RetanguloUnitario() {
   DesenhaVboGravado(g_vbos[VBO_RETANGULO]);
 }
